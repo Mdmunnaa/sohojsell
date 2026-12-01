@@ -57,8 +57,10 @@ def plan_info(request):
     from .models import Order, ProductReview
     limits = limits_for(shop)
     plan_key = effective_plan(shop)
+    from .plans import show_facebook_menu
+    facebook_menu = show_facebook_menu(shop)
     waiting = 0
-    if limits['facebook']:
+    if facebook_menu:
         from .models import MessengerContact
         waiting = MessengerContact.objects.filter(shop=shop, waiting_since__isnull=False).count()
     from .guides import guide_for_page
@@ -78,6 +80,7 @@ def plan_info(request):
     return {'ai_help': ai_help,
             'pending_reviews': ProductReview.objects.filter(shop=shop, is_approved=False).count(),
             'messenger_waiting': waiting,      # Messenger-এ দোকানের মানুষের উত্তরের অপেক্ষায়
+            'facebook_menu': facebook_menu,    # "Facebook বট" মেনু — Meta অনুমোদনের পরে (plans.show_facebook_menu)
             # সাইডবারে লাল সংখ্যা: ওয়েবসাইটের যে অর্ডারগুলো এখনো "নতুন" (দেখা/কনফার্ম হয়নি)
             'pending_web_orders': Order.objects.filter(shop=shop, source='storefront', status='Pending').count(),
             'plan': {

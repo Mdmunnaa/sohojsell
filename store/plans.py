@@ -123,6 +123,18 @@ def has_facebook(shop):
     return bool(limits_for(shop)['facebook'])
 
 
+def show_facebook_menu(shop):
+    """
+    ড্যাশবোর্ডের বাঁ পাশে "Facebook বট" মেনু, Messenger-এর অপেক্ষার সংখ্যা আর কাজের তালিকা — প্যাকেজে থাকলেও শুধু
+    Meta অনুমোদন দিয়ে HQ → সেটিংসে "Facebook চালু" করার পর (মুন্নার সিদ্ধান্ত, ডিসেম্বর ২০২৬)। সেটিংসের Facebook
+    ট্যাব থাকে — Meta-র রিভিউয়াররা সেখান থেকেই পেইজ যুক্ত করে দেখেন।
+    """
+    if not has_facebook(shop):
+        return False
+    from .marketing import _facebook_shown
+    return _facebook_shown()
+
+
 def has_custom_domain(shop):
     return bool(limits_for(shop)['custom_domain'])
 

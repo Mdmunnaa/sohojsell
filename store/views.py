@@ -209,7 +209,8 @@ def seller_dashboard(request):
         'stock': stock,
         'todo': dash.todo_items(can, pipeline, dues, stock,
                                 messenger_waiting=MessengerContact.objects.filter(
-                                    shop=shop, waiting_since__isnull=False).count() if limits_for(shop)['facebook'] else 0,
+                                    shop=shop, waiting_since__isnull=False).count()
+                                if plans.show_facebook_menu(shop) else 0,
                                 money=({**shop_payments.balance_summary(shop),
                                         'refunds_waiting': shop_payments.refunds_waiting(shop)}
                                        if can['settings'] else None)),

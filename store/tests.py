@@ -5848,7 +5848,18 @@ class FacebookAutomationTests(ShopTestMixin, TestCase):
         self.assertIn('Karim', html)
         self.assertIn('এটা কি আছে?', html)
         self.assertIn(f'business.facebook.com/latest/inbox/all?asset_id={self.PAGE}', html)
+        # Meta অনুমোদনের আগে "Facebook বট" মেনু, সংখ্যা আর কাজের তালিকা লুকানো (পাতাটা সরাসরি লিংকে খোলে)
+        from django.core.cache import cache
+        from .marketing import FACEBOOK_LIVE_CACHE
+        cache.set(FACEBOOK_LIVE_CACHE, False)
         dashboard = self.client.get(reverse('dashboard')).content.decode()
+        self.assertNotIn('Facebook বট', dashboard)
+        self.assertNotIn(reverse('messenger_inbox'), dashboard)
+        self.assertNotIn('Messenger-এ ১ জন উত্তরের অপেক্ষায়', dashboard)
+        cache.set(FACEBOOK_LIVE_CACHE, True)
+        self.addCleanup(cache.delete, FACEBOOK_LIVE_CACHE)
+        dashboard = self.client.get(reverse('dashboard')).content.decode()
+        self.assertIn('Facebook বট', dashboard)
         self.assertIn('Messenger-এ ১ জন উত্তরের অপেক্ষায়', dashboard)
         self.assertIn('title="Messenger-এ উত্তরের অপেক্ষায়">1<', dashboard)
         self.client.post(reverse('messenger_action', args=[waiting.id]), {'action': 'pause'})
