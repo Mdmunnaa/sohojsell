@@ -78,14 +78,21 @@ def build_full_export(shop, absolute=lambda url: url):
         except ValueError:
             return ''
 
-    products = Product.objects.filter(shop=shop).select_related('category').order_by('id')
+    def more_images(product):
+        try:
+            return '\n'.join(absolute(row.image.url) for row in product.extra_images.all() if row.image)
+        except ValueError:
+            return ''
+
+    products = (Product.objects.filter(shop=shop).select_related('category').prefetch_related('extra_images')
+                .order_by('id'))
     book.sheet('প্রোডাক্ট',
                ['আইডি', 'নাম', 'ক্যাটাগরি', 'দাম', 'আগের দাম', 'কেনা দাম', 'স্টক', 'বারকোড', 'চালু', 'ছবির লিংক',
-                'বিবরণ', 'যোগ হয়েছে'],
-               [8, 34, 18, 12, 12, 12, 8, 18, 7, 40, 50, 17],
+                'বিবরণ', 'যোগ হয়েছে', 'আরও ছবি', 'YouTube ভিডিও'],
+               [8, 34, 18, 12, 12, 12, 8, 18, 7, 40, 50, 17, 40, 34],
                ([p.id, p.name, p.category.name if p.category else '', p.price, p.compare_price, p.cost_price,
                  p.stock_quantity, p.barcode or '', 'হ্যাঁ' if p.is_active else 'না', image(p), p.description or '',
-                 _when(p.created_at)] for p in products.iterator(chunk_size=500)),
+                 _when(p.created_at), more_images(p), p.video_url] for p in products.iterator(chunk_size=500)),
                money=(4, 5, 6))
     book.sheet('সাইজ-রং',
                ['প্রোডাক্ট আইডি', 'প্রোডাক্ট', 'সাইজ / রং', 'দাম', 'স্টক', 'বারকোড'],

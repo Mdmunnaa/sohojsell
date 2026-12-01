@@ -248,10 +248,17 @@ class Product(models.Model):
     is_active = models.BooleanField(default=True)
     # সাইজ/রং থাকলে True; তখন stock_quantity = সব ভ্যারিয়েন্টের স্টকের যোগফল (store/variants.py ঠিক রাখে)
     has_variants = models.BooleanField(default=False, editable=False)
+    # প্রোডাক্টের পাতায় ছবির পাশে YouTube ভিডিও — লিংক যাচাই আর আইডি store/product_media.py
+    video_url = models.URLField('YouTube ভিডিও', max_length=300, blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['shop', 'barcode'], name='unique_product_barcode_per_shop')]
+
+    @property
+    def youtube_id(self):
+        from .product_media import youtube_id
+        return youtube_id(self.video_url)
 
     def save(self, *args, **kwargs):
         # Auto-generate barcode if not provided
@@ -307,6 +314,39 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class ProductImage(models.Model):
+    """
+    প্রোডাক্টের বাড়তি ছবি — মূল ছবি Product.image-এ, এখানে আরও সর্বোচ্চ ২টা (সব মিলিয়ে ৩টা, store/product_media.py)।
+    আপলোডের সময় মূল ছবির মতোই ছোট করা হয় আর লিস্টের জন্য ছোট ছবি বানানো হয়।
+    """
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='extra_images')
+    image = models.ImageField(upload_to='products/')
+    thumbnail = models.ImageField(upload_to='products/thumbs/', blank=True, null=True, editable=False)
+    width = models.PositiveIntegerField(null=True, blank=True, editable=False)
+    height = models.PositiveIntegerField(null=True, blank=True, editable=False)
+    position = models.PositiveSmallIntegerField(default=1)      # ১ = দ্বিতীয় ছবি, ২ = তৃতীয় ছবি
+
+    class Meta:
+        ordering = ['position', 'id']
+
+    def save(self, *args, **kwargs):
+        from . import images
+        if images.is_new_upload(self.image):
+            main, thumb, size = images.product_versions(self.image)
+            if main is not None:
+                self.image, self.thumbnail = main, thumb
+                self.width, self.height = size
+            else:
+                self.thumbnail = self.width = self.height = None
+        super().save(*args, **kwargs)
+
+    @property
+    def thumb_url(self):
+        if self.thumbnail:
+            return self.thumbnail.url
+        return self.image.url if self.image else ''
 
 
 class ProductVariant(models.Model):

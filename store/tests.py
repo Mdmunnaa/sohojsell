@@ -926,6 +926,158 @@ def _png_upload(name='photo.png', size=(2400, 1600), alpha=True):
     return SimpleUploadedFile(name, buffer.getvalue(), content_type='image/png')
 
 
+class ProductGalleryTests(ShopTestMixin, TestCase):
+    """প্রোডাক্টে ৩টা পর্যন্ত ছবি আর YouTube ভিডিও (store/product_media.py), দোকানের পাতায় গ্যালারি আর জুম।"""
+
+    def setUp(self):
+        import shutil
+        import tempfile
+        self.media = tempfile.mkdtemp()
+        override = override_settings(MEDIA_ROOT=self.media)
+        override.enable()
+        self.addCleanup(override.disable)
+        self.addCleanup(shutil.rmtree, self.media, True)
+        self.user, self.shop = self.make_shop(slug='gallery')
+
+    def _form(self, **extra):
+        data = {'name': 'জামদানি', 'price': '2400', 'cost_price': '1500', 'stock_quantity': '5', 'unit': 'pcs',
+                'low_stock_at': '2', 'is_active': 'on'}
+        data.update(extra)
+        return data
+
+    def test_youtube_links(self):
+        from .product_media import clean_video_url, youtube_id
+        for url in ('https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'youtube.com/watch?v=dQw4w9WgXcQ&t=30s',
+                    'https://youtu.be/dQw4w9WgXcQ?si=abc', 'https://m.youtube.com/watch?v=dQw4w9WgXcQ',
+                    'https://www.youtube.com/shorts/dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+                    'https://www.youtube.com/live/dQw4w9WgXcQ?feature=share'):
+            self.assertEqual(youtube_id(url), 'dQw4w9WgXcQ', url)
+        for url in ('', 'https://vimeo.com/123', 'https://www.youtube.com/channel/UCxyz',
+                    'https://youtu.be/short', 'https://evil.com/watch?v=dQw4w9WgXcQ', 'javascript:alert(1)'):
+            self.assertIsNone(youtube_id(url), url)
+        self.assertEqual(clean_video_url('https://youtu.be/dQw4w9WgXcQ?si=x'), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ')
+        self.assertEqual(clean_video_url('https://youtube.com/shorts/dQw4w9WgXcQ'), 'https://www.youtube.com/shorts/dQw4w9WgXcQ')
+        with self.assertRaises(ValueError):
+            clean_video_url('https://vimeo.com/123')
+
+    def test_add_edit_three_photos_and_video(self):
+        from .models import Product, ProductImage
+        page = self.client.get(reverse('add_product')).content.decode()
+        for name in ('name="image"', 'name="image_2"', 'name="image_3"', 'name="video_url"'):
+            self.assertIn(name, page)
+        response = self.client.post(reverse('add_product'), self._form(
+            image=_png_upload('a.png'), image_2=_png_upload('b.png', (900, 900)), image_3=_png_upload('c.png', (600, 1200)),
+            video_url='https://youtu.be/dQw4w9WgXcQ'))
+        self.assertRedirects(response, reverse('product_list'), fetch_redirect_response=False)
+        product = Product.objects.get(shop=self.shop)
+        extras = list(product.extra_images.all())
+        self.assertEqual([row.position for row in extras], [1, 2])
+        self.assertEqual([(row.width, row.height) for row in extras], [(900, 900), (600, 1200)])
+        self.assertTrue(all(row.thumbnail for row in extras))
+        self.assertEqual(product.video_url, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ')
+        edit = reverse('edit_product', args=[product.pk])
+        self.assertEqual(self.client.get(edit).content.decode().count('-clear" data-slot-clear>'), 3)
+        # তৃতীয়টা বদলানো, দ্বিতীয়টা সরানো, ভিডিও ভুল লিংক → ফর্ম ফেরত, কিছু বদলায় না
+        bad = self.client.post(edit, self._form(video_url='https://vimeo.com/1', **{'image_2-clear': 'on'}))
+        self.assertEqual(bad.status_code, 200)
+        self.assertIn('শুধু YouTube ভিডিওর লিংক দিন', bad.content.decode())
+        junk = self.client.post(edit, self._form(video_url='not a link'))
+        self.assertIn('শুধু YouTube ভিডিওর লিংক দিন', junk.content.decode())
+        self.assertEqual(product.extra_images.count(), 2)
+        old_third = extras[1].image.name
+        self.client.post(edit, self._form(image_3=_png_upload('d.png', (800, 400)), video_url='',
+                                          **{'image_2-clear': 'on'}))
+        product.refresh_from_db()
+        self.assertEqual(product.video_url, '')
+        rows = list(product.extra_images.all())
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0].position, rows[0].width), (2, 800))
+        self.assertNotEqual(rows[0].image.name, old_third)
+        # মূল ছবি সরালে বাড়তি ছবিটা মূল ছবি হয়
+        self.client.post(edit, self._form(**{'image-clear': 'on'}))
+        product.refresh_from_db()
+        self.assertEqual(product.image.name, rows[0].image.name)
+        self.assertEqual((product.image_width, product.image_height), (800, 400))
+        self.assertFalse(ProductImage.objects.filter(product=product).exists())
+
+    def test_storefront_gallery_zoom_and_video(self):
+        from .models import Product, ProductImage
+        product = Product.objects.create(shop=self.shop, name='Saree', price=900, stock_quantity=9, image=_png_upload(),
+                                         video_url='https://www.youtube.com/watch?v=dQw4w9WgXcQ')
+        ProductImage.objects.create(product=product, image=_png_upload('2.png', (700, 700)), position=1)
+        ProductImage.objects.create(product=product, image=_png_upload('3.png', (700, 700)), position=2)
+        html = self.client.get(f'/shop/gallery/product/{product.id}/', HTTP_HOST='localhost').content.decode()
+        self.assertEqual(html.count('data-zoom="'), 3)
+        self.assertEqual(html.count('<button type="button" class="pg-thumb'), 4)        # ৩টা ছবি + ভিডিও
+        self.assertIn('data-video="dQw4w9WgXcQ"', html)
+        self.assertIn('youtube-nocookie.com/embed/', html)
+        self.assertNotIn('<iframe', html)                                   # চাপার আগে YouTube লোড হয় না
+        self.assertIn('vendor/photoswipe/photoswipe.esm.min.js', html)
+        self.assertIn('চাপ দিয়ে বড় করে দেখুন', html)
+        import re
+        blocks = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)]
+        ld = next(b for b in blocks if b.get('@type') == 'Product')
+        self.assertEqual(len(ld['image']), 3)
+        self.assertEqual(ld['subjectOf']['@type'], 'VideoObject')
+        self.assertEqual(ld['subjectOf']['embedUrl'], 'https://www.youtube.com/embed/dQw4w9WgXcQ')
+        # ছবি একটা, ভিডিও নেই → তীর/ডট/থাম্ব নেই
+        single = Product.objects.create(shop=self.shop, name='Panjabi', price=500, stock_quantity=2, image=_png_upload())
+        html = self.client.get(f'/shop/gallery/product/{single.id}/', HTTP_HOST='localhost').content.decode()
+        self.assertEqual(html.count('data-zoom="'), 1)
+        self.assertNotIn('<button type="button" class="pg-thumb', html)
+        self.assertNotIn('<button type="button" class="pg-nav', html)
+        # শুধু ভিডিও, ছবি নেই
+        video_only = Product.objects.create(shop=self.shop, name='Lamp', price=500, stock_quantity=2,
+                                            video_url='https://youtu.be/dQw4w9WgXcQ')
+        html = self.client.get(f'/shop/gallery/product/{video_only.id}/', HTTP_HOST='localhost').content.decode()
+        self.assertIn('data-video="dQw4w9WgXcQ"', html)
+        self.assertNotIn('prod-placeholder"><i', html)
+
+    def test_english_shop_and_landing_page(self):
+        from .models import LandingPage, Product, ProductImage
+        Shop.objects.filter(pk=self.shop.pk).update(storefront_language='en')
+        product = Product.objects.create(shop=self.shop, name='Saree', price=900, stock_quantity=9, image=_png_upload(),
+                                         video_url='https://youtu.be/dQw4w9WgXcQ')
+        ProductImage.objects.create(product=product, image=_png_upload('2.png', (700, 700)), position=1)
+        html = self.client.get(f'/shop/gallery/product/{product.id}/', HTTP_HOST='localhost').content.decode()
+        for text in ('Tap to zoom', 'Watch video', 'Next photo', 'Apply'):
+            self.assertIn(text, html)
+        self.assertNotIn('লাগান', html)
+        LandingPage.objects.create(shop=self.shop, product=product, headline='Best saree', slug='saree')
+        html = self.client.get('/shop/gallery/l/saree/', HTTP_HOST='localhost').content.decode()
+        self.assertEqual(html.count('data-zoom="'), 2)
+        self.assertIn('data-video="dQw4w9WgXcQ"', html)
+
+    def test_coupon_button_says_add(self):
+        from .models import Product
+        product = Product.objects.create(shop=self.shop, name='Saree', price=900, stock_quantity=9)
+        html = self.client.get(f'/shop/gallery/product/{product.id}/', HTTP_HOST='localhost').content.decode()
+        self.assertIn('onclick="applyCoupon()">যোগ করুন</button>', html)
+
+    def test_exports_carry_every_photo_and_the_video(self):
+        import csv
+        import io
+        from . import platform_export
+        from .models import Product, ProductImage
+        product = Product.objects.create(shop=self.shop, name='Saree', price=900, stock_quantity=9, image=_png_upload(),
+                                         video_url='https://youtu.be/dQw4w9WgXcQ')
+        ProductImage.objects.create(product=product, image=_png_upload('2.png', (700, 700)), position=1)
+        ProductImage.objects.create(product=product, image=_png_upload('3.png', (700, 700)), position=2)
+        absolute = lambda url: 'https://x.test' + url                     # noqa: E731
+        woo = list(csv.DictReader(io.StringIO(platform_export.woocommerce_csv(self.shop, absolute))))
+        self.assertEqual(len(woo[0]['Images'].split(', ')), 3)
+        shopify = list(csv.DictReader(io.StringIO(platform_export.shopify_csv(self.shop, absolute))))
+        self.assertEqual([row['Image Position'] for row in shopify], ['1', '2', '3'])
+        self.assertEqual(shopify[2]['Title'], '')                           # বাড়তি ছবির সারিতে শুধু Handle আর ছবি
+        from openpyxl import load_workbook
+        data = self.client.get(reverse('export_all_data'))
+        sheet = load_workbook(io.BytesIO(data.content), read_only=True)['প্রোডাক্ট']
+        rows = list(sheet.iter_rows(values_only=True))
+        self.assertEqual(rows[0][12:14], ('আরও ছবি', 'YouTube ভিডিও'))
+        self.assertEqual(len(rows[1][12].split('\n')), 2)
+        self.assertEqual(rows[1][13], 'https://youtu.be/dQw4w9WgXcQ')
+
+
 class StorefrontPolishTests(ShopTestMixin, TestCase):
     """দোকানের ওয়েবসাইট: শেয়ার প্রিভিউ, ছোট ছবি, পেজিং, সাজানো, ক্যাটাগরির লিংক, বাংলা লেখা।"""
 

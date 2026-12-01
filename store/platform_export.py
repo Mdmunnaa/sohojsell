@@ -49,7 +49,13 @@ def _html(text):
 
 
 def _products(shop):
-    return (shop.products.select_related('category').prefetch_related('variants').order_by('id'))
+    return (shop.products.select_related('category').prefetch_related('variants', 'extra_images').order_by('id'))
+
+
+def _image_urls(product, absolute):
+    """মূল ছবি আর বাড়তি ছবিগুলোর পূর্ণ লিংক (store/product_media.py)।"""
+    from .product_media import gallery
+    return [absolute(item['url']) for item in gallery(product, list(product.extra_images.all()))]
 
 
 def _csv(columns, rows):
@@ -64,7 +70,8 @@ def shopify_csv(shop, absolute):
     rows = []
     for product in _products(shop):
         handle = _handle(product)
-        image = absolute(product.image.url) if product.image else ''
+        images = _image_urls(product, absolute)
+        image = images[0] if images else ''
         base = {
             'Handle': handle, 'Title': product.name, 'Body (HTML)': _html(product.description), 'Vendor': shop.name,
             'Type': product.category.name if product.category else '', 'Tags': '',
@@ -82,7 +89,6 @@ def shopify_csv(shop, absolute):
             rows.append({**base, **common, 'Option1 Name': 'Title', 'Option1 Value': 'Default Title',
                          'Variant SKU': product.barcode or '', 'Variant Barcode': product.barcode or '',
                          'Variant Inventory Qty': product.stock_quantity, 'Variant Price': _money(product.price)})
-            continue
         for index, variant in enumerate(variants):
             row = dict(base) if index == 0 else {'Handle': handle}
             row.update(common)
@@ -91,6 +97,9 @@ def shopify_csv(shop, absolute):
                         'Variant Inventory Qty': variant.stock_quantity,
                         'Variant Price': _money(variant.price if variant.price is not None else product.price)})
             rows.append(row)
+        # Shopify-তে বাড়তি ছবি আলাদা সারিতে: শুধু Handle আর ছবির লিংক/ক্রম
+        rows += [{'Handle': handle, 'Image Src': url, 'Image Position': str(n), 'Image Alt Text': product.name}
+                 for n, url in enumerate(images[1:], start=2)]
     return _csv(SHOPIFY_COLUMNS, rows)
 
 
@@ -105,7 +114,7 @@ def woocommerce_csv(shop, absolute):
     rows = []
     for product in _products(shop):
         sku = product.barcode or _handle(product)
-        image = absolute(product.image.url) if product.image else ''
+        image = ', '.join(_image_urls(product, absolute))          # WooCommerce: সব ছবি কমা দিয়ে, প্রথমটা মূল
         variants = list(product.variants.all())
         base = {
             'Name': product.name, 'Published': '1' if product.is_active else '0', 'Is featured?': '0',

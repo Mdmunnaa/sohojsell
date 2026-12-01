@@ -38,7 +38,7 @@ FEATURES = [
                  'Facebook-এ লিংক দিলে ছবি আর দাম সুন্দর করে দেখায়।'),
                 ('bi-ticket-perforated-fill', 'কুপন, রিভিউ, WhatsApp অর্ডার',
                  'টাকা বা শতাংশ ছাড়ের কুপন, কাস্টমারের রিভিউ (আপনি অনুমোদন দিলে দেখায়), আর WhatsApp-এ সরাসরি অর্ডারের বাটন।'),
-                ('bi-globe2', 'নিজের ডোমেইন (Premium)',
+                ('bi-globe2', 'নিজের ডোমেইন (Premium ও Platinum)',
                  'www.yourshop.com-এর মতো নিজের ডোমেইন — DNS-এ একটা রেকর্ড বসালেই চালু।'),
             ],
             'faq': [
@@ -55,7 +55,7 @@ FEATURES = [
                  'হ্যাঁ, কোনো অ্যাপ ইনস্টল লাগে না। ফোনের ব্রাউজার থেকেই প্রোডাক্ট তোলা, অর্ডার দেখা, কুরিয়ারে পাঠানো — সব। '
                  'চাইলে হোম স্ক্রিনে SellPunch অ্যাপ হিসেবেও বসাতে পারেন, Play Store লাগে না।'),
                 ('পরে নিজের ডোমেইন (.com) লাগানো যাবে?',
-                 'Premium প্যাকেজে নিজের ডোমেইন লাগানো যায়। তার আগ পর্যন্ত yourshop.sellpunch.com ঠিকানা ফ্রি।'),
+                 'Premium আর Platinum প্যাকেজে নিজের ডোমেইন যুক্ত করা যায়। তার আগ পর্যন্ত yourshop.sellpunch.com ঠিকানা ফ্রি।'),
             ],
         },
         'en': {
@@ -85,7 +85,7 @@ FEATURES = [
                  'show the photo and price.'),
                 ('bi-ticket-perforated-fill', 'Coupons, reviews, WhatsApp orders',
                  'Fixed or percentage coupons, customer reviews (shown when you approve), and a button to order straight on WhatsApp.'),
-                ('bi-globe2', 'Your own domain (Premium)',
+                ('bi-globe2', 'Your own domain (Premium and Platinum)',
                  'Use www.yourshop.com — add one DNS record and it is live.'),
             ],
             'faq': [
@@ -103,7 +103,7 @@ FEATURES = [
                  'Yes, nothing to install. Add products, see orders and send parcels from your phone browser — or add SellPunch '
                  'to your home screen as an app, no Play Store needed.'),
                 ('Can I use my own .com domain later?',
-                 'Yes, on the Premium plan. Until then your yourshop.sellpunch.com address is free.'),
+                 'Yes, on the Premium and Platinum plans. Until then your yourshop.sellpunch.com address is free.'),
             ],
         },
     },

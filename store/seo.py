@@ -426,6 +426,17 @@ def product_ld(request, shop, product, meta, rating=None):
     }
     if meta.get('image'):
         data['image'] = [meta['image']]
+        from .product_media import image_urls
+        data['image'] += [url for url in image_urls(product, request)[1:] if url not in data['image']]
+    video = product.youtube_id
+    if video:
+        data['subjectOf'] = {'@type': 'VideoObject', 'name': product.name, 'description': meta['description'],
+                             'thumbnailUrl': f'https://i.ytimg.com/vi/{video}/hqdefault.jpg',
+                             'embedUrl': f'https://www.youtube.com/embed/{video}',
+                             'contentUrl': f'https://www.youtube.com/watch?v={video}',
+                             'uploadDate': product.created_at.date().isoformat() if product.created_at else None}
+        if not data['subjectOf']['uploadDate']:
+            del data['subjectOf']['uploadDate']
     if product.category_id:
         data['category'] = product.category.name
     if rating and rating.get('count'):

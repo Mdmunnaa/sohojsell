@@ -23,7 +23,7 @@ import random
 
 from .models import (Shop, Product, Category, Order, OrderItem, Customer, MasterSetting, Banner, MessengerContact,
                      SaleReturnItem, StorefrontOrderItem)
-from . import backups, plans
+from . import backups, plans, product_media
 from .plans import (
     can_add_staff, has_custom_domain, has_facebook, plan_label, product_limit, products_remaining,
     staff_limit, storefront_is_open, upgrade_message,
@@ -342,6 +342,7 @@ def add_product(request):
                 product.shop = shop
                 product.save()
                 form.save_extra_barcodes(product)
+                form.save_extra_images(product)
                 variants.save_rows(product, rows, stock_user=request.user, stock_reason='new')
                 if not product.has_variants:
                     stock_log.record(product.pk, None, product.stock_quantity, reason='new', user=request.user)
@@ -352,6 +353,7 @@ def add_product(request):
     else:
         form = ProductForm(shop=shop)
     return render(request, 'store/product_form.html', {'form': form, 'product': None,
+                                                       'image_slots': product_media.image_slots(None),
                                                        'variant_rows': _variant_rows(request, None)})
 
 
@@ -376,6 +378,7 @@ def edit_product(request, pk):
             with transaction.atomic():
                 form.save()
                 form.save_extra_barcodes(product)
+                form.save_extra_images(product)
                 variants.save_rows(product, rows, stock_user=request.user)
                 if not product.has_variants and not had_variants:
                     stock_log.record(product.pk, None, product.stock_quantity - stock_before, reason='manual',
@@ -384,7 +387,9 @@ def edit_product(request, pk):
             return redirect('product_list')
     else:
         form = ProductForm(instance=product)
+    product.refresh_from_db(fields=['image', 'thumbnail'])     # ফর্ম ভুল হলে নতুন (না-সেভ হওয়া) ছবি দেখাবে না
     return render(request, 'store/product_form.html', {'form': form, 'product': product,
+                                                       'image_slots': product_media.image_slots(product),
                                                        'variant_rows': _variant_rows(request, product)})
 
 
@@ -1574,10 +1579,13 @@ def storefront_product_detail(request, shop_slug, product_id):
                                                              request=request))
     wa_text = sf_lang.t('আসসালামু আলাইকুম, আমি "{name}" ({price}) অর্ডার করতে চাই।', shop, name=product.name,
                         price=f'৳{product.price:.0f}') + f'\n{product_url}'
+    gallery = product_media.gallery(product)
+    youtube_id = product.youtube_id
     return render(request, 'store/storefront/product_detail.html', {
         'shop': shop,
         'meta': meta,
         'product': product,
+        'gallery': gallery, 'youtube_id': youtube_id, 'media_count': len(gallery) + (1 if youtube_id else 0),
         'variant_list': variant_list,
         'review_list': reviews.approved_for(product, limit=20),
         'review_bars': reviews.stars_breakdown(product) if product.rating else [],

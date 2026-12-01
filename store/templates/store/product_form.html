@@ -5,7 +5,7 @@
 {% block content %}
 {% comment %}
   প্রোডাক্ট যোগ আর এডিট — একই পাতা (views.add_product / views.edit_product, forms.ProductForm)।
-  ভাগ: কী প্রোডাক্ট → কীভাবে বিক্রি হয় (পিস/কেজি…) আর দাম → স্টক → বারকোড → ছবি → সাইজ/রং।
+  ভাগ: কী প্রোডাক্ট → কীভাবে বিক্রি হয় (পিস/কেজি…) আর দাম → স্টক → বারকোড → ছবি (৩টা) আর YouTube ভিডিও → সাইজ/রং।
 {% endcomment %}
 {% include 'store/partials/cam_scanner.html' %}
 <style>
@@ -21,7 +21,7 @@
   .pf-card .sub { color: #64748B; font-size: 13px; margin: 0 0 14px; }
   .pf label.lb { display: block; font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 5px; }
   .pf label.lb .opt { font-weight: 500; color: #94A3B8; }
-  .pf input[type=text], .pf input[type=number], .pf select, .pf textarea {
+  .pf input[type=text], .pf input[type=number], .pf input[type=url], .pf select, .pf textarea {
     width: 100%; border: 1.5px solid #E2E8F0; border-radius: 12px; background: #F8FAFC; padding: 11px 13px;
     font-size: 15px; font-weight: 600; color: #0F172A; outline: none; }
   .pf input:focus, .pf select:focus, .pf textarea:focus { background: #fff; border-color: #3B82F6; box-shadow: 0 0 0 4px rgba(59,130,246,.1); }
@@ -56,16 +56,23 @@
   #reader-container { display: none; border-radius: 16px; overflow: hidden; border: 1px solid #E2E8F0; margin-top: 12px; background: #F8FAFC; }
   #reader { width: 100%; border: none; }
   .pf-hit { border-color: #10B981 !important; background: #ECFDF5 !important; }
-  /* ছবি */
-  .pf-img { display: flex; gap: 14px; align-items: center; }
-  .pf-img .pv { width: 88px; height: 88px; border-radius: 14px; border: 2px dashed #CBD5E1; background: #F8FAFC center/cover no-repeat; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #94A3B8; font-size: 26px; }
-  .pf-img .pv.has { border-style: solid; border-color: #E2E8F0; }
-  .pf-img .pv.has i { display: none; }
-  .pf-img .side { flex: 1; min-width: 0; }
-  .pf-img input[type=file] { width: 100%; font-size: 13.5px; }
-  .pf-img input[type=file]::file-selector-button { background: #0F172A; color: #fff; border: 0; padding: 8px 14px; border-radius: 10px; font-weight: 700; margin-right: 10px; cursor: pointer; }
-  .pf-img .clear { font-size: 12.5px; color: #64748B; margin-top: 6px; }
-  .pf-img .clear input { margin-right: 4px; }
+  /* ছবি (৩টা পর্যন্ত) আর ভিডিও — store/product_media.py */
+  .pf-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 360px; }
+  .pf-tile { position: relative; }
+  .pf-tile .pv { aspect-ratio: 1; border-radius: 14px; border: 2px dashed #CBD5E1; background: #F8FAFC center/cover no-repeat; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #94A3B8; font-size: 22px; cursor: pointer; margin: 0; transition: .15s; }
+  .pf-tile .pv:hover { border-color: #94A3B8; }
+  .pf-tile .pv small { font-size: 11.5px; font-weight: 700; color: #64748B; }
+  .pf-tile.has .pv { border-style: solid; border-color: #E2E8F0; }
+  .pf-tile.has .pv i, .pf-tile.has .pv small { display: none; }
+  .pf-tile .main-tag { position: absolute; left: 6px; top: 6px; background: rgba(15,23,42,.75); color: #fff; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; pointer-events: none; display: none; }
+  .pf-tile.has .main-tag { display: block; }
+  .pf-tile .clear { display: flex; align-items: center; gap: 4px; font-size: 12px; color: #64748B; margin-top: 5px; cursor: pointer; }
+  .pf-tile.removing .pv { opacity: .35; }
+  .pf-img-help { font-size: 12.5px; color: #64748B; margin-top: 8px; }
+  .pf-video { margin-top: 18px; }
+  .pf-video label { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .pf-video label i { color: #FF0000; font-size: 18px; }
+  .pf-video input { width: 100%; }
   /* চালু/বন্ধ */
   .pf-live { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
   .pf-live b { display: block; font-size: 15px; }
@@ -216,18 +223,28 @@
     </div>
 
     <div class="pf-card">
-      <h2><span class="n">৫</span> ছবি <span class="opt" style="font-weight:500;color:#94A3B8;font-size:13px">(ঐচ্ছিক)</span></h2>
-      <p class="sub">ওয়েবসাইট আর POS-এ দেখাবে। মোবাইলে তোলা ছবি দিলেই হবে — আমরা ছোট করে নিই।</p>
-      <div class="pf-img">
-        <div class="pv{% if product.image %} has{% endif %}" id="pfPreview"{% if product.image %} style="background-image:url('{% if product.thumbnail %}{{ product.thumbnail.url }}{% else %}{{ product.image.url }}{% endif %}')"{% endif %}><i class="bi bi-image"></i></div>
-        <div class="side">
-          <input type="file" name="image" accept="image/*" id="id_image" class="visually-hidden">
-          <label for="id_image" class="pf-scan" style="height:42px;cursor:pointer"><i class="bi bi-image"></i> <span id="pfImgLabel">{% if product.image %}নতুন ছবি দিন{% else %}ছবি বাছুন{% endif %}</span></label>
-          {% if product.image %}
-          <div class="clear"><label><input type="checkbox" name="image-clear" id="image-clear_id">ছবি সরিয়ে দিন</label></div>
-          {% endif %}
-          {% if form.image.errors %}<div class="err">{{ form.image.errors.0 }}</div>{% endif %}
+      <h2><span class="n">৫</span> ছবি আর ভিডিও <span class="opt" style="font-weight:500;color:#94A3B8;font-size:13px">(ঐচ্ছিক)</span></h2>
+      <p class="sub">৩টা পর্যন্ত ছবি — প্রথমটা মূল ছবি, ওয়েবসাইট আর POS-এ সবখানে দেখায়। মোবাইলে তোলা ছবি দিলেই হবে — আমরা ছোট করে নিই।</p>
+      <div class="pf-tiles">
+        {% for slot in image_slots %}
+        <div class="pf-tile{% if slot.url %} has{% endif %}">
+          <label class="pv" for="id_{{ slot.field }}"{% if slot.url %} style="background-image:url('{{ slot.url }}')"{% endif %}>
+            <i class="bi bi-{% if forloop.first %}image{% else %}plus-lg{% endif %}"></i><small>{% if forloop.first %}মূল ছবি{% else %}আরও ছবি{% endif %}</small>
+          </label>
+          {% if forloop.first %}<span class="main-tag">মূল</span>{% endif %}
+          <input type="file" name="{{ slot.field }}" accept="image/*" id="id_{{ slot.field }}" class="visually-hidden" data-slot-input>
+          {% if slot.url %}<label class="clear"><input type="checkbox" name="{{ slot.field }}-clear" data-slot-clear> সরান</label>{% endif %}
         </div>
+        {% endfor %}
+      </div>
+      {% for field in form %}{% if field.name == 'image' or field.name == 'image_2' or field.name == 'image_3' %}{% if field.errors %}<div class="err">{{ field.errors.0 }}</div>{% endif %}{% endif %}{% endfor %}
+      <div class="pf-img-help">ঘরে চাপ দিয়ে ছবি বাছুন। ওয়েবসাইটে কাস্টমার আঙুল দিয়ে সরিয়ে সব ছবি দেখবে, চাপ দিলে বড় করে জুম করতে পারবে।</div>
+
+      <div class="pf-video">
+        <label for="id_video_url"><i class="bi bi-youtube"></i> YouTube ভিডিও</label>
+        <input type="url" name="video_url" id="id_video_url" value="{{ form.video_url.value|default_if_none:'' }}" placeholder="যেমন: https://youtu.be/…" autocomplete="off" spellcheck="false" inputmode="url" maxlength="300">
+        {% if form.video_url.errors %}<div class="err">{{ form.video_url.errors.0 }}</div>{% endif %}
+        <div class="pf-img-help">প্রোডাক্টের ভিডিও YouTube-এ আপলোড করে লিংকটা দিন (Shorts-ও চলে) — ওয়েবসাইটে ছবিগুলোর পরে ভিডিও দেখাবে।</div>
       </div>
     </div>
 
@@ -285,15 +302,20 @@
     .observe(stock, { attributes: true, attributeFilter: ['readonly'] });
   $('pfStockHelp').style.display = stock.readOnly ? '' : 'none';
 
-  // ছবির প্রিভিউ
-  $('id_image').addEventListener('change', e => {
-    const file = e.target.files[0], pv = $('pfPreview');
+  // ছবির প্রিভিউ (৩টা ঘর) — নতুন ছবি বাছলে "সরান" টিক উঠে যায়
+  document.querySelectorAll('[data-slot-input]').forEach(input => input.addEventListener('change', e => {
+    const file = e.target.files[0], tile = input.closest('.pf-tile'), pv = tile.querySelector('.pv');
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => { pv.style.backgroundImage = `url('${ev.target.result}')`; pv.classList.add('has'); };
-    $('pfImgLabel').textContent = file.name.length > 28 ? file.name.slice(0, 25) + '…' : file.name;
-    reader.readAsDataURL(file);
-  });
+    const url = URL.createObjectURL(file);
+    pv.style.backgroundImage = `url('${url}')`;
+    tile.classList.add('has');
+    tile.classList.remove('removing');
+    const clear = tile.querySelector('[data-slot-clear]');
+    if (clear) clear.checked = false;
+  }));
+  document.querySelectorAll('[data-slot-clear]').forEach(box => box.addEventListener('change', () => {
+    box.closest('.pf-tile').classList.toggle('removing', box.checked);
+  }));
 
   // হাতের বারকোড স্ক্যানার কোডের শেষে Enter চাপে — তাতে ফর্ম আধা-ভরা অবস্থায় জমা হয়ে যেত
   $('id_barcode').addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });

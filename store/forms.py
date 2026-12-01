@@ -22,11 +22,14 @@ class ProductForm(forms.ModelForm):
         required=False, label='আরও বারকোড',
         widget=forms.Textarea(attrs={'rows': 3, 'autocomplete': 'off', 'spellcheck': 'false',
                                      'placeholder': 'প্রতি লাইনে একটা বারকোড'}))
+    # মূল ছবি ছাড়া আরও ২টা (সব মিলিয়ে ৩টা) — store/product_media.py
+    image_2 = forms.ImageField(required=False, label='দ্বিতীয় ছবি')
+    image_3 = forms.ImageField(required=False, label='তৃতীয় ছবি')
 
     class Meta:
         model = Product
         fields = ['name', 'category', 'description', 'cost_price', 'price', 'compare_price', 'unit',
-                  'stock_quantity', 'low_stock_at', 'barcode', 'is_active', 'image']
+                  'stock_quantity', 'low_stock_at', 'barcode', 'is_active', 'image', 'video_url']
         widgets = {
             'name': forms.TextInput(attrs={'placeholder': 'যেমন: চিনি, বা ছেলেদের পোলো শার্ট', 'autocomplete': 'off'}),
             'description': forms.Textarea(attrs={'rows': 3, 'placeholder': 'ওয়েবসাইটে কাস্টমার যা দেখবেন: মাপ, কাপড়, ওজন, ওয়ারেন্টি…'}),
@@ -40,6 +43,8 @@ class ProductForm(forms.ModelForm):
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input', 'role': 'switch'}),
             'barcode': forms.TextInput(attrs={'autocomplete': 'off', 'spellcheck': 'false',
                                               'placeholder': 'স্ক্যান করুন, লিখুন, বা ফাঁকা রাখুন'}),
+            'video_url': forms.URLInput(attrs={'placeholder': 'যেমন: https://youtu.be/…', 'autocomplete': 'off',
+                                               'spellcheck': 'false', 'inputmode': 'url'}),
         }
 
     def __init__(self, *args, shop=None, **kwargs):
@@ -53,6 +58,7 @@ class ProductForm(forms.ModelForm):
                              else Category.objects.none())
         category.label_from_instance = lambda obj: obj.name
         category.empty_label = 'ক্যাটাগরি ছাড়া'
+        self.fields['video_url'].error_messages['invalid'] = 'শুধু YouTube ভিডিওর লিংক দিন — যেমন https://youtu.be/…'
         self.fields['unit'].choices = list(units.UNITS)
         self.fields['unit'].required = False          # না পাঠালে (পুরোনো ফর্ম/ইমপোর্ট) আগের মতো পিস
         self.fields['low_stock_at'].required = False
@@ -91,6 +97,19 @@ class ProductForm(forms.ModelForm):
         if owner:
             raise forms.ValidationError(f'এই বারকোড আগে থেকেই {owner} প্রোডাক্টে আছে।')
         return code
+
+    def clean_video_url(self):
+        from .product_media import clean_video_url
+        try:
+            return clean_video_url(self.cleaned_data.get('video_url'))
+        except ValueError as exc:
+            raise forms.ValidationError(str(exc))
+
+    def save_extra_images(self, product):
+        """দ্বিতীয় আর তৃতীয় ছবি (মূল ছবি form.save()-এই যায়)।"""
+        from .product_media import save_extra_images
+        files = {slot: self.cleaned_data.get(f'image_{slot}') for slot in (2, 3)}
+        save_extra_images(product, {slot: f for slot, f in files.items() if f}, self.data)
 
     def clean_extra_barcodes(self):
         raw = (self.cleaned_data.get('extra_barcodes') or '').translate(BN_DIGITS)

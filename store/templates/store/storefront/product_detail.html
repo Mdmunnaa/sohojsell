@@ -44,12 +44,8 @@ body { background: var(--bg); font-family: 'Plus Jakarta Sans', 'Hind Siliguri',
 
 /* PRODUCT IMAGE */
 .prod-image-box { background: #fff; height: clamp(300px, 88vw, 450px); position: relative; overflow: hidden; margin: 12px 12px 0; border-radius: 22px; border: 1.5px solid rgba(var(--orange-rgb), .22); padding: 16px; }
-.prod-image-box img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
-.zoom-hint { position: absolute; bottom: 12px; right: 12px; background: rgba(15,23,42,.65); color: #fff; font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; pointer-events: none; }
-#imgViewer { position: fixed; inset: 0; background: #0B0B0F; z-index: 100000; display: none; align-items: center; justify-content: center; touch-action: pinch-zoom; }
-#imgViewer.show { display: flex; }
-#imgViewer img { max-width: 100%; max-height: 100%; object-fit: contain; }
-#imgViewer button { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.15); color: #fff; font-size: 22px; }
+.prod-thumbs { margin: 10px 12px 0; }
+.img-badge, .img-share { z-index: 3; }
 .policy-links { display: flex; justify-content: center; gap: 12px; margin-bottom: 14px; font-size: 13px; flex-wrap: wrap; }
 .policy-links a { color: var(--muted); text-decoration: none; font-weight: 600; }
 .footer-contact { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
@@ -276,13 +272,13 @@ body { background: var(--bg); font-family: 'Plus Jakarta Sans', 'Hind Siliguri',
     align-items: start;
   }
 
+  .prod-media { position: sticky; top: 100px; min-width: 0; }
+  .prod-thumbs { margin: 12px 0 0; }
   .prod-image-box {
     width: 100%;
     height: auto;
     aspect-ratio: 1;
     max-height: 550px;
-    position: sticky;
-    top: 100px;
     border-radius: 24px;
     border: 1px solid var(--border);
     box-shadow: var(--shadow-sm);
@@ -388,12 +384,12 @@ body { background: var(--bg); font-family: 'Plus Jakarta Sans', 'Hind Siliguri',
 <!-- PRODUCT LAYOUT -->
 <div class="product-layout">
 
-  <!-- LEFT: IMAGE BOX -->
+  <!-- LEFT: IMAGES + VIDEO (৩টা ছবি পর্যন্ত, YouTube) — storefront/_gallery.html -->
+  <div class="prod-media">
   <div class="prod-image-box">
     <button type="button" class="img-share" onclick="shareProduct()" aria-label="{% t "শেয়ার করুন" %}"><i class="bi bi-share"></i></button>
-    {% if product.image %}
-      <img src="{{ product.image.url }}" alt="{{ product.name }}" onclick="openViewer()"{% if product.image_width %} width="{{ product.image_width }}" height="{{ product.image_height }}"{% endif %}>
-      <div class="zoom-hint"><i class="bi bi-zoom-in"></i> {% t "বড় করে দেখুন" %}</div>
+    {% if media_count %}
+      {% include 'store/storefront/_gallery.html' with fit='contain' %}
     {% else %}
       <div class="prod-placeholder"><i class="bi bi-image"></i></div>
     {% endif %}
@@ -403,6 +399,13 @@ body { background: var(--bg); font-family: 'Plus Jakarta Sans', 'Hind Siliguri',
     {% elif product.stock_quantity <= 5 %}
       <div class="img-badge low">{% t "আর মাত্র {n}টা আছে" n=product.stock_quantity %}</div>
     {% endif %}
+  </div>
+  {% if media_count > 1 %}
+  <div class="pg-thumbs prod-thumbs" role="tablist">
+    {% for img in gallery %}<button type="button" class="pg-thumb{% if forloop.first %} on{% endif %}" aria-label="{% t "ছবি {n}" n=forloop.counter %}"><img src="{{ img.thumb }}" alt="" loading="lazy" decoding="async"></button>{% endfor %}
+    {% if youtube_id %}<button type="button" class="pg-thumb{% if not gallery %} on{% endif %}" aria-label="{% t "ভিডিও" %}"><img src="https://i.ytimg.com/vi/{{ youtube_id }}/default.jpg" alt="" loading="lazy" decoding="async"><i class="bi bi-play-fill"></i></button>{% endif %}
+  </div>
+  {% endif %}
   </div>
 
   <!-- RIGHT: DETAILS WRAPPER -->
@@ -687,13 +690,6 @@ body { background: var(--bg); font-family: 'Plus Jakarta Sans', 'Hind Siliguri',
 
 <div class="toast-sf" id="toast-sf"></div>
 
-{% if product.image %}
-{# ছবি বড় করে দেখা: দুই আঙুলে আরও জুম করা যায় #}
-<div id="imgViewer" role="dialog" aria-label="{{ product.name }}" onclick="if(event.target===this)closeViewer()">
-  <img src="{{ product.image.url }}" alt="{{ product.name }}">
-  <button type="button" onclick="closeViewer()" aria-label="{% t "বন্ধ করুন" %}"><i class="bi bi-x-lg"></i></button>
-</div>
-{% endif %}
 
 {{ variant_list|json_script:"variant-list" }}
 <!-- Bootstrap Bundle JS added here for modals -->
@@ -770,9 +766,6 @@ function addToCart(id, name, price, stock, image, qty) {
 }
 
 let toastTimer; function showToast(msg) { const t = document.getElementById('toast-sf'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2500); }
-function openViewer() { const v = document.getElementById('imgViewer'); if (v) { v.classList.add('show'); document.body.style.overflow = 'hidden'; } }
-function closeViewer() { const v = document.getElementById('imgViewer'); if (v) { v.classList.remove('show'); document.body.style.overflow = ''; } }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeViewer(); });
 function shareProduct() { if(navigator.share){ navigator.share({title: '{{ product.name|escapejs }}', url: window.location.href}); } else { navigator.clipboard.writeText(window.location.href).then(()=>showToast('{% tjs "লিংক কপি হয়েছে" %}')); } }
 
 window.onload = () => { renderCart(); renderQty(); };

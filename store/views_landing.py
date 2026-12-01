@@ -150,8 +150,12 @@ def storefront_landing(request, shop_slug, slug):
     variant_list = [{'id': -v.id, 'name': v.name, 'price': float(v.sell_price), 'stock': units.num(v.stock_quantity)}
                     for v in product.variants.all()] if product.has_variants else []
     zones = delivery.zones_for(shop)
+    from . import product_media
+    gallery = product_media.gallery(product)
     return render(request, 'store/storefront/landing.html', {
         'shop': shop, 'page': page, 'product': product, 'meta': meta,
+        'gallery': gallery, 'youtube_id': product.youtube_id,
+        'media_count': len(gallery) + (1 if product.youtube_id else 0),
         'bullets': page.bullet_list, 'variant_list': variant_list, 'zones': zones,
         'free_delivery_min': shop.free_delivery_min,
         'review_list': reviews.approved_for(product, limit=6) if page.show_reviews else [],
