@@ -30,7 +30,7 @@ def _context(request, *, path, title, description, crumbs, graph):
         'lang': 'bn', 'ui': UI['bn'], 'title': title, 'description': description, 'crumbs': crumbs,
         'mk_seo': {'canonical': canonical, 'url_bn': canonical, 'url_en': '', 'base': base, 'other_url': '', 'ld': _ld(graph)},
         'home_url': '/', 'index_url': reverse('mk_index'), 'min_price': _min_price(),
-        'feature_links': _cards(marketing.FEATURES, 'feature', 'bn'),
+        'feature_links': _cards(marketing.features(), 'feature', 'bn'),
         'industry_links': _cards(marketing.INDUSTRIES, 'industry', 'bn'),
         'guide_index_url': reverse('guide_index'),
     }
@@ -96,18 +96,18 @@ def guide_detail(request, slug):
     context = _context(request, path=path, title=guide['seo_title'], description=guide['summary'],
                        crumbs=[('হোম', '/'), ('গাইড সেন্টার', reverse('guide_index')), (guide['title'], path)], graph=graph)
     ordered = guides.all_guides()
-    index = next(i for i, g in enumerate(ordered) if g['slug'] == slug)
+    index = next((i for i, g in enumerate(ordered) if g['slug'] == slug), None)    # তালিকায় না থাকা গাইডে None
     others = [g for g in ordered if g['slug'] != slug]
     same = [g for g in others if g['category'] == guide['category']]
-    from .marketing import facebook_live
+    hidden = guides.is_hidden(slug)
     context.update({
-        'guide': guide, 'fb_pending': slug == 'facebook-automation' and not facebook_live(),
+        'guide': guide, 'fb_pending': hidden, 'noindex': hidden,
         'content_html': guides.render_guide_html(guide),
         'guide_toc': guides.guide_toc(guide),
         'guides_updated': guides.GUIDES_UPDATED,
         'guides_updated_date': date.fromisoformat(guides.GUIDES_UPDATED),
-        'prev_guide': ordered[index - 1] if index > 0 else None,
-        'next_guide': ordered[index + 1] if index + 1 < len(ordered) else None,
+        'prev_guide': ordered[index - 1] if index else None,
+        'next_guide': ordered[index + 1] if index is not None and index + 1 < len(ordered) else None,
         'related_guides': (same + [g for g in others if g not in same])[:3],
     })
     return render(request, 'store/guides/detail.html', context)

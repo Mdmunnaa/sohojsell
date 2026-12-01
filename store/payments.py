@@ -24,17 +24,18 @@ from .models import OnlinePayment, Shop
 logger = logging.getLogger('store.payments')
 
 # দাম শুধু সার্ভারে — billing পেইজের বাটন শুধু প্যাকেজের নাম পাঠায়, টাকার অঙ্ক নয়
+# ফ্রি প্যাকেজ কেনার কিছু নেই (store/plans.py)। ডিসেম্বর ২০২৬-এর আগের Standard এখন Premium, আগের Premium এখন Platinum — দাম একই।
 PLAN_PRICES = {
     'Basic': Decimal('499'),
-    'Standard': Decimal('999'),
-    'Premium': Decimal('1999'),
+    'Premium': Decimal('999'),
+    'Platinum': Decimal('1999'),
 }
 PLAN_DAYS = 30
 # এক বছরের দাম (প্রায় ২ মাস ফ্রি) — কোড 'Basic-YEAR'
 PLAN_YEAR_PRICES = {
     'Basic': Decimal('5000'),
-    'Standard': Decimal('10000'),
-    'Premium': Decimal('20000'),
+    'Premium': Decimal('10000'),
+    'Platinum': Decimal('20000'),
 }
 YEAR_DAYS = 365
 
@@ -53,7 +54,7 @@ AMOUNT_TOLERANCE = Decimal('1.00')
 
 
 def resolve_item(code):
-    """billing পেইজ থেকে আসা কোড (যেমন 'Standard' বা 'SMS-500') থেকে কী কেনা হচ্ছে আর দাম কত।"""
+    """billing পেইজ থেকে আসা কোড (যেমন 'Premium' বা 'SMS-500') থেকে কী কেনা হচ্ছে আর দাম কত।"""
     code = (code or '').strip()
     if code in PLAN_PRICES:
         return {
@@ -191,9 +192,8 @@ def complete_payment(invoice_number, paid_amount, trx_id, method=''):
             start = shop.valid_until if shop.valid_until and shop.valid_until >= today else today
             shop.valid_until = start + timedelta(days=payment.days)
             shop.subscription_plan = payment.plan_name
-            shop.is_locked = False
             shop.is_paid = True
-            shop.save(update_fields=['valid_until', 'subscription_plan', 'is_locked', 'is_paid'])
+            shop.save(update_fields=['valid_until', 'subscription_plan', 'is_paid'])
             message = f'পেমেন্ট সফল! {payment.plan_name} প্ল্যান চালু হয়েছে, মেয়াদ {shop.valid_until:%d-%m-%Y} পর্যন্ত।'
         else:
             shop.sms_balance = (shop.sms_balance or 0) + payment.sms_count

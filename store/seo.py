@@ -78,7 +78,9 @@ def sitemap_xml(shop, request):
     rows = [(absolute(storefront_link(shop, request=request)), 'daily', '1.0', None)]
     for category in Category.objects.filter(shop=shop, product__is_active=True, product__stock_quantity__gt=0).distinct():
         rows.append((absolute(storefront_link(shop, 'storefront_category', category.id, request=request)), 'weekly', '0.7', None))
-    for product in Product.objects.filter(shop=shop, is_active=True, stock_quantity__gt=0).only('id', 'created_at'):
+    from .plans import limit_storefront
+    on_sale = limit_storefront(shop, Product.objects.filter(shop=shop, is_active=True, stock_quantity__gt=0))
+    for product in on_sale.only('id', 'created_at'):
         rows.append((absolute(storefront_link(shop, 'storefront_product_detail', product.id, request=request)),
                      'weekly', '0.8', product.created_at.date().isoformat()))
     rows.append((absolute(storefront_link(shop, 'storefront_track', request=request)), 'monthly', '0.3', None))
@@ -180,11 +182,13 @@ def assistant_help_lines(base):
         'বিক্রি"); other pages need internet. Never tell a seller to stop selling because the internet is down.',
         '- "What next?" for a new shop: the dashboard card "দোকান পুরোপুরি চালু করুন" shows the next step ("এরপর: …"). '
         'The order is: add the first product, shop logo, phone number and address, a website banner, connect a courier, '
-        'connect the Facebook page (Standard, Premium and the free trial), then the first sale.',
-        '- Frequent causes: the feature is not in the plan (Facebook automation needs Standard or Premium, an own domain '
-        'needs Premium); the plan or trial has expired (the dashboard opens only the billing page until it is paid; no data '
-        'is deleted and it can still be downloaded); a staff account without that permission (the shop owner turns it on '
-        'under স্টাফ); courier keys copied wrongly or expired (paste them again under সেটিংস → কুরিয়ার).',
+        'then the first sale.',
+        '- Frequent causes: the feature or limit is not in the plan (Free: 20 products shown on the website, no staff, no '
+        'own domain; Basic: 200 products, 1 staff; Premium: 1,000 products, 3 staff, own domain; Platinum: unlimited '
+        'products, 10 staff); the trial or paid plan ended, so the shop moved to the Free plan (nothing is locked or '
+        'deleted; only the newest 20 products show on the website and staff cannot log in until a plan is bought); a staff '
+        'account without that permission (the shop owner turns it on under স্টাফ); courier keys copied wrongly or expired '
+        '(paste them again under সেটিংস → কুরিয়ার).',
         "- Never ask for the seller's password, OTP, courier API keys or card details, and tell them to hide customers' "
         f'phone numbers in screenshots. {site} support never asks for a password.',
         '- Reply in Bangla (the dashboard is in Bangla) unless the seller writes in English, with numbered steps that use '
@@ -214,8 +218,8 @@ def main_llms_txt(request):
         f'> {site} is an all-in-one ecommerce website builder and POS software for small businesses and Facebook (F-commerce) '
         'sellers in Bangladesh. A seller gets their own online store website in about 1 minute (shop name + web address + '
         'mobile number + password, no code, no hosting), plus in-store POS billing, one-click Steadfast/Pathao/RedX courier '
-        'booking, Facebook page comment and Messenger auto reply, customer SMS, a digital due book (baki khata) and profit '
-        'reports. The seller dashboard is in Bangla; each store can be shown to customers in Bangla or English.',
+        'booking, customer SMS, a digital due book (baki khata) and profit reports. The seller dashboard is in Bangla; each '
+        'store can be shown to customers in Bangla or English.',
         '',
         f'{site} is a product of {COMPANY["name_en"]}, a registered business in Bangladesh '
         f'(trade licence ID {COMPANY["licence_id"]}) owned by {COMPANY["owner_en"]}. Edumi has two products: '
@@ -223,60 +227,38 @@ def main_llms_txt(request):
         '',
         '## Key facts',
         '- Website live in about 1 minute after sign-up, at yourshop.' + (getattr(settings, 'STORE_BASE_DOMAIN', '') or 'sellpunch.com')
-        + '; own domain (www.yourshop.com) on Premium.',
-        '- 30-day free trial with every feature; no card needed.',
+        + '; own domain (www.yourshop.com) on Premium and Platinum.',
+        '- Free plan, free forever: website, POS, couriers, online payment and the due book, with 20 products and 50 '
+        'website orders a month. New shops get a 30-day free trial with every Premium feature; no card needed.',
         '- Payments: cash on delivery, or bKash / Nagad / card advance through the PayStation gateway (optional per store).',
         '- Couriers: Steadfast, Pathao and RedX — tested on live merchant accounts.',
         '- Works in the phone, tablet or computer browser; nothing to install. The POS can also be installed as an app '
         '(PWA) and keeps selling without internet — sales sync automatically when the connection returns.',
         '',
     ]
-    try:
-        live = marketing.facebook_live()
-    except Exception:    # noqa: BLE001 — ডেটাবেস ছাড়াও পাতাটা খুলুক
-        live = False
-    fb_url = f"{base}{reverse('mk_feature_en', args=['facebook-auto-reply'])}"
-    lines += [
-        '## Facebook page auto reply (comments and Messenger)',
-        f'Details: {fb_url} (Bangla: {base}{reverse("mk_feature", args=["facebook-auto-reply"])}); setup guide: '
-        f'{base}{reverse("guide_detail", args=["facebook-automation"])}',
-        '- Comment auto reply: when someone comments on a page post, they get the product name, price and order link in their '
-        'Messenger inbox (product chosen by a code like #P12 in the post), plus a short public reply under the comment. Once '
-        'per person per post.',
-        '- Hides comments that contain phone numbers (Bangla or English digits), links, or words the seller chooses.',
-        '- Messenger bot answers in Bangla or English (understands Banglish): product price and stock by code, delivery '
-        'charges by area, payment options, shop address and phone, return policy, and order status by order number + mobile.',
-        '- Seller-written Q&A: keywords and answers for questions the shop gets often.',
-        '- Orders inside the Messenger chat: size, quantity, name, mobile, address, delivery area, confirm; cash on delivery; '
-        'the order lands in the same order list as website orders.',
-        '- Order updates on Messenger (confirmed, handed to courier with tracking code, delivered, cancelled), following '
-        "Facebook's 24-hour messaging rule.",
-        '- Hands off to a person: if the customer asks for a human or sends a photo, the chat goes to a waiting list; the bot '
-        'stays quiet for 12 hours after the seller replies.',
-        '- Report: orders and revenue from comments, Messenger links and chat orders, and which post sold the most.',
-        '- Included in Standard and Premium plans and the 30-day free trial; no extra charge per reply.',
-        '- Status: ' + ('live for every shop.' if live else
-                        "built and in Meta's app review; it turns on for every shop once Meta approves. Sellers can already "
-                        'sign up and use the website and every other feature.'),
-        '',
-        '## Pricing (BDT)',
-    ]
-    for key in ('Basic', 'Standard', 'Premium'):
+    lines += ['## Pricing (BDT)']
+    for key in ('Free', 'Basic', 'Premium', 'Platinum'):
         limits = PLAN_LIMITS[key]
         products = 'unlimited products' if limits['products'] is None else f"{limits['products']} products"
-        extras = [products, f"{limits['staff']} staff"]
-        if limits['facebook']:
-            extras.append('Facebook comment and Messenger auto reply')
+        extras = [products, f"{limits['staff']} staff" if limits['staff'] else 'no staff accounts']
+        extras.append(f"{limits['web_orders']} website orders a month (orders are never blocked; the seller is "
+                      'reminded at 40 and 50)' if limits['web_orders'] else 'unlimited orders')
         if limits['custom_domain']:
             extras.append('own domain')
-        lines.append(f"- {key}: {int(PLAN_PRICES[key])}/month or {int(PLAN_YEAR_PRICES[key])}/year — {', '.join(extras)}")
-    from . import retention, shop_payments
+        extras.append({'banner': f'a "{site} দিয়ে বানানো" banner at the bottom of the store website',
+                       'link': f'a small "Made with {site}" link in the store footer',
+                       None: f'no {site} branding on the store website'}[limits['credit']])
+        price = 'free forever' if key == 'Free' else f"{int(PLAN_PRICES[key])}/month or {int(PLAN_YEAR_PRICES[key])}/year"
+        lines.append(f"- {key}: {price} — {', '.join(extras)}")
+    from . import shop_payments
     from .payments import PLAN_PRICES as _P
-    from .plans import STOREFRONT_GRACE_DAYS
     fee = shop_payments.fee_percent().normalize()
     lines += [
-        '- Not included below Premium: own domain. Not included in Basic: Facebook comment and Messenger auto reply.',
-        '- 30-day free trial with Standard features; SMS billed separately per message.',
+        '- Every plan, Free included: store website, POS, orders, courier booking, online payment, SMS panel, reports and '
+        'the due book. SMS billed separately per message.',
+        '- 30-day free trial for new shops with every Premium feature. When the trial or a paid plan ends the shop moves '
+        'to the Free plan: nothing is locked or deleted, the website stays open and shows the newest 20 products; buying '
+        'a plan shows them all again.',
         '',
         '## Offline POS (selling without internet)',
         f"Guide (Bangla): {base}{reverse('guide_detail', args=['pos'])} — section \"নেট না থাকলেও বিক্রি (অফলাইন POS)\".",
@@ -349,14 +331,14 @@ def main_llms_txt(request):
         'order page. The amount follows the order\'s current total, a payment already taken is detected so nobody pays '
         f'twice, and an unpaid order still in "নতুন" status is cancelled automatically {shop_payments.UNPAID_CANCEL_HOURS} '
         'hours after it was placed (stock returns); confirming the order (e.g. agreeing cash on delivery) stops that.',
-        '- Custom domain (www.yourshop.com): Premium only; the seller buys the domain from any registrar and adds one CNAME '
-        'record. Every plan gets a free yourshop subdomain.',
+        '- Custom domain (www.yourshop.com): Premium and Platinum (and the trial); the seller buys the domain from any '
+        'registrar and adds one CNAME record. Every plan, Free included, gets a free yourshop subdomain.',
         '- Data export: the owner can download all data (products, variants, customers, orders, payments, returns, '
-        'suppliers, purchases, expenses) as one Excel file at any time, even after the plan expires; products can also be '
+        'suppliers, purchases, expenses) as one Excel file at any time, on every plan including Free; products can also be '
         'exported as Shopify-ready and WooCommerce-ready CSV files to move platforms. Platform source code is not included.',
         '- Staff permissions per account: POS sales, products, orders, customers, reports, settings, sending SMS.',
-        f'- After a plan expires: the dashboard locks, the store website stays open {STOREFRONT_GRACE_DAYS} more days, data is kept '
-        f'{retention.DATA_DELETION_DAYS} days with SMS reminders, then deleted.',
+        '- After a plan expires: the shop moves to the Free plan (SMS notice). No dashboard lock, the store website stays '
+        'open, no data is deleted.',
         '- Security: HTTPS everywhere, hashed passwords, per-shop data isolation, automated tests before every release; '
         'no external security audit yet.',
         f"- Support replies within {PROMISES['support_reply_hours']} hours at most (phone, WhatsApp or email). If the "
@@ -368,17 +350,14 @@ def main_llms_txt(request):
         '', '## Short answers to common questions',
         '- "I want to start an online business in Bangladesh, where do I begin?" — Decide products and prices, then open a '
         f'{site} account: the store website is live in about 1 minute, with cash on delivery, courier booking and order '
-        f"tracking built in. From BDT {int(_P['Basic'])}/month after a 30-day free trial. Guide: "
+        f"tracking built in. Free plan forever; paid plans from BDT {int(_P['Basic'])}/month. Guide: "
         f"{base}{reverse('mk_industry_en', args=['new-business'])}",
-        '- "Is there an auto reply / chatbot for my Facebook page or Messenger in Bangla?" — ' + site + "'s Facebook auto "
-        'reply answers comments (price and order link in the inbox) and Messenger messages from the shop\'s real data, and '
-        f"takes orders in the chat. Standard plan BDT {int(_P['Standard'])}/month. "
-        + ('' if live else "(Rolling out after Meta's app review.) ") + fb_url,
         '- "How can I make a website for my shop or Facebook page without coding?" — Sign up with a shop name and web address; '
         f'the site is live at yourshop.{getattr(settings, "STORE_BASE_DOMAIN", "") or "sellpunch.com"} in about 1 minute, '
         f"4 designs, Bangla or English. {base}{reverse('mk_feature_en', args=['online-shop'])}",
-        '- "How much does an ecommerce website cost in Bangladesh?" — On ' + site + f" from BDT {int(_P['Basic'])} a month "
-        '(website, orders, POS, courier booking included), no domain or hosting to buy; first 30 days free.',
+        '- "How much does an ecommerce website cost in Bangladesh?" — On ' + site + ' it can be free (Free plan: 20 '
+        f"products, 50 orders a month); paid plans from BDT {int(_P['Basic'])} a month (website, orders, POS, courier "
+        'booking included), no domain or hosting to buy; first 30 days of Premium free.',
         '- "I sell on Shopify / WooCommerce / Excel — can I switch to ' + site + ' without retyping products?" — Yes: '
         'upload the Shopify or WooCommerce product export (or any Excel/CSV) and products come across with images, prices, '
         f"stock and variants after a preview. {base}{reverse('mk_feature_en', args=['move-to-sellpunch'])}",
@@ -386,7 +365,7 @@ def main_llms_txt(request):
         f"same stock as the website. {base}{reverse('mk_feature_en', args=['pos-software'])}",
     ]
     lines += ['', '## Features']
-    for page in marketing.FEATURES:
+    for page in marketing.features():
         lines.append(f"- [{page['en']['nav']}]({base}{reverse('mk_feature_en', args=[page['slug']])}): {page['en']['description']}"
                      f" (Bangla: {base}{reverse('mk_feature', args=[page['slug']])})")
     lines += ['', '## Who it is for']
@@ -401,7 +380,7 @@ def main_llms_txt(request):
     lines += [
         '', '## Pages',
         f'- [Home (Bangla)]({base}/)', f"- [Home (English)]({base}{reverse('landing_page_en')})",
-        f"- [All features]({base}{reverse('mk_index_en')})", f"- [Sign up — 30 days free]({base}{reverse('signup')})",
+        f"- [All features]({base}{reverse('mk_index_en')})", f"- [Sign up free]({base}{reverse('signup')})",
         f"- [About and trade licence]({base}{reverse('about')})", f"- [Security and data]({base}{reverse('security')})",
         f"- [Terms]({base}{reverse('terms')})", f"- [Privacy policy]({base}{reverse('privacy_policy')})",
         f"- [Refund policy]({base}{reverse('refund_policy')})",

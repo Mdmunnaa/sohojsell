@@ -347,8 +347,8 @@ a.dh-prow:hover { background: var(--bg2); color: var(--ink); }
       </div>
       {% if is_owner %}
       <div class="dh-chips">
-        {% if shop.is_locked %}
-          <a class="dh-chip danger" href="{% url 'billing' %}"><i class="bi bi-lock-fill"></i> প্যাকেজের মেয়াদ শেষ — রিনিউ করুন</a>
+        {% if plan.is_free %}
+          <a class="dh-chip gold" href="{% url 'billing' %}"><i class="bi bi-box-seam"></i> ফ্রি প্যাকেজ · বড় করুন</a>
         {% elif plan.is_trial %}
           <a class="dh-chip {% if trial_days <= 7 %}warn{% else %}gold{% endif %}" href="{% url 'billing' %}"><i class="bi bi-stars"></i> ফ্রি ট্রায়াল · আর {{ trial_days|bn }} দিন</a>
         {% else %}

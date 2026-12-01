@@ -138,7 +138,8 @@ def storefront_landing(request, shop_slug, slug):
     if page is None:
         raise Http404
     product = page.product
-    if not page.is_active or not product.is_active:
+    from .plans import shown_on_storefront
+    if not page.is_active or not product.is_active or not shown_on_storefront(shop, product.id):
         return redirect(storefront_link(shop, request=request))
     LandingPage.objects.filter(pk=page.pk).update(views=F('views') + 1)
     reviews.attach([product])

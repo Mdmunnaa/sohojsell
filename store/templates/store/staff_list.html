@@ -30,7 +30,7 @@
   <div>
     <h1>স্টাফ</h1>
     <div class="meta">দোকানের কর্মচারীদের আলাদা লগইন — কে কী দেখবে আর করবে আপনি ঠিক করবেন।
-      {% if plan.staff %}প্যাকেজে চালু {{ active_count|bn }}/{{ plan.staff|bn }} জন।{% endif %}</div>
+      {% if plan.staff %}প্যাকেজে চালু {{ active_count|bn }}/{{ plan.staff|bn }} জন।{% elif plan.is_free %}ফ্রি প্যাকেজে স্টাফ অ্যাকাউন্ট নেই — প্যাকেজ নিলে আগের স্টাফরা আবার ঢুকতে পারবে।{% endif %}</div>
   </div>
   {% if can_add %}
   <a href="{% url 'add_staff' %}" class="btn btn-primary fw-bold px-4 rounded-pill"><i class="bi bi-plus-lg me-1"></i> নতুন স্টাফ</a>

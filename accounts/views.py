@@ -37,6 +37,8 @@ def signup(request):
     if setting is not None and not setting.signups_open:       # Master HQ → সিস্টেম সেটিংস থেকে বন্ধ
         return render(request, 'accounts/signup.html', {'signups_closed': True}, status=403 if request.method == 'POST' else 200)
 
+    from store import referrals
+    referrals.remember(request)              # দোকানের ওয়েবসাইটের "SellPunch দিয়ে বানানো" ব্যানার থেকে এলে
     form = ShopSignupForm(request.POST or None)
     if request.method == 'POST':
         if _rate_limited('signup', request, limit=20, window_seconds=3600):
@@ -47,7 +49,9 @@ def signup(request):
             try:
                 with transaction.atomic():
                     user = User.objects.create_user(phone_number=data['phone'], password=data['password'])
-                    Shop.objects.create(user=user, name=data['shop_name'], slug=data['subdomain'], phone=data['phone'])
+                    shop = Shop.objects.create(user=user, name=data['shop_name'], slug=data['subdomain'],
+                                               phone=data['phone'])
+                referrals.apply(request, shop)
             except IntegrityError:
                 # একই মুহূর্তে অন্য কেউ একই সাবডোমেইন বা নম্বর নিয়ে ফেললে
                 form.add_error(None, 'এই সাবডোমেইন বা নম্বর এইমাত্র অন্য কেউ নিয়েছে, আবার চেষ্টা করুন।')
@@ -55,7 +59,7 @@ def signup(request):
                 # allauth যোগ হওয়ার পর দুটো auth backend আছে, তাই কোনটা দিয়ে লগইন সেটা বলে দিতে হয়
                 login(request, user, backend='django.contrib.auth.backends.ModelBackend')
                 messages.success(request, f"স্বাগতম! {data['shop_name']}-এর অ্যাকাউন্ট তৈরি হয়েছে, "
-                                          "৩০ দিন সব ফিচার সম্পূর্ণ ফ্রি।")
+                                          "৩০ দিন Premium-এর সব সুবিধা ফ্রি।")
                 return redirect('dashboard')
 
     return render(request, 'accounts/signup.html', {'form': form})

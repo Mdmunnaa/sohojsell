@@ -263,7 +263,7 @@ def handle_comment(page_id, value):
     if connection is None:
         return False
     shop = connection.shop
-    if not has_facebook(shop) or shop.is_locked or not storefront_is_open(shop):
+    if not has_facebook(shop) or not storefront_is_open(shop):
         return False
     message = value.get('message') or ''
     reason = hide_reason(connection, message)

@@ -147,7 +147,7 @@
           <div class="days over">মেয়াদ শেষ</div>
           {% endif %}
         </div>
-        <a href="{% url 'billing' %}">{% if plan.is_trial or days_left <= 0 %}প্যাকেজ কিনুন{% else %}প্যাকেজ দেখুন{% endif %}</a>
+        <a href="{% url 'billing' %}">{% if plan.is_trial or plan.is_free or days_left <= 0 %}প্যাকেজ কিনুন{% else %}প্যাকেজ দেখুন{% endif %}</a>
       </div>
     </div>
     <a class="st-shortcut" href="{% url 'website_settings' %}">
@@ -470,7 +470,7 @@
     {% else %}
       <div class="empty-state">
         <div class="ico" style="background:#F1F5F9;color:#64748B;"><i class="bi bi-lock-fill"></i></div>
-        <h5>Facebook অটোমেশন Standard আর Premium প্যাকেজে</h5>
+        <h5>Facebook অটোমেশন Premium আর Platinum প্যাকেজে</h5>
         <p>আপনার এখনকার প্যাকেজ {{ plan.label }}। আপগ্রেড করলে পেইজ যুক্ত করে কমেন্ট থেকে অর্ডার নিতে পারবেন।</p>
         <div class="mt-4"><a href="{% url 'billing' %}" class="ws-save text-decoration-none d-inline-flex align-items-center gap-2"><i class="bi bi-arrow-up-circle"></i> প্যাকেজ আপগ্রেড করুন</a></div>
       </div>

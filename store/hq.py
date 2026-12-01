@@ -1,7 +1,7 @@
 """
 Master HQ-র হিসাব আর নিয়ম এক জায়গায় (Edumi Master HQ-র মতো)।
 
-- দোকানের অবস্থা: পেইড / ফ্রি ট্রায়াল / মেয়াদ শেষ / বন্ধ করা / ডেমো — তালিকার ফিল্টার আর ড্যাশবোর্ডের গোনা একই নিয়মে
+- দোকানের অবস্থা: পেইড / ফ্রি ট্রায়াল / ফ্রি প্যাকেজ / বন্ধ করা / ডেমো — তালিকার ফিল্টার আর ড্যাশবোর্ডের গোনা একই নিয়মে
 - ড্যাশবোর্ডের সংখ্যা (আয়, সাইনআপ, এখন যা করতে হবে)
 - খাতা (HQAuditLog): Master HQ থেকে যা করা হয়, সব লেখা থাকে
 - "এই অ্যাকাউন্টে ঢুকুন": সুপারইউজার সেলারের অ্যাকাউন্টে ঢুকে দেখতে পারে, ২ ঘণ্টা পর্যন্ত, তারপর এক চাপে ফেরত
@@ -16,16 +16,16 @@ from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncDate, TruncMonth
 from django.utils import timezone
 
-from .plans import TRIAL_PLAN, subscription_end
+from .plans import FREE_PLAN, PAID_PLANS, TRIAL_PLAN, effective_plan
 
 IMPERSONATOR_KEY = '_hq_impersonator'
 IMPERSONATION_MAX_SECONDS = 2 * 3600       # একবারে সর্বোচ্চ ২ ঘণ্টা — তারপর ফিরতে হলে আবার লগইন
 AUTH_BACKEND = 'django.contrib.auth.backends.ModelBackend'
 
 STATUS_LABELS = {
-    'paid': 'পেইড', 'trial': 'ফ্রি ট্রায়াল', 'locked': 'মেয়াদ শেষ', 'suspended': 'বন্ধ করা', 'demo': 'ডেমো',
+    'paid': 'পেইড', 'trial': 'ফ্রি ট্রায়াল', 'free': 'ফ্রি প্যাকেজ', 'suspended': 'বন্ধ করা', 'demo': 'ডেমো',
 }
-PLAN_NAMES = ('Basic', 'Standard', 'Premium')
+PLAN_NAMES = PAID_PLANS
 
 # শুধু সক্রিয় সুপারইউজার — বাকিরা লগইন পাতায় যায়
 superuser_required = user_passes_test(lambda u: u.is_authenticated and u.is_active and u.is_superuser,
@@ -52,9 +52,11 @@ def add_months(day, months):
 # ---------------------------------------------------------------------------------------------
 # দোকানের অবস্থা
 # ---------------------------------------------------------------------------------------------
-def _expired_q(day):
-    return (Q(is_locked=True) | Q(subscription_plan=TRIAL_PLAN, trial_ends_at__lt=day_start(day))
-            | (~Q(subscription_plan=TRIAL_PLAN) & Q(valid_until__lt=day)))
+def _free_q(day):
+    """ফ্রি প্যাকেজে চলছে: ডেটাবেসে 'Free', বা ট্রায়াল/পেইড মেয়াদ শেষ কিন্তু দৈনিক কাজ এখনো নামায়নি (plans.effective_plan)।"""
+    return (Q(subscription_plan=FREE_PLAN) | Q(subscription_plan=TRIAL_PLAN, trial_ends_at__lt=day_start(day))
+            | Q(subscription_plan__in=PAID_PLANS, valid_until__lt=day)
+            | ~Q(subscription_plan__in=(FREE_PLAN, TRIAL_PLAN) + PAID_PLANS))
 
 
 def status_q(key, day=None):
@@ -66,14 +68,16 @@ def status_q(key, day=None):
     if key == 'suspended':
         return real & Q(is_suspended=True)
     live = real & Q(is_suspended=False)
-    if key == 'locked':
-        return live & _expired_q(day)
+    if key == 'free':
+        return live & _free_q(day)
     if key == 'trial':
-        return live & ~_expired_q(day) & Q(subscription_plan=TRIAL_PLAN)
+        return live & ~_free_q(day) & Q(subscription_plan=TRIAL_PLAN)
     if key == 'paid':
-        return live & ~_expired_q(day) & ~Q(subscription_plan=TRIAL_PLAN)
+        return live & ~_free_q(day) & Q(subscription_plan__in=PAID_PLANS)
     if key == 'trial_ending':          # ট্রায়াল ৭ দিনের মধ্যে শেষ — ফোন করার সেরা সময়
         return status_q('trial', day) & Q(trial_ends_at__lt=day_start(day + datetime.timedelta(days=8)))
+    if key == 'downgraded':            # গত ৭ দিনে মেয়াদ শেষে ফ্রি-তে নেমেছে — ফোন করার সেরা সময়
+        return status_q('free', day) & Q(downgraded_on__gte=day - datetime.timedelta(days=7))
     if key == 'expiring':              # পেইড, মেয়াদ ৭ দিনের মধ্যে শেষ
         return status_q('paid', day) & Q(valid_until__lte=day + datetime.timedelta(days=7))
     return real
@@ -84,16 +88,16 @@ def shop_status(shop, day=None):
         return 'demo'
     if shop.is_suspended:
         return 'suspended'
-    end = subscription_end(shop)
-    if shop.is_locked or (end is not None and end < (day or today())):
-        return 'locked'
-    return 'trial' if shop.subscription_plan == TRIAL_PLAN else 'paid'
+    plan = effective_plan(shop, day)
+    if plan == FREE_PLAN:
+        return 'free'
+    return 'trial' if plan == TRIAL_PLAN else 'paid'
 
 
 def status_counts(day=None):
     from .models import Shop
     day = day or today()
-    keys = ('paid', 'trial', 'locked', 'suspended')
+    keys = ('paid', 'trial', 'free', 'suspended')
     row = Shop.objects.aggregate(total=Count('pk', filter=Q(is_demo=False)),
                                  **{k: Count('pk', filter=status_q(k, day)) for k in keys})
     return row
@@ -162,7 +166,7 @@ def stats():
         'mrr': mrr, 'plans': plans, 'signups': signups, 'new': new, 'months': months,
         'orders_month': orders['n'], 'sales_month': orders['value'] or Decimal('0'),
         'sms_month': sms_month,
-        'trial_value': status['trial'] * monthly_price('Standard'),
+        'trial_value': status['trial'] * monthly_price('Premium'),
     }
 
 
@@ -176,11 +180,9 @@ def attention():
         n=Count('pk'), amount=Sum('amount'))
     setting = MasterSetting.objects.order_by('pk').first()
     from . import backups
-    from . import retention
     mixups = list(Shop.objects.filter(user__staff_profile__isnull=False).values_list('pk', flat=True)[:50])
     return {
         'backup': backups.hq_status()['warning'],
-        'deletion_eligible': retention.eligible_count(day),     # মেয়াদ শেষের ৯০ দিন পরেও বিল দেয়নি
         # পুরনো একটা বাগে স্টাফ সেটিংস সেভ করলে দোকানের মালিকানা স্টাফের নামে চলে যেত — এমন দোকান ঠিক করতে হবে
         'owner_mixups': len(mixups), 'owner_mixup_first': mixups[0] if mixups else None,
         'signups_closed': bool(setting and not setting.signups_open),
@@ -192,7 +194,7 @@ def attention():
             created_at__gte=now - datetime.timedelta(days=7)).count(),
         'trial_ending': Shop.objects.filter(status_q('trial_ending', day)).count(),
         'expiring': Shop.objects.filter(status_q('expiring', day)).count(),
-        'locked': Shop.objects.filter(status_q('locked', day)).count(),
+        'downgraded': Shop.objects.filter(status_q('downgraded', day)).count(),
     }
 
 
@@ -200,9 +202,7 @@ def nav_counts():
     """বাঁ পাশের মেনুর হলুদ সংখ্যা — যেখানে কাজ জমে আছে।"""
     from . import domains
     from .models import CustomerRefund, PaymentRequest, SettlementRequest
-    from . import retention
     return {
-        'unpaid': retention.eligible_count(),
         'settle': SettlementRequest.objects.filter(status=SettlementRequest.PENDING).count()
         + CustomerRefund.objects.filter(way=CustomerRefund.PLATFORM, status=CustomerRefund.PENDING).count(),
         'domains': domains.pending_for_master().count(),
@@ -324,7 +324,7 @@ def notices_for(shop):
         return []
     now = timezone.now()
     status = shop_status(shop)
-    audiences = ['all', status] if status in ('trial', 'paid', 'locked') else ['all']
+    audiences = ['all', status] if status in ('trial', 'paid', 'free') else ['all']
     return list(PlatformNotice.objects.filter(is_active=True, starts_at__lte=now, audience__in=audiences)
                 .filter(Q(ends_at__isnull=True) | Q(ends_at__gt=now))[:3])
 
@@ -332,6 +332,6 @@ def notices_for(shop):
 def notice_audience(audience):
     """নোটিশ বা SMS কতগুলো দোকানে যাবে।"""
     from .models import Shop
-    if audience in ('trial', 'paid', 'locked'):
+    if audience in ('trial', 'paid', 'free'):
         return Shop.objects.filter(status_q(audience))
     return Shop.objects.filter(is_demo=False, is_suspended=False)

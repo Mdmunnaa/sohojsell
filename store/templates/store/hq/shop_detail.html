@@ -62,27 +62,21 @@
     <section class="panel">
       <div class="panel-head"><h2>প্যাকেজ ও মেয়াদ</h2>
         <div class="btn-row">
-          {% if shop.subscription_plan == 'Free' %}<button class="btn btn-sm" type="button" data-dialog="dlgTrial"><i class="bi bi-hourglass-split"></i>ট্রায়াল বাড়ান</button>{% endif %}
+          {% if shop.subscription_plan == 'Trial' or is_free %}<button class="btn btn-sm" type="button" data-dialog="dlgTrial"><i class="bi bi-hourglass-split"></i>{% if is_free %}ট্রায়াল দিন{% else %}ট্রায়াল বাড়ান{% endif %}</button>{% endif %}
           <button class="btn btn-sm" type="button" data-dialog="dlgPlan"><i class="bi bi-arrow-left-right"></i>প্যাকেজ বদলান</button>
-          <button class="btn btn-sm" type="button" data-dialog="dlgDate"><i class="bi bi-calendar-event"></i>তারিখ ঠিক করুন</button>
+          {% if shop.subscription_plan != 'Free' %}<button class="btn btn-sm" type="button" data-dialog="dlgDate"><i class="bi bi-calendar-event"></i>তারিখ ঠিক করুন</button>{% endif %}
         </div>
       </div>
       <div class="panel-body">
         <dl class="kv">
-          <dt>প্যাকেজ</dt><dd>{% if shop.subscription_plan == 'Free' %}ফ্রি ট্রায়াল (Standard-এর সব সুবিধা){% else %}{{ shop.subscription_plan }}{% endif %}</dd>
+          <dt>প্যাকেজ</dt><dd>{{ plan_now }}{% if shop.subscription_plan == 'Trial' and not is_free %} (Premium-এর সব সুবিধা){% endif %}{% if is_free and shop.subscription_plan != 'Free' %} <span class="meta">— {{ shop.subscription_plan }}-এর মেয়াদ শেষ, আজ রাতের কাজে ফ্রি-তে নামবে</span>{% endif %}</dd>
           <dt>মেয়াদ শেষ</dt><dd>{% if end %}{{ end|date:"d M Y" }} — {% if days_left < 0 %}<span class="st st-locked">{{ days_over }} দিন আগে শেষ</span>{% elif days_left == 0 %}<span class="st st-warn">আজ শেষ</span>{% else %}<span class="st {% if days_left <= 7 %}st-warn{% else %}st-ok{% endif %}">আর {{ days_left }} দিন</span>{% endif %}{% else %}<span class="faint">তারিখ নেই</span>{% endif %}</dd>
-          <dt>ওয়েবসাইট বন্ধ হবে</dt><dd>{% if shop.is_suspended %}বন্ধ করা আছে{% elif closes_on %}{{ closes_on|date:"d M Y" }} (মেয়াদের ৭ দিন পর){% else %}<span class="faint">-</span>{% endif %}</dd>
-          {% if deletion %}<dt>তথ্য মোছার তারিখ</dt><dd><a href="{% url 'hq_unpaid' %}">{{ deletion.date|date:"d M Y" }}</a> ({{ deletion_days }} দিনের নিয়ম{% if shop.expiry_warn_stage and shop.expiry_warn_sent_on %}; শেষ SMS {{ shop.expiry_warn_stage }} দিনের, {{ shop.expiry_warn_sent_on|date:"d M" }}{% endif %})</dd>{% endif %}
-          <dt>ড্যাশবোর্ড</dt><dd>{% if shop.is_locked %}<span class="st st-locked">লক</span> সেলার শুধু বিলিং পাতা দেখছে{% else %}<span class="st st-ok">খোলা</span>{% endif %}</dd>
+          <dt>ওয়েবসাইট</dt><dd>{% if shop.is_suspended %}<span class="st st-suspended">বন্ধ করা</span>{% else %}<span class="st st-ok">চালু</span>{% endif %}</dd>
+          {% if shop.downgraded_on %}<dt>শেষ ফ্রি-তে নেমেছে</dt><dd>{{ shop.downgraded_on|date:"d M Y" }}</dd>{% endif %}
           <dt>পেইড হয়েছে কখনো</dt><dd>{% if shop.is_paid %}হ্যাঁ{% else %}না{% endif %}</dd>
+          <dt>কোথা থেকে এসেছে</dt><dd>{% if shop.referred_by %}<a href="{% url 'hq_shop' shop.referred_by_id %}">{{ shop.referred_by.name }}</a>-এর ওয়েবসাইটের ব্যানার থেকে{% else %}<span class="faint">জানা নেই</span>{% endif %}</dd>
+          {% if referred_count %}<dt>এর ব্যানার থেকে সাইনআপ</dt><dd>{{ referred_count|hq_num }}টা দোকান</dd>{% endif %}
         </dl>
-        <div class="btn-row" style="margin-top: 14px">
-          {% if shop.is_locked %}
-          <form method="post" action="{% url 'hq_shop_action' shop.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="action" value="unlock"><button class="btn btn-sm" type="submit"><i class="bi bi-unlock"></i>লক খুলুন</button></form>
-          {% else %}
-          <form method="post" action="{% url 'hq_shop_action' shop.pk %}" class="inline" data-confirm="{{ shop.name }} এখনই লক করবেন? সেলার শুধু বিলিং পাতা দেখবে।">{% csrf_token %}<input type="hidden" name="action" value="lock"><button class="btn btn-sm btn-ghost-danger" type="submit"><i class="bi bi-lock"></i>এখনই লক করুন</button></form>
-          {% endif %}
-        </div>
       </div>
     </section>
 
@@ -208,7 +202,7 @@
       <div class="panel-body">
         <form method="post" action="{% url 'hq_shop_action' shop.pk %}">{% csrf_token %}
           <input type="hidden" name="action" value="note">
-          <textarea class="input" name="note" rows="4" maxlength="4000" placeholder="যেমন: ১২ তারিখে ফোন করেছি, মাসের শেষে Standard নেবে" aria-label="নোট">{{ shop.hq_note }}</textarea>
+          <textarea class="input" name="note" rows="4" maxlength="4000" placeholder="যেমন: ১২ তারিখে ফোন করেছি, মাসের শেষে Premium নেবে" aria-label="নোট">{{ shop.hq_note }}</textarea>
           <div style="margin-top: 8px"><button class="btn btn-sm" type="submit">নোট রাখুন</button></div>
         </form>
       </div>
@@ -239,7 +233,7 @@
     <div class="dlg-head"><h3 id="dlgExtendTitle">মেয়াদ বাড়ান</h3><button type="button" class="icon-btn" data-close aria-label="বন্ধ"><i class="bi bi-x-lg"></i></button></div>
     <div class="dlg-body">
       <div class="grid-2">
-        <div class="field"><label for="exPlan">প্যাকেজ</label><select id="exPlan" name="plan">{% for key, label in plan_choices %}<option value="{{ key }}"{% if shop.subscription_plan == key or shop.subscription_plan == 'Free' and key == 'Standard' %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="exPlan">প্যাকেজ</label><select id="exPlan" name="plan">{% for key, label in paid_choices %}<option value="{{ key }}"{% if shop.subscription_plan == key or shop.subscription_plan != 'Basic' and shop.subscription_plan != 'Platinum' and key == 'Premium' %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
         <div class="field"><label for="exPeriod">কতদিন</label><select id="exPeriod" name="period"><option value="month">১ মাস (৩০ দিন)</option><option value="year">১ বছর (৩৬৫ দিন)</option><option value="days">নিজে লিখব</option></select></div>
       </div>
       <div class="field"><label for="exDays">দিন (শুধু "নিজে লিখব" হলে)</label><input id="exDays" type="number" name="days" min="1" max="1100" placeholder="যেমন 60"></div>
@@ -247,7 +241,7 @@
         <div class="field"><label for="exAmount">টাকা নিয়েছেন (ঐচ্ছিক)</label><input id="exAmount" type="number" name="amount" min="0" step="1" placeholder="যেমন 999"><div class="help">দিলে পেমেন্টের খাতায় "হাতে নেওয়া" হিসেবে ওঠে</div></div>
         <div class="field"><label for="exRef">লেনদেন নম্বর (ঐচ্ছিক)</label><input id="exRef" type="text" name="reference" maxlength="64" placeholder="bKash TrxID"></div>
       </div>
-      <p class="help">মেয়াদ চলতে থাকলে তার পর থেকে যোগ হয়, শেষ হয়ে গেলে আজ থেকে। লক থাকলে খুলে যায়।</p>
+      <p class="help">মেয়াদ চলতে থাকলে তার পর থেকে যোগ হয়, শেষ হয়ে গেলে বা ফ্রি/ট্রায়াল থেকে হলে আজ থেকে।</p>
     </div>
     <div class="dlg-foot"><button type="button" class="btn" data-close>থাক</button><button class="btn btn-primary" type="submit">মেয়াদ বাড়ান</button></div>
   </form>
@@ -256,9 +250,9 @@
 <dialog class="dlg" id="dlgTrial" aria-labelledby="dlgTrialTitle">
   <form method="post" action="{% url 'hq_shop_action' shop.pk %}">{% csrf_token %}
     <input type="hidden" name="action" value="trial">
-    <div class="dlg-head"><h3 id="dlgTrialTitle">ট্রায়াল বাড়ান</h3><button type="button" class="icon-btn" data-close aria-label="বন্ধ"><i class="bi bi-x-lg"></i></button></div>
+    <div class="dlg-head"><h3 id="dlgTrialTitle">{% if is_free %}ট্রায়াল দিন{% else %}ট্রায়াল বাড়ান{% endif %}</h3><button type="button" class="icon-btn" data-close aria-label="বন্ধ"><i class="bi bi-x-lg"></i></button></div>
     <div class="dlg-body">
-      <div class="field"><label for="trDays">আরও কত দিন</label><input id="trDays" type="number" name="days" min="1" max="90" value="7" required><div class="help">এখন শেষ হবে {{ end|date:"d M Y" }}। ১ থেকে ৯০ দিন।</div></div>
+      <div class="field"><label for="trDays">আরও কত দিন</label><input id="trDays" type="number" name="days" min="1" max="90" value="7" required><div class="help">{% if is_free %}আজ থেকে গোনা হবে — এই কয়দিন Premium-এর সব সুবিধা, তারপর আবার ফ্রি।{% else %}এখন শেষ হবে {{ end|date:"d M Y" }}।{% endif %} ১ থেকে ৯০ দিন।</div></div>
     </div>
     <div class="dlg-foot"><button type="button" class="btn" data-close>থাক</button><button class="btn btn-primary" type="submit">বাড়ান</button></div>
   </form>
@@ -269,8 +263,8 @@
     <input type="hidden" name="action" value="set_plan">
     <div class="dlg-head"><h3 id="dlgPlanTitle">প্যাকেজ বদলান</h3><button type="button" class="icon-btn" data-close aria-label="বন্ধ"><i class="bi bi-x-lg"></i></button></div>
     <div class="dlg-body">
-      <div class="field"><label for="plPlan">নতুন প্যাকেজ</label><select id="plPlan" name="plan">{% for key, label in plan_choices %}<option value="{{ key }}"{% if shop.subscription_plan == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-      <p class="help">মেয়াদের তারিখ একই থাকে, শুধু সুবিধা বদলায় (প্রোডাক্টের সীমা, স্টাফ, Facebook, নিজের ডোমেইন)।</p>
+      <div class="field"><label for="plPlan">নতুন প্যাকেজ</label><select id="plPlan" name="plan">{% for key, label in set_plan_choices %}<option value="{{ key }}"{% if shop.subscription_plan == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <p class="help">মেয়াদের তারিখ একই থাকে, শুধু সুবিধা বদলায় (প্রোডাক্টের সীমা, স্টাফ, নিজের ডোমেইন)। নতুন মেয়াদ দিতে "মেয়াদ বাড়ান"।</p>
     </div>
     <div class="dlg-foot"><button type="button" class="btn" data-close>থাক</button><button class="btn btn-primary" type="submit">বদলান</button></div>
   </form>
@@ -281,7 +275,7 @@
     <input type="hidden" name="action" value="set_date">
     <div class="dlg-head"><h3 id="dlgDateTitle">মেয়াদের শেষ তারিখ</h3><button type="button" class="icon-btn" data-close aria-label="বন্ধ"><i class="bi bi-x-lg"></i></button></div>
     <div class="dlg-body">
-      <div class="field"><label for="dtDate">কোন দিন পর্যন্ত চালু থাকবে</label><input id="dtDate" type="date" name="date" value="{% if end %}{{ end|date:'Y-m-d' }}{% else %}{{ today|date:'Y-m-d' }}{% endif %}" required><div class="help">{% if shop.subscription_plan == 'Free' %}ট্রায়ালের শেষ দিন বদলাবে।{% else %}{{ shop.subscription_plan }} প্যাকেজের শেষ দিন বদলাবে।{% endif %} আজ বা পরের তারিখ দিলে লক খুলে যায়।</div></div>
+      <div class="field"><label for="dtDate">কোন দিন পর্যন্ত চালু থাকবে</label><input id="dtDate" type="date" name="date" value="{% if end %}{{ end|date:'Y-m-d' }}{% else %}{{ today|date:'Y-m-d' }}{% endif %}" required><div class="help">{% if shop.subscription_plan == 'Trial' %}ট্রায়ালের শেষ দিন বদলাবে।{% else %}{{ shop.subscription_plan }} প্যাকেজের শেষ দিন বদলাবে।{% endif %} এর পরের দিন দোকান ফ্রি-তে নামবে।</div></div>
     </div>
     <div class="dlg-foot"><button type="button" class="btn" data-close>থাক</button><button class="btn btn-primary" type="submit">রাখুন</button></div>
   </form>

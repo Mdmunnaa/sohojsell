@@ -6,7 +6,7 @@
 <div class="modal fade" id="aiHelp" tabindex="-1" aria-labelledby="aiHelpTitle" aria-hidden="true"
      data-guide-url="{{ ai_help.guide_url }}" data-fix-url="{{ ai_help.fix_url }}" data-all-url="{{ ai_help.all_url }}"
      data-contact-url="{{ ai_help.contact_url }}" data-base="{{ ai_help.base }}"
-     data-plan="{{ plan.label }}{% if shop.is_locked %} (মেয়াদ শেষ, ড্যাশবোর্ড লক){% endif %}"
+     data-plan="{{ plan.label }}"
      data-role="{% if request.user.is_shop_staff %}স্টাফ{% else %}দোকানের মালিক{% endif %}">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content aih">

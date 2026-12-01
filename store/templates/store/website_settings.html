@@ -208,7 +208,7 @@
     <h5 class="ws-section-title">নিজের ডোমেইন</h5>
     <p class="ws-section-sub">আপনার দোকান এখন <code>{{ shop.storefront_url }}</code> ঠিকানায় চলে। নিজের কেনা ডোমেইনেও (যেমন <code>www.yourshop.com</code>) চালানো যায়।</p>
     {% if not custom_domain_allowed %}
-      <div class="ws-note">নিজের ডোমেইন Premium প্যাকেজে পাবেন। <a href="{% url 'billing' %}">আপগ্রেড করুন</a></div>
+      <div class="ws-note">নিজের ডোমেইন Premium আর Platinum প্যাকেজে পাবেন। <a href="{% url 'billing' %}">আপগ্রেড করুন</a></div>
     {% else %}
     <form method="post" class="mb-4">{% csrf_token %}
       <input type="hidden" name="section" value="domain">

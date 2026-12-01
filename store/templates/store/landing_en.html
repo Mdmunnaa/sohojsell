@@ -5,9 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{{ site.name }} — Ecommerce Website in 1 Minute, POS &amp; Courier | Bangladesh</title>
-<meta name="description" content="Create your ecommerce website in 1 minute — plus Facebook comment and Messenger auto reply, shop POS, Steadfast/Pathao/RedX courier booking and profit reports. Bangladesh, 30 days free.">
+<meta name="description" content="Create your ecommerce website in 1 minute — plus shop POS, Steadfast/Pathao/RedX courier booking, online payments and profit reports. Bangladesh, free plan available.">
 <meta property="og:title" content="{{ site.name }} — Ecommerce Website in 1 Minute, POS &amp; Courier | Bangladesh">
-<meta property="og:description" content="Online store, POS billing, courier booking, customer SMS, due tracking and profit reports — in one place. 30 days free, no card needed.">
+<meta property="og:description" content="Online store, POS billing, courier booking, customer SMS, due tracking and profit reports — in one place. Free plan, no card needed.">
 {% include 'store/partials/landing_seo.html' %}
 {% include 'store/partials/brand_head.html' %}
 {% include 'store/partials/fonts.html' with hind=1 jakarta=1 %}
@@ -43,7 +43,7 @@
     <a rel="nofollow" href="{% url 'demo_start' %}">Try the live demo</a>
     <a href="{% url 'login' %}">Log in</a>
     <a href="/" hreflang="bn" lang="bn"><i class="bi bi-globe2"></i> বাংলা</a>
-    <a href="{% url 'signup' %}" class="btn btn-brand">Start your {{ trial_days }}-day free trial</a>
+    <a href="{% url 'signup' %}" class="btn btn-brand">Open your shop free</a>
   </div>
 </nav>
 
@@ -54,7 +54,7 @@
       <h1>Your own <em>ecommerce website in 1 minute</em> — plus POS and full accounts for Bangladesh</h1>
       <p class="lead">Your own e-commerce website, a POS for your counter, one-click courier booking, customer SMS, due tracking and profit reports. Made for Facebook sellers and shop owners who are tired of juggling notebooks, Excel and inbox messages.</p>
       <div class="hero-cta">
-        <a href="{% url 'signup' %}" class="btn btn-lg btn-brand"><i class="bi bi-rocket-takeoff-fill"></i> Start {{ trial_days }} days free</a>
+        <a href="{% url 'signup' %}" class="btn btn-lg btn-brand"><i class="bi bi-rocket-takeoff-fill"></i> Open your shop free</a>
         <a rel="nofollow" href="{% url 'demo_start' %}" class="btn btn-lg btn-out"><i class="bi bi-play-circle-fill" style="color:var(--brand)"></i> See the live demo</a>
       </div>
       <div class="hero-notes">
@@ -83,7 +83,6 @@
     <span class="ch"><i class="bi bi-bicycle"></i> Pathao</span>
     <span class="ch"><i class="bi bi-box-seam"></i> RedX</span>
     <span class="ch"><i class="bi bi-phone"></i> bKash · Nagad</span>
-    <span class="ch"><i class="bi bi-facebook"></i> Facebook Pages</span>
     <span class="ch"><i class="bi bi-whatsapp"></i> WhatsApp</span>
     <span class="ch"><i class="bi bi-chat-dots"></i> SMS</span>
     <span class="tested"><i class="bi bi-patch-check-fill"></i> Couriers and payments tested on live accounts</span>
@@ -103,7 +102,7 @@
         <div class="ic red"><i class="bi bi-facebook"></i></div>
         <h3>Facebook &amp; f-commerce sellers</h3>
         <p>Taking orders in Messenger, sending parcels by courier, remembering who has paid?</p>
-        <ul><li>A link to your own online store instead of typing orders</li><li>Automatic replies on comments and Messenger</li><li>Book the courier in one click</li><li>Spot fake orders from numbers that returned parcels before</li></ul>
+        <ul><li>A link to your own online store instead of typing orders</li><li>A link for every product — shows the photo and price when posted</li><li>Book the courier in one click</li><li>Spot fake orders from numbers that returned parcels before</li></ul>
       </div>
       <div class="card">
         <div class="ic green"><i class="bi bi-shop"></i></div>
@@ -115,7 +114,7 @@
         <div class="ic blue"><i class="bi bi-stars"></i></div>
         <h3>Growing brands</h3>
         <p>Your own store, without marketplace commission or depending on someone else's platform.</p>
-        <ul><li>Your own domain (www.yourshop.com, on Premium)</li><li>Your design, your colors</li><li>Your customer list stays with you</li></ul>
+        <ul><li>Your own domain (www.yourshop.com, on Premium and Platinum)</li><li>Your design, your colors</li><li>Your customer list stays with you</li></ul>
       </div>
     </div>
   </div>
@@ -158,26 +157,6 @@
 
     <div class="feat rev">
       <div class="feat-text">
-        <span class="kicker">Facebook auto reply</span>
-        <h3>Automatic replies on comments and Messenger — and orders in the chat</h3>
-        <p>Spending the day answering "price?"? Connect your page and replies go out from your real prices, stock and delivery charges — even while you sleep.</p>
-        <ul>
-          <li><i class="ic red bi bi-chat-left-text-fill"></i><span><b>Every comment gets the price</b> and order link in the inbox; comments with phone numbers are hidden</span></li>
-          <li><i class="ic blue bi bi-messenger"></i><span><b>Messenger bot</b> — prices, delivery charges, payment, order status; understands Bangla, English and Banglish</span></li>
-          <li><i class="ic green bi bi-bag-check"></i><span><b>Orders in the chat</b> — name, mobile and address, then order updates on Messenger</span></li>
-          <li><i class="ic amber bi bi-graph-up-arrow"></i><span><b>Sales by post</b> — see which post sold the most before you boost</span></li>
-        </ul>
-        {% if not facebook_live %}<p class="feat-pending"><i class="bi bi-hourglass-split"></i> Meta is reviewing the app, as Facebook requires — it turns on for every shop once approved.</p>{% endif %}
-        <a href="{% url 'mk_feature_en' 'facebook-auto-reply' %}" class="feat-link">More about Facebook auto reply <i class="bi bi-arrow-right"></i></a>
-      </div>
-      <div class="feat-shot">
-        <div class="frame"><div class="frame-bar"><span></span><span></span><span></span><i>{{ site.store_domain }}/facebook</i></div><img src="{% static 'landing/fb-auto.webp' %}" srcset="{% img_srcset 'landing/fb-auto.webp' 1800 %}" sizes="(max-width: 900px) 92vw, 640px" alt="Sales from Facebook — orders from comments, Messenger links and chat" width="1800" height="1125" loading="lazy"></div>
-        <div class="phone"><img src="{% static 'landing/fb-inbox-phone.webp' %}" srcset="{% img_srcset 'landing/fb-inbox-phone.webp' 780 %}" sizes="(max-width: 900px) 36vw, 230px" alt="Messenger conversations on a phone — customers waiting for a reply" width="780" height="1688" loading="lazy"></div>
-      </div>
-    </div>
-
-    <div class="feat">
-      <div class="feat-text">
         <span class="kicker">POS billing</span>
         <h3>Point of sale for your counter — barcode, receipt, credit</h3>
         <p>Works on a phone, tablet or computer. Every sale reduces stock automatically, and your website shows the same stock.</p>
@@ -195,7 +174,7 @@
       </div>
     </div>
 
-    <div class="feat rev">
+    <div class="feat">
       <div class="feat-text">
         <span class="kicker">Orders &amp; delivery</span>
         <h3>Website, phone and shop orders — in one list</h3>
@@ -214,7 +193,7 @@
       </div>
     </div>
 
-    <div class="feat">
+    <div class="feat rev">
       <div class="feat-text">
         <span class="kicker">Reports</span>
         <h3>Profit or loss — at a glance</h3>
@@ -232,7 +211,7 @@
       </div>
     </div>
 
-    <div class="feat rev">
+    <div class="feat">
       <div class="feat-text">
         <span class="kicker">Due book</span>
         <h3>Who owes you, how much, and since when</h3>
@@ -249,7 +228,7 @@
       </div>
     </div>
 
-    <div class="feat">
+    <div class="feat rev">
       <div class="feat-text">
         <span class="kicker">Marketing</span>
         <h3>Bring customers back — SMS, offers, landing pages</h3>
@@ -281,8 +260,8 @@
       <div class="fcell"><i class="bi bi-grid-3x3-gap"></i><b>Sizes &amp; colors (variants)</b><span>M/L/XL or red/blue — each with its own price and stock</span></div>
       <div class="fcell"><i class="bi bi-upc"></i><b>Barcode printing</b><span>Print stickers, stick them on products, scan to sell</span></div>
       <div class="fcell"><i class="bi bi-person-badge"></i><b>Staff &amp; permissions</b><span>Decide who uses the POS and who sees reports</span></div>
-      <div class="fcell"><i class="bi bi-eye-slash"></i><b>Hide phone-number comments</b><span>Other sellers cannot see your customers' numbers; spam links and words too</span></div>
-      <div class="fcell"><i class="bi bi-globe2"></i><b>Custom domain</b><span>www.yourshop.com — add the DNS records and you are live (Premium)</span></div>
+      <div class="fcell"><i class="bi bi-translate"></i><b>Store in English too</b><span>Everything customers see can be in English — your dashboard stays in Bangla</span></div>
+      <div class="fcell"><i class="bi bi-globe2"></i><b>Custom domain</b><span>www.yourshop.com — add the DNS records and you are live (Premium and Platinum)</span></div>
       <div class="fcell"><i class="bi bi-star-half"></i><b>Customer reviews</b><span>Reviews from verified buyers, shown after your approval</span></div>
       <div class="fcell"><i class="bi bi-geo-alt"></i><b>Delivery charge by area</b><span>Inside/outside Dhaka rates, free above an amount you set</span></div>
       <div class="fcell"><i class="bi bi-file-earmark-pdf"></i><b>Invoices &amp; receipts</b><span>PDF invoices and POS receipts with your logo and return policy</span></div>
@@ -320,7 +299,7 @@
       <p>No technical skills needed. If you can use Facebook, you can use {{ site.name }}.</p>
     </div>
     <div class="steps">
-      <div class="step"><div class="n">1</div><h3>Enter a shop name and address — website in 1 minute</h3><p>Shop name, the web address you want, mobile number and password — that is it. {{ trial_days }} days free, no card or bKash needed.</p></div>
+      <div class="step"><div class="n">1</div><h3>Enter a shop name and address — website in 1 minute</h3><p>Shop name, the web address you want, mobile number and password — that is it. Every Premium feature free for the first {{ trial_days }} days, no card or bKash needed.</p></div>
       <div class="step"><div class="n">2</div><h3>Add products and your logo</h3><p>Photos, prices, stock — and sizes or colors if you have them. A banner makes your store look even better.</p></div>
       <div class="step"><div class="n">3</div><h3>Share your link and start selling</h3><p>Put the store link on your Facebook Page and open the POS at your shop. You'll hear about every order on the dashboard and by SMS.</p></div>
     </div>
@@ -366,35 +345,42 @@
   <div class="wrap" id="pricing-wrap">
     <div class="sec-head">
       <span class="kicker">Pricing</span>
-      <h2>Less than one Facebook boost</h2>
-      <p>Every plan includes the website, POS, orders, courier booking, SMS panel, reports and due book. Plans differ only in products, staff and extras.</p>
+      <h2>Start free, take a plan as you grow</h2>
+      <p>Every plan — Free included — has the website, POS, orders, courier booking, online payments, SMS panel and due book. Plans differ in products, orders, staff and your own domain.</p>
       <div class="toggle" role="group" aria-label="Monthly or yearly">
         <button type="button" class="on" id="tg-m" onclick="setBilling('m')">Monthly</button>
         <button type="button" id="tg-y" onclick="setBilling('y')">Yearly <span class="save">2 months free</span></button>
       </div>
     </div>
-    <div class="plans">
+    <div class="plans plans-4">
       {% for plan in plans %}
-      <div class="plan{% if plan.popular %} pop{% endif %}">
+      <div class="plan{% if plan.popular %} pop{% endif %}{% if plan.free %} free{% endif %}">
         {% if plan.popular %}<span class="tag">Most popular</span>{% endif %}
         <div class="nm">{{ plan.key }}</div>
         <div class="tl">{{ plan.tagline }}</div>
+        {% if plan.free %}
+        <div class="pr"><b>৳0</b><em>/month</em></div>
+        <div class="sub">Free forever, no expiry</div>
+        {% else %}
         <div class="pr"><b>৳<span class="price-m">{{ plan.month }}</span><span class="price-y">{{ plan.year_per_month }}</span></b><em>/month</em></div>
         <div class="sub"><span class="price-m">Billed monthly, cancel anytime</span><span class="price-y">৳{{ plan.year }} billed once a year</span></div>
+        {% endif %}
         <ul>
           <li><i class="bi bi-check-circle-fill"></i>{% if plan.products %}Up to {{ plan.products }} products{% else %}Unlimited products{% endif %}</li>
-          <li><i class="bi bi-check-circle-fill"></i>{{ plan.staff }} staff account{{ plan.staff|pluralize }}</li>
-          <li><i class="bi bi-check-circle-fill"></i>Website + POS + orders + courier</li>
-          <li><i class="bi bi-check-circle-fill"></i>SMS panel, reports, due book, coupons</li>
-          <li{% if not plan.facebook %} class="no"{% endif %}><i class="bi bi-{% if plan.facebook %}check-circle-fill{% else %}dash-circle{% endif %}"></i>{% if plan.facebook %}Facebook comment and Messenger auto reply{% else %}No Facebook auto reply (Standard and Premium){% endif %}</li>
-          <li{% if not plan.custom_domain %} class="no"{% endif %}><i class="bi bi-{% if plan.custom_domain %}check-circle-fill{% else %}dash-circle{% endif %}"></i>{% if plan.custom_domain %}Custom domain (www.yourshop.com){% else %}No custom domain (Premium only){% endif %}</li>
+          <li><i class="bi bi-check-circle-fill"></i>{% if plan.web_orders %}{{ plan.web_orders }} website orders a month{% else %}Unlimited orders{% endif %}</li>
+          <li><i class="bi bi-check-circle-fill"></i>Website, POS, orders, courier</li>
+          <li><i class="bi bi-check-circle-fill"></i>Online payments, SMS, due book, reports</li>
+          <li{% if not plan.staff %} class="no"{% endif %}><i class="bi bi-{% if plan.staff %}check-circle-fill{% else %}dash-circle{% endif %}"></i>{% if plan.staff %}{{ plan.staff }} staff account{{ plan.staff|pluralize }}{% else %}No staff accounts{% endif %}</li>
+          <li{% if not plan.custom_domain %} class="no"{% endif %}><i class="bi bi-{% if plan.custom_domain %}check-circle-fill{% else %}dash-circle{% endif %}"></i>{% if plan.custom_domain %}Custom domain (www.yourshop.com){% else %}No custom domain{% endif %}</li>
+          <li{% if plan.credit %} class="no"{% endif %}><i class="bi bi-{% if plan.credit %}dash-circle{% else %}check-circle-fill{% endif %}"></i>{% if plan.credit == 'banner' %}{{ site.name }} banner at the bottom of your website{% elif plan.credit == 'link' %}Small "Made with {{ site.name }}" link{% else %}No {{ site.name }} branding on your website{% endif %}</li>
         </ul>
-        <a href="{% url 'signup' %}" class="btn {% if plan.popular %}btn-brand{% else %}btn-dark{% endif %}">Start {{ trial_days }} days free</a>
+        <a href="{% url 'signup' %}" class="btn {% if plan.popular %}btn-brand{% else %}btn-dark{% endif %}">{% if plan.free %}Open your shop free{% else %}Try it free for {{ trial_days }} days{% endif %}</a>
       </div>
       {% endfor %}
     </div>
     <div class="plan-notes">
-      <span><i class="bi bi-gift"></i> All Standard features during the {{ trial_days }}-day free trial</span>
+      <span><i class="bi bi-gift"></i> New shops get every Premium feature free for {{ trial_days }} days</span>
+      <span><i class="bi bi-shield-check"></i> When a plan ends the shop does not close — it moves to the Free plan, nothing is deleted</span>
       <span><i class="bi bi-phone"></i> Pay by bKash, Nagad or card</span>
       {% if sms_rate %}<span><i class="bi bi-chat-dots"></i> SMS billed separately, pay as you go — ৳{{ sms_rate|floatformat:2 }} per SMS</span>{% endif %}
       <span><i class="bi bi-x-circle"></i> No commission on sales</span>
@@ -436,16 +422,16 @@
     <div class="faq">
       <details open><summary>Is {{ site.name }} in English?</summary><p>Your online store can be fully in English — product pages, cart, checkout, order tracking, invoices and the customer SMS. You choose English or Bangla in Website → Design. The seller dashboard (POS, orders, reports) is in Bangla, so shop owners and staff across Bangladesh can use it without training.</p></details>
       <details><summary>Is there a mobile or desktop app?</summary><p>Yes. Use <a href="#app" style="color:var(--brand);font-weight:700">Download the app</a> on this page to install {{ site.name }} on Android, iPhone, iPad, Windows or Mac — no Play Store needed and no extra cost. It opens full screen from your home screen icon, and the POS keeps selling without internet. Everything also works in the browser without installing.</p></details>
-      <details><summary>Is there auto reply for my Facebook page?</summary><p>Yes — on the Standard and Premium plans, and in the free trial. Connect your page and commenters get the price and order link in their inbox, the Messenger bot answers questions about prices, delivery charges and order status, and it takes orders in the chat.{% if not facebook_live %} Meta is reviewing the app, as Facebook requires; it turns on for every shop once approved.{% endif %} More: <a href="{% url 'mk_feature_en' 'facebook-auto-reply' %}" style="color:var(--brand);font-weight:700">Facebook auto reply</a>.</p></details>
+      <details><summary>What do I get on the Free plan?</summary><p>The website, POS, orders, courier booking, online payments and the due book — free forever, no expiry. The only limits: 20 products shown on the website, 50 website orders a month (orders are never blocked beyond that; we just let you know), no staff accounts, and a small {{ site.name }} banner at the bottom of your website. When the business grows, pick any plan from Basic up — nothing needs to be rebuilt.</p></details>
       <details><summary>My shop is on Shopify, WooCommerce or Excel — do I retype every product?</summary><p>No. Export your products from where you are and upload the file — Shopify and WooCommerce exports work as they are, and so does any Excel/CSV (column names in Bangla or English). Images, prices, compare-at prices, stock and variants come across, and you see what will be added first. Customer lists can be imported too. Step by step: <a href="{% url 'mk_feature_en' 'move-to-sellpunch' %}" style="color:var(--brand);font-weight:700">Move from another platform</a>.</p></details>
       <details><summary>I am starting a new business — where do I begin?</summary><p>Decide your products and prices, then open a {{ site.name }} account — your website is live in 1 minute. Add products, share the link on your Facebook page and WhatsApp, and send orders by courier in one click. Step by step: <a href="{% url 'mk_industry_en' 'new-business' %}" style="color:var(--brand);font-weight:700">Starting a business</a>.</p></details>
       <details><summary>Do I need technical skills?</summary><p>No. Everything works from your phone. Adding products, checking orders and billing at the POS is no harder than using Facebook. If you get stuck, we're on WhatsApp.</p></details>
-      <details><summary>Do I need to buy a domain or hosting?</summary><p>No. Your store goes live at <b>yourshop.{{ site.store_domain }}</b> as soon as you sign up — hosting is included. If you want your own domain (www.yourshop.com) later, you can add it on the Premium plan — you buy the domain from any registrar, at its own cost.</p></details>
+      <details><summary>Do I need to buy a domain or hosting?</summary><p>No. Your store goes live at <b>yourshop.{{ site.store_domain }}</b> as soon as you sign up — hosting is included. If you want your own domain (www.yourshop.com) later, you can add it on the Premium or Platinum plan — you buy the domain from any registrar, at its own cost.</p></details>
       <details><summary>What fee do online payments carry, and when do I get the money?</summary><p>{{ site.name }} takes no commission on sales. When customers pay on your website by bKash, Nagad, Rocket or card, each payment carries a {{ online_fee }}% fee, which includes the payment gateway (PayStation) charge, and customers pay nothing on top of the price; cash on delivery has no fee. Money first lands in {{ site.name }}'s PayStation account; {{ settle_days }} days after each payment, once at least ৳{{ settle_min }} is available, you withdraw it to your bKash, Nagad, Rocket or bank account. Online payments are optional.</p></details>
       <details><summary>How do customers pay?</summary><p>Cash on delivery is the most common — the courier collects the money and pays you. You can also take advance payment with bKash, Nagad or card (the full amount, or just the delivery charge). Online payments run through the PayStation gateway, tested with real transactions.</p></details>
       <details><summary>How does courier booking work?</summary><p>Add the API key from your Steadfast, Pathao or RedX merchant account in settings. Then book a parcel with one click from the order; the tracking code is saved to the order and the customer can follow it on the tracking page. All three couriers are tested by booking real parcels from live merchant accounts.</p></details>
       <details><summary>How much does SMS cost?</summary><p>SMS is separate from your plan — you buy only what you need{% if sms_rate %}, at ৳{{ sms_rate|floatformat:2 }} per SMS{% endif %}. Each automatic order SMS can be turned on or off, so nothing is wasted. English SMS fit 160 characters in one message, so they cost less than Bangla.</p></details>
-      <details><summary>What happens after the {{ trial_days }}-day trial?</summary><p>Pick a plan and pay by bKash, Nagad or card, and you continue with all your data. If you don't, the dashboard pauses but your website stays open for 7 more days so no customer order is lost. We never take a card up front, so you are never charged automatically. After your plan ends, all your data is kept for 90 days — pay within that time and everything comes back, and you can download all your data to Excel at any time.</p></details>
+      <details><summary>What happens after the {{ trial_days }}-day trial?</summary><p>New shops get every Premium feature free for the first {{ trial_days }} days. Pick a plan and pay by bKash, Nagad or card, and everything carries on. If you don't, the shop moves to the Free plan by itself — the dashboard stays open, the website stays live and no data is deleted; only the newest 20 products show on the website and the rest are hidden until you take a plan. We never take a card up front, so you are never charged automatically.</p></details>
       <details><summary>Is my data safe?</summary><p>Your shop's data is visible only from your account, and you can give staff access to just the parts they need. Every page runs on HTTPS. You can download your customers and orders to Excel at any time.</p></details>
       <details><summary>Who do I contact for help?</summary><p>{% if site.whatsapp_url %}Message us on <a href="{{ site.whatsapp_url }}" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700">WhatsApp</a>{% if site.phone %} ({{ site.phone }}){% endif %}{% else %}Call or WhatsApp us at the number on our <a href="{% url 'contact' %}" style="color:var(--brand);font-weight:700">contact page</a>{% endif %} — in English or Bangla.</p></details>
     </div>
@@ -456,7 +442,7 @@
 <div class="final">
   <div class="wrap">
     <h2>Open your store today</h2>
-    <p>{{ trial_days }} days free. No card needed. Not for you? Just don't renew.</p>
+    <p>Start free — every Premium feature for the first {{ trial_days }} days, then your shop keeps running on the Free plan. No card needed.</p>
     <div class="cta">
       <a href="{% url 'signup' %}" class="btn btn-lg btn-brand"><i class="bi bi-rocket-takeoff-fill"></i> Create a free account</a>
       <a rel="nofollow" href="{% url 'demo_start' %}" class="btn btn-lg btn-out">Try the demo first</a>

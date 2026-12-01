@@ -22,18 +22,22 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from . import hq, retention
+from . import hq
 from .hq import superuser_required
 from .models import (HQAuditLog, MasterSetting, OnlinePayment, Order, PaymentRequest, PlatformNotice, Product,
                      Shop, SmsLog, StaffProfile)
-from .plans import TRIAL_PLAN, storefront_closes_on, subscription_end
+from .plans import FREE_PLAN, PAID_PLANS, TRIAL_PLAN, effective_plan, plan_label, subscription_end
 
 User = get_user_model()
 
 PER_PAGE = 25
-PLAN_CHOICES = (('Free', 'ফ্রি ট্রায়াল'), ('Basic', 'Basic'), ('Standard', 'Standard'), ('Premium', 'Premium'))
+PLAN_CHOICES = (('Trial', 'ফ্রি ট্রায়াল'), ('Free', 'ফ্রি'), ('Basic', 'Basic'), ('Premium', 'Premium'),
+                ('Platinum', 'Platinum'))
+PAID_CHOICES = tuple((k, label) for k, label in PLAN_CHOICES if k in PAID_PLANS)       # মেয়াদ বাড়ানো (টাকা নিয়ে)
+SET_PLAN_CHOICES = tuple((k, label) for k, label in PLAN_CHOICES if k != TRIAL_PLAN)   # মেয়াদ একই রেখে প্যাকেজ বদল
 STATUS_FILTERS = (('', 'সব'), ('paid', 'পেইড'), ('trial', 'ফ্রি ট্রায়াল'), ('trial_ending', 'ট্রায়াল শেষ হচ্ছে'),
-                  ('expiring', 'মেয়াদ শেষ হচ্ছে'), ('locked', 'মেয়াদ শেষ'), ('suspended', 'বন্ধ করা'), ('demo', 'ডেমো'))
+                  ('expiring', 'মেয়াদ শেষ হচ্ছে'), ('free', 'ফ্রি প্যাকেজ'), ('downgraded', 'সদ্য ফ্রি-তে নেমেছে'),
+                  ('suspended', 'বন্ধ করা'), ('demo', 'ডেমো'))
 
 
 def _page(request, queryset, per_page=PER_PAGE):
@@ -177,8 +181,8 @@ def shop_detail(request, shop_id):
         'active': 'shops', 'shop': shop, 'owner': shop.user, 'status': hq.shop_status(shop, day),
         'end': end, 'days_left': (end - day).days if end else None,
         'days_over': (day - end).days if end and end < day else 0,
-        'closes_on': storefront_closes_on(shop),
-        'deletion': retention.deletion_notice(shop, day), 'deletion_days': retention.DATA_DELETION_DAYS,
+        'plan_now': plan_label(shop), 'is_free': effective_plan(shop, day) == FREE_PLAN,
+        'referred_count': Shop.objects.filter(referred_by=shop).count(),
         'numbers': numbers, 'paid_total': paid_total,
         'n_products': Product.objects.filter(shop=shop).count(),
         'n_customers': shop.customers.count(),
@@ -187,7 +191,7 @@ def shop_detail(request, shop_id):
         'legacy_payments': PaymentRequest.objects.filter(shop=shop).order_by('-created_at')[:5],
         'sms_logs': SmsLog.objects.filter(shop=shop).order_by('-created_at')[:8],
         'log': HQAuditLog.objects.filter(shop=shop)[:10],
-        'plan_choices': PLAN_CHOICES[1:], 'all_plans': PLAN_CHOICES,
+        'paid_choices': PAID_CHOICES, 'set_plan_choices': SET_PLAN_CHOICES, 'all_plans': PLAN_CHOICES,
         'today': day,
     })
 
@@ -213,18 +217,17 @@ def shop_action(request, shop_id):
         days = {'month': 30, 'year': 365}.get(period) or _int(request.POST.get('days'))
         amount = _decimal(request.POST.get('amount'))
         reference = (request.POST.get('reference') or '').strip()[:64]
-        if plan not in dict(PLAN_CHOICES[1:]) or not 1 <= days <= 1100 or amount is None or amount < 0:
+        if plan not in dict(PAID_CHOICES) or not 1 <= days <= 1100 or amount is None or amount < 0:
             messages.error(request, 'প্যাকেজ, দিন (১–১১০০) আর টাকার পরিমাণ ঠিক করে দিন।')
             return redirect(here)
         with transaction.atomic():
             shop = Shop.objects.select_for_update().get(pk=shop.pk)
-            start = shop.valid_until if (shop.subscription_plan != TRIAL_PLAN and shop.valid_until
+            start = shop.valid_until if (shop.subscription_plan in PAID_PLANS and shop.valid_until
                                          and shop.valid_until >= day) else day
             shop.valid_until = start + datetime.timedelta(days=days)
             shop.subscription_plan = plan
-            shop.is_locked = False
             shop.is_paid = True
-            shop.save(update_fields=['valid_until', 'subscription_plan', 'is_locked', 'is_paid'])
+            shop.save(update_fields=['valid_until', 'subscription_plan', 'is_paid'])
             if amount > 0:
                 OnlinePayment.objects.create(
                     shop=shop, kind=OnlinePayment.KIND_PLAN, plan_name=plan, days=days, amount=amount,
@@ -236,31 +239,37 @@ def shop_action(request, shop_id):
         messages.success(request, f'{shop.name}: {detail}।')
 
     elif action == 'trial':
+        # ট্রায়ালে বা ফ্রি-তে থাকা দোকানকে (আবার) ট্রায়াল — Premium-এর সব সুবিধা, শেষে আবার ফ্রি-তে নামে
         days = _int(request.POST.get('days'))
-        if shop.subscription_plan != TRIAL_PLAN:
-            messages.error(request, 'এই দোকান ট্রায়ালে নেই — মেয়াদ বাড়াতে "মেয়াদ বাড়ান" ব্যবহার করুন।')
+        if effective_plan(shop, day) not in (TRIAL_PLAN, FREE_PLAN):
+            messages.error(request, 'এই দোকান পেইড প্যাকেজে আছে — মেয়াদ বাড়াতে "মেয়াদ বাড়ান" ব্যবহার করুন।')
         elif not 1 <= days <= 90:
             messages.error(request, 'ট্রায়াল ১ থেকে ৯০ দিন বাড়ানো যায়।')
         else:
-            base = max(shop.trial_ends_at, timezone.now()) if shop.trial_ends_at else timezone.now()
+            now = timezone.now()
+            base = (max(shop.trial_ends_at, now) if shop.subscription_plan == TRIAL_PLAN and shop.trial_ends_at
+                    else now)
             shop.trial_ends_at = _end_of_day(timezone.localtime(base).date() + datetime.timedelta(days=days))
-            shop.is_locked = False
-            shop.save(update_fields=['trial_ends_at', 'is_locked'])
+            shop.subscription_plan = TRIAL_PLAN
+            shop.save(update_fields=['trial_ends_at', 'subscription_plan'])
             hq.log_action(request, 'trial', shop, f'{days} দিন — শেষ {timezone.localtime(shop.trial_ends_at):%d-%m-%Y}')
             messages.success(request, f'{shop.name}-এর ট্রায়াল {days} দিন বাড়ানো হয়েছে।')
 
     elif action == 'set_plan':
         plan = request.POST.get('plan', '')
-        if plan not in dict(PLAN_CHOICES[1:]):
+        if plan not in dict(SET_PLAN_CHOICES):
             messages.error(request, 'প্যাকেজ বাছুন।')
         elif plan != shop.subscription_plan:
             old = shop.subscription_plan
-            if old == TRIAL_PLAN and not shop.valid_until:
+            if plan in PAID_PLANS and old == TRIAL_PLAN and not shop.valid_until:
                 shop.valid_until = subscription_end(shop) or day
             shop.subscription_plan = plan
             shop.save(update_fields=['subscription_plan', 'valid_until'])
             hq.log_action(request, 'set_plan', shop, f'{old} থেকে {plan} (মেয়াদ একই)')
             messages.success(request, f'{shop.name} এখন {plan} প্যাকেজে।')
+            if plan in PAID_PLANS and shop.valid_until and shop.valid_until < day:
+                messages.warning(request, f'মেয়াদ {shop.valid_until:%d-%m-%Y}-এ শেষ, তাই এখনো ফ্রি-র নিয়ম খাটছে — '
+                                          '"মেয়াদ বাড়ান" বা "তারিখ বদলান" দিয়ে মেয়াদ দিন।')
 
     elif action == 'set_date':
         try:
@@ -268,31 +277,16 @@ def shop_action(request, shop_id):
         except ValueError:
             messages.error(request, 'তারিখ ঠিক নেই।')
             return redirect(here)
+        if shop.subscription_plan == FREE_PLAN:
+            messages.error(request, 'ফ্রি প্যাকেজের কোনো মেয়াদ নেই — পেইড করতে "মেয়াদ বাড়ান", ট্রায়াল দিতে "ট্রায়াল দিন"।')
+            return redirect(here)
         if shop.subscription_plan == TRIAL_PLAN:
             shop.trial_ends_at = _end_of_day(new_day)
         else:
             shop.valid_until = new_day
-        if new_day >= day:
-            shop.is_locked = False
-        shop.save(update_fields=['trial_ends_at', 'valid_until', 'is_locked'])
+        shop.save(update_fields=['trial_ends_at', 'valid_until'])
         hq.log_action(request, 'set_date', shop, f'মেয়াদ শেষ {new_day:%d-%m-%Y}')
         messages.success(request, f'{shop.name}-এর মেয়াদ এখন {new_day:%d-%m-%Y} পর্যন্ত।')
-
-    elif action == 'lock':
-        shop.is_locked = True
-        shop.save(update_fields=['is_locked'])
-        hq.log_action(request, 'lock', shop)
-        messages.success(request, f'{shop.name} লক করা হয়েছে — সেলার শুধু বিলিং পাতা দেখবে।')
-
-    elif action == 'unlock':
-        end = subscription_end(shop)
-        if end is not None and end < day:
-            messages.error(request, 'মেয়াদ শেষ হয়ে গেছে — লক খুললেও আবার লক হবে। আগে মেয়াদ বাড়ান বা তারিখ ঠিক করুন।')
-        else:
-            shop.is_locked = False
-            shop.save(update_fields=['is_locked'])
-            hq.log_action(request, 'unlock', shop)
-            messages.success(request, f'{shop.name}-এর লক খোলা হয়েছে।')
 
     elif action == 'suspend':
         reason = (request.POST.get('reason') or '').strip()[:300]
@@ -379,42 +373,6 @@ def shop_action(request, shop_id):
     else:
         messages.error(request, 'অজানা কাজ।')
     return redirect(here)
-
-
-# ============================================================
-# বকেয়া ও মুছে ফেলা (৯০ দিনের নিয়ম, store/retention.py)
-# ============================================================
-@superuser_required
-def unpaid(request):
-    """
-    মেয়াদ শেষের ৯০ দিন পরেও বিল না দেওয়া দোকান — সাবডোমেইন হুবহু লিখে নিশ্চিত করে মোছা।
-    শেষ সতর্কবার্তার (৮০ দিনের SMS) ৭ দিন পরের আগে মোছা যায় না; নিচে আগামী ৩০ দিনে যোগ্য হবে এমন দোকান — ফোন করার তালিকা।
-    """
-    from . import retention, sms
-    eligible, upcoming = retention.overdue_shops()
-    if request.method == 'POST':
-        row = next((r for r in eligible if str(r['shop'].pk) == request.POST.get('shop_id')), None)
-        if row is None:
-            messages.error(request, 'এই দোকান এখন মোছার তালিকায় নেই (হয়তো বিল দিয়েছে)।')
-        elif row['blocker']:
-            messages.error(request, row['blocker'])
-        else:
-            shop = row['shop']
-            expected = (shop.slug or str(shop.pk)).lower()
-            if (request.POST.get('confirm') or '').strip().lower() != expected:
-                messages.error(request, f'নিশ্চিত করতে "{expected}" হুবহু লিখুন — কিছু মোছা হয়নি।')
-            elif shop.user.is_superuser:
-                messages.error(request, 'এই দোকান একজন সুপারইউজারের — Django Admin থেকে আলাদা করুন।')
-            else:
-                label = hq.purge_shop(request, shop, 'purge',
-                                      f'মেয়াদ শেষ {row["end"]:%d-%m-%Y}, {row["overdue_days"]} দিন বিল নেই')
-                messages.success(request, f'{label} — সব তথ্য আর অ্যাকাউন্ট মুছে ফেলা হয়েছে।')
-        return redirect('hq_unpaid')
-    return render(request, 'store/hq/unpaid.html', {
-        'active': 'unpaid', 'eligible': eligible, 'upcoming': upcoming,
-        'deletion_days': retention.DATA_DELETION_DAYS, 'window_days': retention.UPCOMING_WINDOW_DAYS,
-        'sms_ready': sms.gateway_ready(),
-    })
 
 
 # ============================================================

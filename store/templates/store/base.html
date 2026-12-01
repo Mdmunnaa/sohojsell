@@ -1,4 +1,4 @@
-{% load static %}
+{% load static bangla %}
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -539,10 +539,12 @@
         <a href="{% url 'website_settings' %}" class="sb-link {% if request.resolver_match.url_name == 'website_settings' %}active{% endif %}">
           <i class="bi bi-globe2"></i> <span class="sb-text-hide">ওয়েবসাইট</span>
         </a>
-        <a href="{% url 'billing' %}" class="sb-link {% if request.resolver_match.url_name == 'billing' %}active{% endif %}" style="{% if shop.is_locked %}background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);{% endif %}">
-          <i class="bi bi-{% if shop.is_locked %}lock-fill text-danger{% else %}wallet2{% endif %}"></i>
-          <span class="sb-text-hide">প্যাকেজ ও বিল{% if shop.is_locked %} <i class="bi bi-lock-fill"></i>{% endif %}</span>
-          {% if shop.days_remaining > 0 and shop.days_remaining <= 7 %}
+        <a href="{% url 'billing' %}" class="sb-link {% if request.resolver_match.url_name == 'billing' %}active{% endif %}">
+          <i class="bi bi-wallet2"></i>
+          <span class="sb-text-hide">প্যাকেজ ও বিল</span>
+          {% if plan.is_free %}
+          <span class="badge bg-light text-dark border ms-auto" style="font-size:10px;">ফ্রি</span>
+          {% elif shop.days_remaining > 0 and shop.days_remaining <= 7 %}
           <span class="badge bg-warning text-dark ms-auto" style="font-size:10px;">{{ shop.days_remaining }} দিন</span>
           {% endif %}
         </a>
@@ -627,6 +629,13 @@
     </div>
     {% endif %}
     <div class="page-content">
+      {% if plan.web_orders %}{# ফ্রি প্যাকেজ: মাসে ৫০টা ওয়েবসাইট অর্ডার — নরম সীমা, অর্ডার আটকায় না (store/plans.py) #}
+      <div class="pn {% if plan.web_orders.over %}pn-danger{% else %}pn-warning{% endif %}">
+        <div class="pn-text"><b>এই মাসে ওয়েবসাইটে {{ plan.web_orders.count|bn }}টা অর্ডার এসেছে{% if plan.web_orders.over %} — ফ্রি প্যাকেজের {{ plan.web_orders.limit|bn }}টা পূর্ণ{% endif %}</b>
+          <p>{% if plan.web_orders.over %}অর্ডার আসা বন্ধ হবে না, কাস্টমার আগের মতোই অর্ডার দিতে পারবে। ব্যবসা বাড়ছে — সীমা ছাড়া অর্ডার আর সব প্রোডাক্ট দেখাতে প্যাকেজ নিন।{% else %}ফ্রি প্যাকেজে মাসে {{ plan.web_orders.limit|bn }}টা পর্যন্ত। Basic থেকে শুরু করে সব প্যাকেজে অর্ডারের কোনো সীমা নেই।{% endif %}</p>
+          <a href="{% url 'billing' %}">প্যাকেজ দেখুন</a></div>
+      </div>
+      {% endif %}
       {% with notices=platform_notices %}{% if notices %}
       {% for n in notices %}
       <div class="pn pn-{{ n.level }}" data-notice="{{ n.pk }}">

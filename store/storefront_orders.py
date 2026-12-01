@@ -8,7 +8,7 @@ from decimal import Decimal
 
 from django.db import transaction
 
-from . import delivery, offers, risk, sf_lang, shop_payments, variants
+from . import delivery, offers, plans, risk, sf_lang, shop_payments, variants
 from .models import Customer, Order, OrderItem, StorefrontOrder, StorefrontOrderItem
 
 
@@ -50,7 +50,10 @@ def place(shop, *, quantities, name, phone, address, note='', zone_id=None, coup
     with transaction.atomic():
         # একসাথে অনেকে অর্ডার দিলেও স্টকের চেয়ে বেশি বিক্রি না হয়
         chosen = variants.resolve(shop, quantities.keys(), lock=True)
-        if len(chosen) != len(quantities) or any(not item.product.is_active for item in chosen.values()):
+        shown = plans.storefront_product_ids(shop)          # প্যাকেজের সীমার বাইরের প্রোডাক্ট ওয়েবসাইটে বিক্রি হয় না
+        if len(chosen) != len(quantities) or any(
+                not item.product.is_active or (shown is not None and item.product.id not in shown)
+                for item in chosen.values()):
             raise OrderError(sf_lang.t('কার্টের একটা প্রোডাক্ট আর পাওয়া যাচ্ছে না। কার্ট দেখে আবার চেষ্টা করুন।', shop))
         subtotal = Decimal('0')
         for key, qty in quantities.items():
@@ -106,4 +109,5 @@ def place(shop, *, quantities, name, phone, address, note='', zone_id=None, coup
                                      variant_name=item.variant_name, price=item.price, quantity=qty,
                                      cost_price=item.cost_price)
             variants.take(item, qty, reason='order', order=main_order)
+    plans.after_web_order(shop)          # ফ্রি-তে এই মাসের ৪০ বা ৫০ নম্বর অর্ডারে মালিককে SMS (অর্ডার আটকায় না)
     return Placed(order=main_order, sf_order=sf_order, pay_now=pay_now, choice=choice)

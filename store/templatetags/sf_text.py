@@ -26,6 +26,13 @@ def tjs(context, text, **values):
     return mark_safe(escapejs(sf_lang.t(text, _lang(context), **values)))
 
 
+@register.simple_tag
+def sf_credit(shop):
+    """{% sf_credit shop as credit %} → 'banner' (ফ্রি), 'link' (ছোট লিংক) বা None (Platinum) — store/plans.py"""
+    from store.plans import credit_style
+    return credit_style(shop)
+
+
 @register.simple_tag(takes_context=True)
 def num(context, value):
     """{% num product.sold_count %} → বাংলায় ২৯, ইংরেজিতে 29"""

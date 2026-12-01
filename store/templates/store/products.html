@@ -71,6 +71,13 @@
   </div>
 </div>
 
+{% if hidden_on_site %}
+<a class="pl-low" href="{% url 'billing' %}" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a">
+  <i class="bi bi-eye-slash" style="color:#2563eb"></i>
+  <span>ওয়েবসাইটে নতুন {{ plan.products|bn }}টা প্রোডাক্ট দেখাচ্ছে, বাকি {{ hidden_on_site|bn }}টা লুকানো (মোছা হয়নি)। যেগুলো দেখাতে চান না সেগুলো বন্ধ করলে পছন্দেরগুলো দেখাবে — বা প্যাকেজ বড় করলে সব দেখাবে।</span>
+  <i class="bi bi-arrow-right ms-auto"></i>
+</a>
+{% endif %}
 {% if low_count and request.GET.status != 'low' %}
 <a class="pl-low" href="?status=low">
   <i class="bi bi-exclamation-triangle-fill"></i>

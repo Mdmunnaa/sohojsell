@@ -647,7 +647,8 @@ body { background: var(--bg); font-family: 'Plus Jakarta Sans', 'Hind Siliguri',
       </div>
       {% endif %}
 
-      <div class="copyright">© {% now "Y" %} {{ shop.name }} · <a href="https://{{ site.store_domain }}/" class="made-by" style="color:inherit;text-decoration:underline;text-underline-offset:2px">{% t "{site} দিয়ে তৈরি" site=site.name %}</a></div>
+      <div class="copyright">© {% now "Y" %} {{ shop.name }} {% sf_credit shop as credit %}{% if credit == 'link' %} · <a href="https://{{ site.store_domain }}/" class="made-by" style="color:inherit;text-decoration:underline;text-underline-offset:2px">{% t "{site} দিয়ে তৈরি" site=site.name %}</a>{% endif %}</div>
+  {% if credit == 'banner' %}{% include 'store/storefront/_made_with.html' %}{% endif %}
     </footer>
 
   </div>

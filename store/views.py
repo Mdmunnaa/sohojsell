@@ -23,10 +23,10 @@ import random
 
 from .models import (Shop, Product, Category, Order, OrderItem, Customer, MasterSetting, Banner, MessengerContact,
                      SaleReturnItem, StorefrontOrderItem)
-from . import backups, retention
+from . import backups, plans
 from .plans import (
     can_add_staff, has_custom_domain, has_facebook, plan_label, product_limit, products_remaining,
-    staff_limit, storefront_closes_on, storefront_is_open, upgrade_message,
+    staff_limit, storefront_is_open, upgrade_message,
 )
 from .forms import (ShopSetupForm, ProductForm, OrderCreateForm, SteadfastSettingsForm, PathaoSettingsForm,
                     RedxSettingsForm, PosSettingsForm)
@@ -43,10 +43,29 @@ EN_TO_BN_DIGITS = str.maketrans('0123456789', '০১২৩৪৫৬৭৮৯')
 # LANDING PAGE
 # ============================================================
 HOME_PLAN_TEXT = {      # প্যাকেজের ছোট পরিচয়: বাংলা, ইংরেজি হোমপেজের জন্য
+    'Free': ('শুরু করার জন্য, সবসময় ফ্রি', 'To get started, free forever'),
     'Basic': ('একা চালানো ছোট দোকান', 'For a small shop run by one person'),
-    'Standard': ('বাড়তে থাকা অনলাইন ব্যবসা', 'For a growing online business'),
-    'Premium': ('ব্র্যান্ড আর একাধিক দোকান', 'For brands and bigger shops'),
+    'Premium': ('বাড়তে থাকা অনলাইন ব্যবসা', 'For a growing online business'),
+    'Platinum': ('ব্র্যান্ড আর বড় দোকান', 'For brands and bigger shops'),
 }
+
+
+def plan_cards(lang='bn'):
+    """হোমপেজ আর বিলিং পাতার প্যাকেজের কার্ড — দাম store/payments.py, সীমা store/plans.py থেকে।"""
+    from .payments import PLAN_PRICES, PLAN_YEAR_PRICES
+    from .plans import PLAN_LIMITS
+    cards = []
+    for key in ('Free', 'Basic', 'Premium', 'Platinum'):
+        limits = PLAN_LIMITS[key]
+        month = int(PLAN_PRICES.get(key, 0))
+        year = int(PLAN_YEAR_PRICES.get(key, 0))
+        cards.append({
+            'key': key, 'tagline': HOME_PLAN_TEXT[key][1 if lang == 'en' else 0], 'popular': key == 'Premium',
+            'free': key == 'Free', 'month': month, 'year': year, 'year_per_month': int(year / 12),
+            'products': limits['products'], 'staff': limits['staff'], 'web_orders': limits['web_orders'],
+            'custom_domain': limits['custom_domain'], 'credit': limits['credit'],
+        })
+    return cards
 
 
 def landing_page(request):
@@ -63,20 +82,9 @@ def _home(request, lang):
         if request.user.is_superuser:
             return redirect('master_dashboard')
         return redirect('dashboard')
-    from . import seo
-    from .payments import PLAN_PRICES, PLAN_YEAR_PRICES
-    from .plans import PLAN_LIMITS
+    from . import referrals, seo
     from .sms import sms_rate
-    plans = []
-    for key in ('Basic', 'Standard', 'Premium'):
-        limits = PLAN_LIMITS[key]
-        plans.append({
-            'key': key, 'tagline': HOME_PLAN_TEXT[key][1 if lang == 'en' else 0], 'popular': key == 'Standard',
-            'month': int(PLAN_PRICES[key]), 'year': int(PLAN_YEAR_PRICES[key]),
-            'year_per_month': int(PLAN_YEAR_PRICES[key] / 12),
-            'products': limits['products'], 'staff': limits['staff'], 'facebook': limits['facebook'],
-            'custom_domain': limits['custom_domain'],
-        })
+    referrals.remember(request)
     try:
         rate = sms_rate()
     except Exception:    # noqa: BLE001 — ডেটাবেস ছাড়া হোমপেজ আটকাবে না
@@ -86,13 +94,9 @@ def _home(request, lang):
     home_seo['canonical'] = home_seo['url_en'] if lang == 'en' else home_seo['url_bn']
     template = 'store/landing_en.html' if lang == 'en' else 'store/landing.html'
     from . import marketing, views_marketing
-    try:
-        facebook_live = marketing.facebook_live()
-    except Exception:    # noqa: BLE001 — ডেটাবেস ছাড়া হোমপেজ আটকাবে না
-        facebook_live = False
     from . import shop_payments
     return render(request, template, {
-        'plans': plans, 'sms_rate': rate, 'trial_days': 30, 'home_seo': home_seo, 'facebook_live': facebook_live,
+        'plans': plan_cards(lang), 'sms_rate': rate, 'trial_days': plans.TRIAL_DAYS, 'home_seo': home_seo,
         'online_fee': shop_payments.fee_percent().normalize(), 'settle_min': int(shop_payments.SETTLEMENT_MIN),
         'settle_days': shop_payments.SETTLEMENT_HOLD_DAYS,
         # SEO পাতার লিংক (store/marketing.py) — হোমপেজ থেকে প্রতিটায় লিংক থাকলে Google দ্রুত খুঁজে পায়
@@ -238,7 +242,7 @@ def setup_shop(request):
     if request.method == 'POST' and form.is_valid():
         data = form.cleaned_data
         try:
-            Shop.objects.create(
+            new_shop = Shop.objects.create(
                 user=request.user,
                 name=data['shop_name'],
                 slug=data['subdomain'],
@@ -249,7 +253,9 @@ def setup_shop(request):
         except IntegrityError:
             form.add_error('subdomain', 'এই ঠিকানা এইমাত্র অন্য কেউ নিয়েছে, অন্যটা বেছে নিন।')
         else:
-            messages.success(request, "দোকান তৈরি হয়েছে! ৩০ দিন সব ফিচার ফ্রি।")
+            from . import referrals
+            referrals.apply(request, new_shop)
+            messages.success(request, "দোকান তৈরি হয়েছে! ৩০ দিন Premium-এর সব সুবিধা ফ্রি।")
             return redirect('dashboard')
 
     return render(request, 'store/setup_shop.html', {'form': form})
@@ -296,7 +302,9 @@ def product_list(request):
     low_count = Product.objects.filter(stock_log.low_stock_q(), shop=shop, is_active=True).count()
     return render(request, 'store/products.html', {'page_obj': page_obj, 'categories': categories, 'shop': shop,
                                                    'query': keep.urlencode(), 'low_count': low_count,
-                                                   'filtered': bool(q or cat_id or status)})
+                                                   'filtered': bool(q or cat_id or status),
+                                                   # প্যাকেজের সীমার বাইরে — ওয়েবসাইটে লুকানো (store/plans.py)
+                                                   'hidden_on_site': plans.hidden_product_count(shop)})
 
 
 def _variant_rows(request, product):
@@ -319,7 +327,7 @@ def add_product(request):
         remaining = products_remaining(shop)
         if remaining == 0:
             messages.error(request, f"আপনার প্যাকেজে সর্বোচ্চ {product_limit(shop)}টা প্রোডাক্ট রাখা যায়। "
-                                    "আরও যোগ করতে Billing থেকে প্যাকেজ আপগ্রেড করুন।")
+                                    "আরও যোগ করতে প্যাকেজ ও বিল থেকে প্যাকেজ বড় করুন।")
             return redirect('product_list')
 
         form = ProductForm(request.POST, request.FILES, shop=shop)
@@ -984,20 +992,14 @@ def security_page(request):
     import json
     from django.conf import settings as dj_settings
     from django.utils.html import format_html, strip_tags
-    from . import marketing, shop_payments
-    from .plans import STOREFRONT_GRACE_DAYS
+    from . import shop_payments
     bn = str.maketrans('0123456789', '০১২৩৪৫৬৭৮৯')
     site = dj_settings.SITE_NAME
     backup_test = backups.trust_line()
-    deletion_days_bn = str(retention.DATA_DELETION_DAYS).translate(bn)
     fee = str(shop_payments.fee_percent().normalize()).translate(bn)
     from .company import PROMISES
     notice_bn, reply_bn, fix_bn = (str(PROMISES[key]).translate(bn) for key in
                                    ('shutdown_notice_days', 'support_reply_hours', 'outage_fix_hours'))
-    try:
-        facebook_live = marketing.facebook_live()
-    except Exception:    # noqa: BLE001
-        facebook_live = False
     # কেনার আগে মানুষ (আর AI) যা জানতে চায় — প্রতিটা উত্তরের পেছনে কোড আছে; যা এখনো নেই, তা লেখা হয় না
     faq = [
         (f'{site} কোনোদিন বন্ধ হয়ে গেলে আমার তথ্যের কী হবে?',
@@ -1018,22 +1020,18 @@ def security_page(request):
          f'৳{format(int(shop_payments.SETTLEMENT_MIN), ",").translate(bn)} জমলে আপনার bKash, Nagad, Rocket বা ব্যাংকে তুলে '
          'নিতে পারেন। কত জমা, কত তোলা যাবে আর কবে — সব ওয়েবসাইট → পেমেন্ট পাতায় দেখায়।'),
         ('নিজের ডোমেইন কোন প্যাকেজে পাব?',
-         'শুধু Premium প্যাকেজে। ডোমেইনটা (যেমন www.yourshop.com) আপনি যেকোনো ডোমেইন বিক্রেতার কাছ থেকে কিনবেন, তার খরচ '
+         'Premium আর Platinum প্যাকেজে, আর ৩০ দিনের ফ্রি ট্রায়ালে। ডোমেইনটা (যেমন www.yourshop.com) আপনি যেকোনো ডোমেইন বিক্রেতার কাছ থেকে কিনবেন, তার খরচ '
          'আলাদা; ডোমেইনের DNS-এ একটা CNAME রেকর্ড বসালে দোকান সেই ঠিকানায় খোলে। সব প্যাকেজেই নিজের নামের সাবডোমেইন ঠিকানা ফ্রি।'),
         ('আমার কাস্টমারের নম্বর কি অন্য দোকান বা অন্য কেউ দেখতে পায়?',
          'না। প্রতিটা দোকানের তথ্য আলাদা, শুধু সেই দোকানের মালিক আর যে স্টাফকে কাস্টমার দেখার অনুমতি দেওয়া হয়েছে তারাই দেখেন।'),
         ('স্টাফ কতটুকু দেখতে পায়?',
          'যতটুকু আপনি অনুমতি দেন — POS-এ বিক্রি, প্রোডাক্ট, অর্ডার, কাস্টমার, রিপোর্ট, সেটিংস আর SMS পাঠানো আলাদা করে চালু/বন্ধ '
          'করা যায়। সব ডাটা একসাথে নামানো শুধু মালিক পারেন।'),
-        ('Facebook কমেন্ট আর Messenger-এর অটো রিপ্লাই কি চালু?',
-         'হ্যাঁ, Standard আর Premium প্যাকেজে আর ফ্রি ট্রায়ালে সব দোকানে চালু।' if facebook_live else
-         'সফটওয়্যারে তৈরি আছে। Facebook-এর নিয়মে Meta প্রতিটা অ্যাপ যাচাই করে; সেই যাচাই শেষ হলেই Standard আর Premium '
-         'প্যাকেজের সব দোকানে চালু হবে। এই পাতাতেই তখন জানিয়ে দেওয়া হবে।'),
         ('বিকাশ বা কার্ডের তথ্য কি আপনারা রাখেন?',
          'না। পেমেন্ট হয় PayStation-এর পাতায়; আমরা শুধু লেনদেন নম্বর আর পরিমাণ পাই, যা রসিদে দেখায়।'),
-        ('বিল না দিলে তথ্য কত দিন থাকে?',
-         f'মেয়াদ শেষের পর {deletion_days_bn} দিন। এই সময়ে প্যাকেজ কিনলে কিছুই হারায় না, আর যেকোনো দিন সব ডাটা নামাতে পারেন। '
-         'মোছার আগে কয়েকবার SMS যায়।'),
+        ('বিল না দিলে আমার দোকান আর তথ্যের কী হবে?',
+         'কিছুই মোছা হয় না, ড্যাশবোর্ডও লক হয় না — দোকান ফ্রি প্যাকেজে চলতে থাকে। ওয়েবসাইট চালু থাকে, শুধু নতুন ২০টা '
+         'প্রোডাক্ট দেখায়; বাকিগুলো লুকানো থাকে, আবার প্যাকেজ নিলেই সব দেখায়। যেকোনো দিন সব ডাটা নামাতে পারেন।'),
         ('অ্যাকাউন্ট পুরো মুছে ফেলতে চাইলে?',
          format_html('আগে সব ডাটা নামিয়ে নিন, তারপর <a href="{}">মুছে ফেলার নিয়ম</a> অনুযায়ী অনুরোধ করুন।',
                      reverse('data_deletion'))),
@@ -1048,8 +1046,7 @@ def security_page(request):
     return render(request, 'store/security.html', {
         'backup_test': backup_test,
         'status_page': getattr(dj_settings, 'STATUS_PAGE_URL', ''),
-        'grace_days_bn': str(STOREFRONT_GRACE_DAYS).translate(bn),
-        'deletion_days_bn': deletion_days_bn,
+        'free_products_bn': str(plans.PLAN_LIMITS['Free']['products']).translate(bn),
         'faq': faq, 'faq_ld': faq_ld,
     })
 
@@ -1406,7 +1403,8 @@ def _track_storefront_view(request, shop, product=None):
 
 
 def _visible_products(shop):
-    return Product.objects.filter(shop=shop, is_active=True, stock_quantity__gt=0)
+    # প্যাকেজে যতটা প্রোডাক্ট রাখা যায় ওয়েবসাইটে ততটাই (নতুনগুলো) — store/plans.py
+    return plans.limit_storefront(shop, Product.objects.filter(shop=shop, is_active=True, stock_quantity__gt=0))
 
 
 def _sorted_products(products, sort):
@@ -1526,6 +1524,9 @@ def _storefront_categories(shop):
     """যেসব ক্যাটাগরিতে বিক্রির মতো প্রোডাক্ট আছে — ওয়েবসাইটের ক্যাটাগরি বার আর "সব ক্যাটাগরি" তালিকা।
     প্রতিটার .n = কয়টা প্রোডাক্ট কেনা যায় (তালিকায় নামের পাশে দেখায়)।"""
     on_sale = Q(product__is_active=True, product__stock_quantity__gt=0)
+    ids = plans.storefront_product_ids(shop)
+    if ids is not None:
+        on_sale &= Q(product__id__in=ids)
     return list(Category.objects.filter(shop=shop).annotate(n=Count('product', filter=on_sale))
                 .filter(n__gt=0).order_by('name'))
 
@@ -1541,6 +1542,9 @@ def storefront_product_detail(request, shop_slug, product_id):
 
     product = get_object_or_404(Product.objects.select_related('category'), id=product_id, shop=shop,
                                 is_active=True)
+    if not plans.shown_on_storefront(shop, product.id):
+        # প্যাকেজের সীমার বাইরের পুরনো প্রোডাক্ট (ফ্রি-তে নতুন ২০টা দেখায়) — পুরনো লিংকে এলে দোকানের হোমে
+        return redirect(storefront_link(shop, request=request))
     _track_storefront_view(request, shop, product)
 
     related_products = list(_visible_products(shop).filter(category=product.category)
@@ -2159,8 +2163,10 @@ def add_edit_staff(request, staff_id=None):
     staff_profile = get_object_or_404(StaffProfile, id=staff_id, shop=shop) if staff_id else None
     if staff_profile is None and not can_add_staff(shop):
         # নতুন স্টাফ যোগের সময় প্যাকেজের সীমা দেখা হয় (এডিট সবসময় চলবে)
-        messages.error(request, f"আপনার প্যাকেজে সর্বোচ্চ {staff_limit(shop)} জন স্টাফ রাখা যায়। "
-                                "আরও স্টাফ যোগ করতে Billing থেকে প্যাকেজ আপগ্রেড করুন।")
+        limit = staff_limit(shop)
+        messages.error(request, (f"আপনার প্যাকেজে সর্বোচ্চ {limit} জন স্টাফ রাখা যায়। " if limit else
+                                 "ফ্রি প্যাকেজে স্টাফ অ্যাকাউন্ট নেই। ")
+                       + "স্টাফ যোগ করতে প্যাকেজ ও বিল থেকে প্যাকেজ বড় করুন।")
         return redirect('staff_list')
 
     if request.method == 'POST':
@@ -2258,9 +2264,11 @@ def billing_page(request):
         'pending_request': pending_request,
         'payment_history': payment_history,
         'online_payment_available': online_payment_available(shop),
-        'storefront_open': storefront_is_open(shop),
-        'storefront_closes_on': storefront_closes_on(shop),
-        'deletion': retention.deletion_notice(shop),           # মেয়াদ শেষ: কবে সব তথ্য মুছে যাবে (৯০ দিনের নিয়ম)
+        'plan_key': plans.effective_plan(shop),
+        'plan_end': plans.subscription_end(shop) if plans.effective_plan(shop) != plans.FREE_PLAN else None,
+        'plan_cards': plan_cards(),
+        'hidden_products': plans.hidden_product_count(shop),
+        'web_orders': plans.web_orders_this_month(shop),
         'is_owner': shop.user_id == request.user.id,
         'paystation_sandbox': paystation.current_environment() == 'sandbox',
         'online_payments': shop.online_payments.all()[:10],
@@ -2300,7 +2308,6 @@ def approve_payment(request, request_id):
             shop.valid_until = today + timedelta(days=advance_days)
 
         shop.subscription_plan = pay_req.plan_name
-        shop.is_locked = False
         shop.is_paid = True
         shop.save()  # ফ্রি SMS রিমুভ করা হয়েছে
         messages.success(request, f"{shop.name} payment approved! Valid until: {shop.valid_until}")
@@ -2376,7 +2383,7 @@ def fb_page_select(request):
         messages.error(request, "আগে আপনার শপ সেটআপ করুন!")
         return redirect('setup_shop')
     if not has_facebook(shop):
-        messages.warning(request, upgrade_message("Facebook কানেক্ট আর অটোমেশন (Standard ও Premium প্যাকেজে আছে)"))
+        messages.warning(request, upgrade_message("Facebook কানেক্ট আর অটোমেশন (Premium ও Platinum প্যাকেজে আছে)"))
         return redirect('billing')
 
     # ইতিমধ্যে কোনো পেইজ connect আছে কিনা
@@ -2547,7 +2554,7 @@ def fb_connect(request):
     from allauth.socialaccount.models import SocialApp
     shop = getattr(request.user, 'shop', None)
     if shop and not has_facebook(shop):
-        messages.warning(request, upgrade_message("Facebook কানেক্ট আর অটোমেশন (Standard ও Premium প্যাকেজে আছে)"))
+        messages.warning(request, upgrade_message("Facebook কানেক্ট আর অটোমেশন (Premium ও Platinum প্যাকেজে আছে)"))
         return redirect('billing')
     # Django Admin-এ Facebook Social App যোগ না করা পর্যন্ত পেইজটা ক্র্যাশ না করে ড্যাশবোর্ডে ফেরত পাঠাবে
     if not SocialApp.objects.filter(provider='facebook').exists():

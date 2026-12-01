@@ -40,7 +40,7 @@
       <tr>
         <td><a class="strong" href="{% url 'hq_shop' shop.id %}">{{ shop.name }}</a><div class="meta">{{ shop.slug }}{% if shop.custom_domain %} · {{ shop.custom_domain }}{% endif %}</div></td>
         <td><span class="st st-{{ shop.hq_status }}">{{ shop.hq_status|hq_status }}</span></td>
-        <td class="nowrap" data-label="প্যাকেজ:">{% if shop.subscription_plan == 'Free' %}ট্রায়াল{% else %}{{ shop.subscription_plan }}{% endif %}
+        <td class="nowrap" data-label="প্যাকেজ:">{% if shop.subscription_plan == 'Trial' %}ট্রায়াল{% elif shop.subscription_plan == 'Free' %}ফ্রি{% else %}{{ shop.subscription_plan }}{% endif %}
           {% if shop.ends_on %}{% with left=shop.ends_on|days_left %}<div class="meta">{% if left < 0 %}শেষ হয়েছে {{ shop.ends_on|date:"d M Y" }}{% elif left == 0 %}আজ শেষ{% else %}{{ shop.ends_on|date:"d M Y" }} ({{ left }} দিন){% endif %}</div>{% endwith %}{% endif %}</td>
         <td class="nowrap" data-label="মালিক:">{{ shop.user.name|default:"" }}<div class="meta">{% with p=shop.phone|default:shop.user.phone_number %}<a href="tel:{{ p }}">{{ p }}</a>{% endwith %}</div></td>
         <td class="num inl" data-label="অর্ডার:">{{ shop.n_orders|hq_num }}</td>

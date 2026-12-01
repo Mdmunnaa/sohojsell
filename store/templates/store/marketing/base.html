@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{{ title }}{% if title|length < 52 %} | {{ site.name }}{% endif %}</title>
 <meta name="description" content="{{ description }}">
+{% if noindex %}<meta name="robots" content="noindex">{% endif %}
 <link rel="canonical" href="{{ mk_seo.canonical }}">
 {% if mk_seo.url_en %}<link rel="alternate" hreflang="bn" href="{{ mk_seo.url_bn }}">
 <link rel="alternate" hreflang="en" href="{{ mk_seo.url_en }}">

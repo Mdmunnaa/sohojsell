@@ -7,7 +7,7 @@
 {% comment %}
 "নিরাপত্তা ও ডাটা" — Edumi-র "নিরাপত্তা ও বিশ্বাস" পাতার মতো। যা লেখা, তার প্রতিটার পেছনে আসল ব্যবস্থা আছে:
 ব্যাকআপের কার্ড আর তারিখ দেখায় শুধু টাটকা সফল ফেরত-আনার পরীক্ষা থাকলে (store/backups.py), নজরদারির লাইন শুধু
-STATUS_PAGE_URL বসানো থাকলে। মেয়াদ শেষের নিয়ম store/plans.py, subscription_middleware.py আর store/retention.py (৯০ দিন) থেকে।
+STATUS_PAGE_URL বসানো থাকলে। মেয়াদ শেষের নিয়ম store/plans.py থেকে (ফ্রি-তে নামে, কিছু মোছে না)।
 {% endcomment %}
 .sc-wrap{max-width:1000px;margin:40px auto 0;padding:0 16px}
 .sc-head{margin-bottom:26px}
@@ -116,11 +116,10 @@ STATUS_PAGE_URL বসানো থাকলে। মেয়াদ শেষ�
   <section class="sc-card" aria-labelledby="expiry">
     <h2 id="expiry">প্যাকেজের মেয়াদ শেষ হলে কী হয়</h2>
     <ol class="sc-steps">
-      <li><span class="when">মেয়াদের দিন</span><span>ড্যাশবোর্ড লক হয় — শুধু বিলিং পাতা খোলে। কোনো তথ্য মোছে না।</span></li>
-      <li><span class="when">পরের {{ grace_days_bn }} দিন</span><span>দোকানের ওয়েবসাইট আগের মতোই চালু থাকে, কাস্টমার অর্ডার দিতে পারে।</span></li>
-      <li><span class="when">তারপর</span><span>ওয়েবসাইট "সাময়িক বন্ধ" দেখায়। প্যাকেজ কিনলেই সাথে সাথে সব খুলে যায়।</span></li>
-      <li><span class="when">{{ deletion_days_bn }} দিন পর্যন্ত</span><span>সব তথ্য রাখা থাকে। লগইন করে প্যাকেজ কিনলেই সব আগের মতো; চাইলে সব ডাটা Excel-এ নামিয়ে নিতে পারেন। মেয়াদ শেষের ৭, ৩০, ৬০ আর ৮০তম দিনে SMS-এ মনে করিয়ে দেওয়া হয়।</span></li>
-      <li><span class="when">{{ deletion_days_bn }} দিন পর</span><span>তখনো বিল না দিলে দোকান, প্রোডাক্ট, অর্ডার, কাস্টমার আর অ্যাকাউন্ট স্থায়ীভাবে মুছে ফেলা হয় — শেষ SMS-এর অন্তত ৭ দিন পরে, হাতে দেখে নিশ্চিত হয়ে। বিস্তারিত <a href="{% url 'terms' %}#data-deletion">শর্তাবলি §৩</a>-এ।</span></li>
+      <li><span class="when">মেয়াদের দিন</span><span>দোকান ফ্রি প্যাকেজে নেমে যায়, SMS-এ জানানো হয়। ড্যাশবোর্ড লক হয় না, কোনো তথ্য মোছে না।</span></li>
+      <li><span class="when">ওয়েবসাইট</span><span>আগের মতোই চালু থাকে, কাস্টমার অর্ডার দিতে পারে। শুধু নতুন {{ free_products_bn }}টা প্রোডাক্ট দেখায়, বাকিগুলো লুকানো থাকে।</span></li>
+      <li><span class="when">যতদিন খুশি</span><span>ফ্রি প্যাকেজে দোকান চলতে থাকে, সব তথ্য রাখা থাকে, যেকোনো দিন সব ডাটা Excel-এ নামাতে পারেন।</span></li>
+      <li><span class="when">প্যাকেজ নিলে</span><span>সাথে সাথে সব প্রোডাক্ট আবার ওয়েবসাইটে দেখায়, স্টাফরা আবার ঢুকতে পারে। বিস্তারিত <a href="{% url 'terms' %}#data-deletion">শর্তাবলি §৩</a>-এ।</span></li>
     </ol>
   </section>
 

@@ -87,7 +87,7 @@ def _guard(request):
     if shop is None:
         return None, redirect('setup_shop')
     if not has_facebook(shop):
-        messages.warning(request, upgrade_message("Facebook অটোমেশন (Standard ও Premium প্যাকেজে আছে)"))
+        messages.warning(request, upgrade_message("Facebook অটোমেশন (Premium ও Platinum প্যাকেজে আছে)"))
         return None, redirect('billing')
     return shop, None
 

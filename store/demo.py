@@ -290,7 +290,7 @@ def _shop():
     shop.sms_on_confirmed = shop.sms_on_delivered = False
     shop.due_reminder_days = 7
     shop.reviews_enabled, shop.reviews_auto_approve, shop.show_sold_count = True, False, True
-    shop.subscription_plan, shop.is_paid, shop.is_locked = 'Premium', True, False
+    shop.subscription_plan, shop.is_paid = 'Platinum', True
     shop.valid_until = timezone.localdate() + timedelta(days=3650)
     shop.custom_domain = None
     # কুরিয়ার "কানেক্ট" দেখায়, কিন্তু ডেমো থেকে পার্সেল পাঠানো বন্ধ (BLOCKED_PREFIXES)

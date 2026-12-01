@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{{ site.name }} — ১ মিনিটে ই-কমার্স ওয়েবসাইট, POS আর কুরিয়ার</title>
-<meta name="description" content="১ মিনিটে নিজের ই-কমার্স ওয়েবসাইট — সাথে Facebook কমেন্ট আর Messenger-এ অটো রিপ্লাই, দোকানের POS, Steadfast/Pathao/RedX কুরিয়ার, বাকির খাতা আর লাভের হিসাব। পুরোটা বাংলায়, ৩০ দিন ফ্রি।">
+<meta name="description" content="১ মিনিটে নিজের ই-কমার্স ওয়েবসাইট — সাথে দোকানের POS, Steadfast/Pathao/RedX কুরিয়ার, অনলাইন পেমেন্ট, বাকির খাতা আর লাভের হিসাব। পুরোটা বাংলায়, ফ্রিতে শুরু।">
 <meta property="og:title" content="{{ site.name }} — ১ মিনিটে ই-কমার্স ওয়েবসাইট, POS আর কুরিয়ার">
-<meta property="og:description" content="ওয়েবসাইট, POS, অর্ডার, কুরিয়ার, SMS, বাকির খাতা আর লাভের হিসাব — সব এক জায়গায়। ৩০ দিন ফ্রি, কার্ড লাগে না।">
+<meta property="og:description" content="ওয়েবসাইট, POS, অর্ডার, কুরিয়ার, SMS, বাকির খাতা আর লাভের হিসাব — সব এক জায়গায়। ফ্রি প্যাকেজ আছে, কার্ড লাগে না।">
 {% include 'store/partials/landing_seo.html' %}
 {% include 'store/partials/brand_head.html' %}
 {% include 'store/partials/fonts.html' with hind=1 jakarta=1 %}
@@ -49,7 +49,7 @@
     <a rel="nofollow" href="{% url 'demo_start' %}">লাইভ ডেমো দেখুন</a>
     <a href="{% url 'login' %}">লগইন</a>
     <a href="{% url 'landing_page_en' %}" hreflang="en" lang="en"><i class="bi bi-globe2"></i> English</a>
-    <a href="{% url 'signup' %}" class="btn btn-brand">৩০ দিন ফ্রি শুরু করুন</a>
+    <a href="{% url 'signup' %}" class="btn btn-brand">ফ্রিতে দোকান খুলুন</a>
   </div>
 </nav>
 
@@ -60,7 +60,7 @@
       <h1>১ মিনিটে নিজের <em>ই-কমার্স ওয়েবসাইট</em> — সাথে দোকানের POS আর পুরো হিসাব</h1>
       <p class="lead">নিজের ওয়েবসাইট, দোকানের POS, অর্ডার থেকে কুরিয়ার, কাস্টমারকে SMS, বাকির খাতা আর লাভ-লোকসানের রিপোর্ট। Facebook পেজে যারা বিক্রি করেন বা ছোট দোকান চালান — তাদের রোজকার কাজের জন্য বানানো।</p>
       <div class="hero-cta">
-        <a href="{% url 'signup' %}" class="btn btn-lg btn-brand"><i class="bi bi-rocket-takeoff-fill"></i> {{ trial_days|bn }} দিন ফ্রি শুরু করুন</a>
+        <a href="{% url 'signup' %}" class="btn btn-lg btn-brand"><i class="bi bi-rocket-takeoff-fill"></i> ফ্রিতে দোকান খুলুন</a>
         <a rel="nofollow" href="{% url 'demo_start' %}" class="btn btn-lg btn-out"><i class="bi bi-play-circle-fill" style="color:var(--brand)"></i> লাইভ ডেমো দেখুন</a>
       </div>
       <div class="hero-notes">
@@ -89,7 +89,6 @@
     <span class="ch"><i class="bi bi-bicycle"></i> Pathao</span>
     <span class="ch"><i class="bi bi-box-seam"></i> RedX</span>
     <span class="ch"><i class="bi bi-phone"></i> bKash · Nagad</span>
-    <span class="ch"><i class="bi bi-facebook"></i> Facebook পেজ</span>
     <span class="ch"><i class="bi bi-whatsapp"></i> WhatsApp</span>
     <span class="ch"><i class="bi bi-chat-dots"></i> SMS</span>
     <span class="tested"><i class="bi bi-patch-check-fill"></i> কুরিয়ার আর পেমেন্ট আসল অ্যাকাউন্টে পরীক্ষিত</span>
@@ -109,7 +108,7 @@
         <div class="ic red"><i class="bi bi-facebook"></i></div>
         <h3>Facebook পেজের সেলার</h3>
         <p>ইনবক্সে অর্ডার নেন, কুরিয়ারে পাঠান, কে টাকা দিল মনে রাখতে হয়?</p>
-        <ul><li>অর্ডার লিখে রাখার বদলে নিজের ওয়েবসাইটের লিংক</li><li>কমেন্ট আর Messenger-এ নিজে থেকে উত্তর</li><li>এক ক্লিকে কুরিয়ারে পার্সেল বুক</li><li>ভুয়া অর্ডার দেওয়া নম্বর আগেই চেনা যায়</li></ul>
+        <ul><li>অর্ডার লিখে রাখার বদলে নিজের ওয়েবসাইটের লিংক</li><li>প্রতিটা প্রোডাক্টের আলাদা লিংক — পোস্টে দিলে ছবি আর দাম দেখায়</li><li>এক ক্লিকে কুরিয়ারে পার্সেল বুক</li><li>ভুয়া অর্ডার দেওয়া নম্বর আগেই চেনা যায়</li></ul>
       </div>
       <div class="card">
         <div class="ic green"><i class="bi bi-shop"></i></div>
@@ -121,7 +120,7 @@
         <div class="ic blue"><i class="bi bi-stars"></i></div>
         <h3>নিজের ব্র্যান্ড বানাতে চান</h3>
         <p>Daraz-এর কমিশন আর অন্যের প্ল্যাটফর্মে নির্ভর না করে নিজের দোকান।</p>
-        <ul><li>নিজের ডোমেইন (www.yourshop.com, Premium-এ)</li><li>ডিজাইন আর রং আপনার পছন্দে</li><li>কাস্টমারের তালিকা আপনার হাতে থাকে</li></ul>
+        <ul><li>নিজের ডোমেইন (www.yourshop.com, Premium আর Platinum-এ)</li><li>ডিজাইন আর রং আপনার পছন্দে</li><li>কাস্টমারের তালিকা আপনার হাতে থাকে</li></ul>
       </div>
     </div>
   </div>
@@ -164,27 +163,6 @@
 
     <div class="feat rev">
       <div class="feat-text">
-        <span class="kicker">Facebook অটো রিপ্লাই</span>
-        <h3>কমেন্ট আর Messenger-এ নিজে থেকে উত্তর — চ্যাটেই অর্ডার</h3>
-        <p>"দাম কত?" এর উত্তর দিতে দিতে দিন শেষ? পেজ যুক্ত করলে দোকানের আসল দাম, স্টক আর ডেলিভারি চার্জ দেখে উত্তর যায় — আপনি ঘুমালেও।</p>
-        <ul>
-          <li><i class="ic red bi bi-chat-left-text-fill"></i><span><b>কমেন্ট করলেই ইনবক্সে</b> দাম আর অর্ডারের লিংক; ফোন নম্বর লেখা কমেন্ট নিজে লুকায়</span></li>
-          <li><i class="ic blue bi bi-messenger"></i><span><b>Messenger বট</b> — দাম, ডেলিভারি চার্জ, পেমেন্ট, অর্ডার কোথায়; বাংলা, ইংরেজি আর বাংলিশ বোঝে</span></li>
-          <li><i class="ic green bi bi-bag-check"></i><span><b>চ্যাটেই অর্ডার</b> — নাম, মোবাইল, ঠিকানা নিয়ে অর্ডার; কুরিয়ারে গেলে খবরও Messenger-এ</span></li>
-          <li><i class="ic amber bi bi-graph-up-arrow"></i><span><b>কোন পোস্ট থেকে কত বিক্রি</b> — বুস্টের টাকা ঠিক পোস্টে যায়</span></li>
-        </ul>
-        {% if not facebook_live %}<p class="feat-pending"><i class="bi bi-hourglass-split"></i> Facebook-এর নিয়মে Meta অ্যাপটা যাচাই করছে — শেষ হলেই সব দোকানে চালু হবে।</p>{% endif %}
-        <a href="{% url 'mk_feature' 'facebook-auto-reply' %}" class="feat-link" style="margin-right:18px">Facebook অটো রিপ্লাইয়ের বিস্তারিত <i class="bi bi-arrow-right"></i></a>
-        <a href="{% url 'guide_detail' 'facebook-automation' %}" class="feat-link">কীভাবে সাজাবেন — গাইড <i class="bi bi-arrow-right"></i></a>
-      </div>
-      <div class="feat-shot">
-        <div class="frame"><div class="frame-bar"><span></span><span></span><span></span><i>{{ site.store_domain }}/facebook</i></div><img src="{% static 'landing/fb-auto.webp' %}" srcset="{% img_srcset 'landing/fb-auto.webp' 1800 %}" sizes="(max-width: 900px) 92vw, 640px" alt="Facebook থেকে বিক্রি — কমেন্ট, Messenger-এর লিংক আর চ্যাট থেকে কত অর্ডার" width="1800" height="1125" loading="lazy"></div>
-        <div class="phone"><img src="{% static 'landing/fb-inbox-phone.webp' %}" srcset="{% img_srcset 'landing/fb-inbox-phone.webp' 780 %}" sizes="(max-width: 900px) 36vw, 230px" alt="মোবাইলে Messenger-এর কথোপকথন — কারা উত্তরের অপেক্ষায়" width="780" height="1688" loading="lazy"></div>
-      </div>
-    </div>
-
-    <div class="feat">
-      <div class="feat-text">
         <span class="kicker">দোকানে বিক্রি (POS)</span>
         <h3>কাউন্টারে বিল — বারকোড স্ক্যান, রসিদ, বাকি</h3>
         <p>মোবাইল, ট্যাব বা কম্পিউটার — যেকোনোটায় চলে। বিক্রি হলেই স্টক নিজে থেকে কমে, ওয়েবসাইটেও একই স্টক দেখায়।</p>
@@ -202,7 +180,7 @@
       </div>
     </div>
 
-    <div class="feat rev">
+    <div class="feat">
       <div class="feat-text">
         <span class="kicker">অর্ডার ও ডেলিভারি</span>
         <h3>ওয়েবসাইট, ফোন আর দোকানের সব অর্ডার — এক তালিকায়</h3>
@@ -221,7 +199,7 @@
       </div>
     </div>
 
-    <div class="feat">
+    <div class="feat rev">
       <div class="feat-text">
         <span class="kicker">রিপোর্ট</span>
         <h3>লাভ হচ্ছে না লোকসান — এক নজরে</h3>
@@ -239,7 +217,7 @@
       </div>
     </div>
 
-    <div class="feat rev">
+    <div class="feat">
       <div class="feat-text">
         <span class="kicker">বাকির খাতা</span>
         <h3>কার কাছে কত বাকি, কবে দেবে — আর ভুলে যাওয়া না</h3>
@@ -256,7 +234,7 @@
       </div>
     </div>
 
-    <div class="feat">
+    <div class="feat rev">
       <div class="feat-text">
         <span class="kicker">মার্কেটিং</span>
         <h3>পুরনো কাস্টমারকে ফিরিয়ে আনা — SMS, অফার, ল্যান্ডিং পেজ</h3>
@@ -288,8 +266,8 @@
       <div class="fcell"><i class="bi bi-grid-3x3-gap"></i><b>সাইজ ও রং (ভ্যারিয়েন্ট)</b><span>M/L/XL বা লাল/নীল — প্রতিটার আলাদা দাম ও স্টক</span></div>
       <div class="fcell"><i class="bi bi-upc"></i><b>বারকোড প্রিন্ট</b><span>স্টিকার ছাপিয়ে প্রোডাক্টে লাগান, স্ক্যান করে বিক্রি</span></div>
       <div class="fcell"><i class="bi bi-person-badge"></i><b>স্টাফ ও পারমিশন</b><span>কে POS চালাবে, কে রিপোর্ট দেখবে — আপনি ঠিক করবেন</span></div>
-      <div class="fcell"><i class="bi bi-eye-slash"></i><b>ফোন নম্বরের কমেন্ট লুকানো</b><span>পেজে কাস্টমারের নম্বর অন্য দোকান দেখতে পায় না; লিংক আর বাজে শব্দের কমেন্টও</span></div>
-      <div class="fcell"><i class="bi bi-globe2"></i><b>নিজের ডোমেইন</b><span>www.yourshop.com — DNS বসিয়ে দিলেই চালু (Premium)</span></div>
+      <div class="fcell"><i class="bi bi-translate"></i><b>ওয়েবসাইট ইংরেজিতেও</b><span>কাস্টমার যা দেখে সব ইংরেজিতে করা যায় — আপনার ড্যাশবোর্ড বাংলাতেই</span></div>
+      <div class="fcell"><i class="bi bi-globe2"></i><b>নিজের ডোমেইন</b><span>www.yourshop.com — DNS বসিয়ে দিলেই চালু (Premium ও Platinum)</span></div>
       <div class="fcell"><i class="bi bi-star-half"></i><b>কাস্টমারের রিভিউ</b><span>যাচাই করা ক্রেতার রিভিউ, আপনি অনুমোদন দিলে দেখাবে</span></div>
       <div class="fcell"><i class="bi bi-geo-alt"></i><b>এলাকাভিত্তিক ডেলিভারি চার্জ</b><span>ঢাকার ভেতরে/বাইরে আলাদা চার্জ, নির্দিষ্ট টাকার উপরে ফ্রি</span></div>
       <div class="fcell"><i class="bi bi-file-earmark-pdf"></i><b>ইনভয়েস ও রসিদ</b><span>PDF ইনভয়েস, POS রসিদ — লোগো আর ফেরতের নিয়মসহ</span></div>
@@ -327,7 +305,7 @@
       <p>কোনো টেকনিক্যাল জ্ঞান লাগে না। Facebook চালাতে পারলেই পারবেন।</p>
     </div>
     <div class="steps">
-      <div class="step"><div class="n">১</div><h3>দোকানের নাম আর ঠিকানা দিন — ১ মিনিটে ওয়েবসাইট</h3><p>দোকানের নাম, পছন্দের ওয়েবসাইট ঠিকানা, মোবাইল নম্বর আর পাসওয়ার্ড — ব্যস। {{ trial_days|bn }} দিন ফ্রি, কার্ড বা বিকাশ কিছু লাগে না।</p></div>
+      <div class="step"><div class="n">১</div><h3>দোকানের নাম আর ঠিকানা দিন — ১ মিনিটে ওয়েবসাইট</h3><p>দোকানের নাম, পছন্দের ওয়েবসাইট ঠিকানা, মোবাইল নম্বর আর পাসওয়ার্ড — ব্যস। শুরুর {{ trial_days|bn }} দিন Premium-এর সব সুবিধা ফ্রি, কার্ড বা বিকাশ কিছু লাগে না।</p></div>
       <div class="step"><div class="n">২</div><h3>প্রোডাক্ট আর লোগো তুলুন</h3><p>ছবি, দাম, স্টক। সাইজ-রং থাকলে তা-ও। ব্যানার দিলে ওয়েবসাইট আরও সুন্দর দেখায়।</p></div>
       <div class="step"><div class="n">৩</div><h3>লিংক শেয়ার করুন, বিক্রি শুরু</h3><p>Facebook পেজে ওয়েবসাইটের লিংক দিন, দোকানে POS খুলুন। অর্ডার এলেই ড্যাশবোর্ডে আর SMS-এ জানবেন।</p></div>
     </div>
@@ -373,35 +351,42 @@
   <div class="wrap" id="pricing-wrap">
     <div class="sec-head">
       <span class="kicker">দাম</span>
-      <h2>একটা Facebook বুস্টের চেয়েও কম</h2>
-      <p>সব প্যাকেজে ওয়েবসাইট, POS, অর্ডার, কুরিয়ার, SMS প্যানেল, রিপোর্ট আর বাকির খাতা আছে। পার্থক্য শুধু প্রোডাক্ট, স্টাফ আর বাড়তি সুবিধায়।</p>
+      <h2>ফ্রিতে শুরু করুন, ব্যবসা বাড়লে প্যাকেজ নিন</h2>
+      <p>সব প্যাকেজে — ফ্রি-তেও — ওয়েবসাইট, POS, অর্ডার, কুরিয়ার, অনলাইন পেমেন্ট, SMS প্যানেল আর বাকির খাতা আছে। পার্থক্য প্রোডাক্ট, অর্ডার, স্টাফ আর নিজের ডোমেইনে।</p>
       <div class="toggle" role="group" aria-label="মাসিক না বাৎসরিক">
         <button type="button" class="on" id="tg-m" onclick="setBilling('m')">মাসিক</button>
         <button type="button" id="tg-y" onclick="setBilling('y')">বাৎসরিক <span class="save">২ মাস ফ্রি</span></button>
       </div>
     </div>
-    <div class="plans">
+    <div class="plans plans-4">
       {% for plan in plans %}
-      <div class="plan{% if plan.popular %} pop{% endif %}">
+      <div class="plan{% if plan.popular %} pop{% endif %}{% if plan.free %} free{% endif %}">
         {% if plan.popular %}<span class="tag">সবচেয়ে বেশি নেওয়া হয়</span>{% endif %}
-        <div class="nm">{{ plan.key }}</div>
+        <div class="nm">{% if plan.free %}ফ্রি{% else %}{{ plan.key }}{% endif %}</div>
         <div class="tl">{{ plan.tagline }}</div>
+        {% if plan.free %}
+        <div class="pr"><b>৳০</b><em>/মাস</em></div>
+        <div class="sub">সবসময় ফ্রি, কোনো মেয়াদ নেই</div>
+        {% else %}
         <div class="pr"><b>৳<span class="price-m">{{ plan.month|bn }}</span><span class="price-y">{{ plan.year_per_month|bn }}</span></b><em>/মাস</em></div>
         <div class="sub"><span class="price-m">প্রতি মাসে, যখন খুশি বন্ধ</span><span class="price-y">বছরে একবারে ৳{{ plan.year|bn }}</span></div>
+        {% endif %}
         <ul>
           <li><i class="bi bi-check-circle-fill"></i>{% if plan.products %}{{ plan.products|bn }}টা পর্যন্ত প্রোডাক্ট{% else %}সীমাহীন প্রোডাক্ট{% endif %}</li>
-          <li><i class="bi bi-check-circle-fill"></i>{{ plan.staff|bn }} জন স্টাফ অ্যাকাউন্ট</li>
-          <li><i class="bi bi-check-circle-fill"></i>ওয়েবসাইট + POS + অর্ডার + কুরিয়ার</li>
-          <li><i class="bi bi-check-circle-fill"></i>SMS প্যানেল, রিপোর্ট, বাকির খাতা, কুপন</li>
-          <li{% if not plan.facebook %} class="no"{% endif %}><i class="bi bi-{% if plan.facebook %}check-circle-fill{% else %}dash-circle{% endif %}"></i>{% if plan.facebook %}Facebook কমেন্ট আর Messenger অটো রিপ্লাই{% else %}Facebook অটো রিপ্লাই নেই (Standard ও Premium-এ){% endif %}</li>
-          <li{% if not plan.custom_domain %} class="no"{% endif %}><i class="bi bi-{% if plan.custom_domain %}check-circle-fill{% else %}dash-circle{% endif %}"></i>{% if plan.custom_domain %}নিজের ডোমেইন (www.yourshop.com){% else %}নিজের ডোমেইন নেই (শুধু Premium-এ){% endif %}</li>
+          <li><i class="bi bi-check-circle-fill"></i>{% if plan.web_orders %}ওয়েবসাইটে মাসে {{ plan.web_orders|bn }}টা অর্ডার{% else %}সীমাহীন অর্ডার{% endif %}</li>
+          <li><i class="bi bi-check-circle-fill"></i>ওয়েবসাইট, POS, অর্ডার, কুরিয়ার</li>
+          <li><i class="bi bi-check-circle-fill"></i>অনলাইন পেমেন্ট, SMS, বাকির খাতা, রিপোর্ট</li>
+          <li{% if not plan.staff %} class="no"{% endif %}><i class="bi bi-{% if plan.staff %}check-circle-fill{% else %}dash-circle{% endif %}"></i>{% if plan.staff %}{{ plan.staff|bn }} জন স্টাফ অ্যাকাউন্ট{% else %}স্টাফ অ্যাকাউন্ট নেই{% endif %}</li>
+          <li{% if not plan.custom_domain %} class="no"{% endif %}><i class="bi bi-{% if plan.custom_domain %}check-circle-fill{% else %}dash-circle{% endif %}"></i>{% if plan.custom_domain %}নিজের ডোমেইন (www.yourshop.com){% else %}নিজের ডোমেইন নেই{% endif %}</li>
+          <li{% if plan.credit %} class="no"{% endif %}><i class="bi bi-{% if plan.credit %}dash-circle{% else %}check-circle-fill{% endif %}"></i>{% if plan.credit == 'banner' %}ওয়েবসাইটের নিচে {{ site.name }}-এর ব্যানার{% elif plan.credit == 'link' %}নিচে ছোট করে "{{ site.name }} দিয়ে তৈরি"{% else %}ওয়েবসাইটে {{ site.name }}-এর নাম থাকে না{% endif %}</li>
         </ul>
-        <a href="{% url 'signup' %}" class="btn {% if plan.popular %}btn-brand{% else %}btn-dark{% endif %}">{{ trial_days|bn }} দিন ফ্রি শুরু করুন</a>
+        <a href="{% url 'signup' %}" class="btn {% if plan.popular %}btn-brand{% else %}btn-dark{% endif %}">{% if plan.free %}ফ্রিতে দোকান খুলুন{% else %}{{ trial_days|bn }} দিন ফ্রি চালিয়ে দেখুন{% endif %}</a>
       </div>
       {% endfor %}
     </div>
     <div class="plan-notes">
-      <span><i class="bi bi-gift"></i> ফ্রি ট্রায়ালের {{ trial_days|bn }} দিনে Standard-এর সব সুবিধা</span>
+      <span><i class="bi bi-gift"></i> নতুন দোকানে প্রথম {{ trial_days|bn }} দিন Premium-এর সব সুবিধা ফ্রি</span>
+      <span><i class="bi bi-shield-check"></i> মেয়াদ শেষ হলে দোকান বন্ধ হয় না — ফ্রি প্যাকেজে চলতে থাকে, কিছু মোছা হয় না</span>
       <span><i class="bi bi-phone"></i> bKash, Nagad বা কার্ডে বিল দেওয়া যায়</span>
       {% if sms_rate %}<span><i class="bi bi-chat-dots"></i> SMS আলাদা, যতটুকু লাগে — প্রতি SMS ৳{{ sms_rate|floatformat:2|bn }}</span>{% endif %}
       <span><i class="bi bi-x-circle"></i> বিক্রিতে কোনো কমিশন নেই</span>
@@ -443,16 +428,16 @@
     <div class="faq">
       <details open><summary>কম্পিউটার বা টেকনিক্যাল জ্ঞান না থাকলে চালাতে পারব?</summary><p>হ্যাঁ। পুরো সফটওয়্যার বাংলায়, আর মোবাইল থেকেই সব কাজ করা যায়। প্রোডাক্ট তোলা, অর্ডার দেখা, POS-এ বিল করা — Facebook চালানোর চেয়ে কঠিন কিছু না। আটকে গেলে WhatsApp-এ আমরা আছি।</p></details>
       <details><summary>মোবাইল বা কম্পিউটারের অ্যাপ আছে?</summary><p>হ্যাঁ। এই পাতার <a href="#app" style="color:var(--brand);font-weight:700">অ্যাপ ডাউনলোড</a> থেকে Android, iPhone, iPad, Windows বা Mac-এ {{ site.name }} বসিয়ে নিন — Play Store লাগে না, অ্যাপের জন্য আলাদা টাকাও লাগে না। হোম স্ক্রিনের আইকন থেকে পুরো পর্দায় খোলে, আর নেট না থাকলেও POS-এ বিক্রি চলে। না বসিয়ে ব্রাউজারেও সব করা যায়।</p></details>
-      <details><summary>Facebook পেজে অটো রিপ্লাই আছে?</summary><p>হ্যাঁ — Standard আর Premium প্যাকেজে, আর ফ্রি ট্রায়ালেও। পেজ যুক্ত করলে কমেন্টকারীর ইনবক্সে দাম আর অর্ডারের লিংক যায়, Messenger-এ দাম, ডেলিভারি চার্জ আর অর্ডার কোথায় — এসবের উত্তর বট দেয়, আর চ্যাটেই নাম-ঠিকানা নিয়ে অর্ডার নেয়।{% if not facebook_live %} Facebook-এর নিয়মে Meta অ্যাপটা যাচাই করছে, শেষ হলেই সব দোকানে চালু হবে।{% endif %} বিস্তারিত: <a href="{% url 'mk_feature' 'facebook-auto-reply' %}" style="color:var(--brand);font-weight:700">Facebook অটো রিপ্লাই</a>।</p></details>
+      <details><summary>ফ্রি প্যাকেজে কী কী পাব?</summary><p>ওয়েবসাইট, POS, অর্ডার, কুরিয়ার বুকিং, অনলাইন পেমেন্ট আর বাকির খাতা — সবসময় ফ্রি, কোনো মেয়াদ নেই। সীমা শুধু এটুকু: ওয়েবসাইটে ২০টা প্রোডাক্ট দেখায়, মাসে ৫০টা ওয়েবসাইট অর্ডার (এর বেশি এলেও অর্ডার আটকায় না, শুধু জানিয়ে দেওয়া হয়), স্টাফ অ্যাকাউন্ট নেই, আর ওয়েবসাইটের নিচে {{ site.name }}-এর একটা ব্যানার থাকে। ব্যবসা বাড়লে Basic থেকে যেকোনো প্যাকেজ নিন — কিছু নতুন করে বানাতে হয় না।</p></details>
       <details><summary>অন্য প্ল্যাটফর্মে (Shopify, WooCommerce, Excel) দোকান আছে — সব প্রোডাক্ট আবার লিখতে হবে?</summary><p>না। আগের জায়গা থেকে প্রোডাক্টের ফাইল নামিয়ে <b>সব প্রোডাক্ট → অন্য জায়গা থেকে আনুন</b>-এ তুলুন — Shopify আর WooCommerce-এর export সরাসরি চলে, যেকোনো Excel/CSV-ও (কলামের নাম বাংলা বা ইংরেজি)। ছবি, দাম, আগের দাম, স্টক আর সাইজ-রং আসে; তোলার আগে দেখায় কয়টা আসবে। কাস্টমারের তালিকাও আনা যায়। ধাপে ধাপে: <a href="{% url 'mk_feature' 'move-to-sellpunch' %}" style="color:var(--brand);font-weight:700">অন্য প্ল্যাটফর্ম থেকে আসুন</a>।</p></details>
       <details><summary>নতুন ব্যবসা শুরু করছি — কোথা থেকে শুরু করব?</summary><p>প্রোডাক্ট আর দাম ঠিক করে {{ site.name }}-এ অ্যাকাউন্ট খুলুন — ১ মিনিটে ওয়েবসাইট চালু। প্রোডাক্ট তুলে লিংকটা Facebook পেজ আর WhatsApp-এ দিন; অর্ডার এলে এক ক্লিকে কুরিয়ারে পাঠান। ধাপে ধাপে: <a href="{% url 'mk_industry' 'new-business' %}" style="color:var(--brand);font-weight:700">নতুন ব্যবসা শুরু</a> আর <a href="{% url 'guide_index' %}" style="color:var(--brand);font-weight:700">গাইড সেন্টার</a>।</p></details>
-      <details><summary>ডোমেইন বা হোস্টিং কিনতে হবে?</summary><p>না। অ্যাকাউন্ট খুললেই <span class="en">yourshop.{{ site.store_domain }}</span> ঠিকানায় দোকান চালু হয়ে যায়, হোস্টিংয়ের কিছু ভাবতে হয় না। পরে নিজের ডোমেইন (www.yourshop.com) লাগাতে চাইলে Premium প্যাকেজে সেটাও যোগ করা যায় — ডোমেইনটা আপনি যেকোনো ডোমেইন বিক্রেতার কাছ থেকে কিনবেন, তার খরচ আলাদা।</p></details>
+      <details><summary>ডোমেইন বা হোস্টিং কিনতে হবে?</summary><p>না। অ্যাকাউন্ট খুললেই <span class="en">yourshop.{{ site.store_domain }}</span> ঠিকানায় দোকান চালু হয়ে যায়, হোস্টিংয়ের কিছু ভাবতে হয় না। পরে নিজের ডোমেইন (www.yourshop.com) লাগাতে চাইলে Premium বা Platinum প্যাকেজে সেটাও যোগ করা যায় — ডোমেইনটা আপনি যেকোনো ডোমেইন বিক্রেতার কাছ থেকে কিনবেন, তার খরচ আলাদা।</p></details>
       <details><summary>অনলাইন পেমেন্টে কত ফি কাটে, টাকা কবে পাব?</summary><p>বিক্রিতে {{ site.name }} কোনো কমিশন নেয় না। কাস্টমার ওয়েবসাইটে bKash, Nagad, Rocket বা কার্ডে টাকা দিলে প্রতিটা পেমেন্টে {{ online_fee|bn }}% ফি কাটে — পেমেন্ট গেটওয়ের (PayStation) চার্জ এর মধ্যেই ধরা, কাস্টমারকে দামের বাইরে এক টাকাও বাড়তি দিতে হয় না; ক্যাশ অন ডেলিভারিতে কোনো ফি নেই। টাকা আগে {{ site.name }}-এর PayStation অ্যাকাউন্টে আসে; প্রতিটা পেমেন্টের {{ settle_days|bn }} দিন পর, অন্তত ৳{{ settle_min|bn }} জমলে আপনার bKash, Nagad, Rocket বা ব্যাংকে তুলে নিতে পারেন। অনলাইন পেমেন্ট চালু করা ঐচ্ছিক।</p></details>
       <details><summary>ওয়েবসাইট কি ইংরেজিতে করা যায়?</summary><p>হ্যাঁ। ওয়েবসাইট → ডিজাইনে <span class="en">English</span> বাছলে কাস্টমার যা দেখে — বাটন, চেকআউট, অর্ডার ট্র্যাকিং, ইনভয়েস, অর্ডারের SMS — সব ইংরেজিতে হয়ে যায়। আপনার ড্যাশবোর্ড বাংলাতেই থাকে। প্রোডাক্টের নাম আর বিবরণ আপনি যে ভাষায় লিখবেন সেভাবেই দেখাবে।</p></details>
       <details><summary>কাস্টমার কীভাবে টাকা দেবে?</summary><p>ক্যাশ অন ডেলিভারি সবচেয়ে বেশি চলে — কুরিয়ার টাকা তুলে আপনাকে দেয়। চাইলে bKash/Nagad/কার্ডে অগ্রিম নেওয়ার নিয়মও চালু করতে পারেন (পুরো টাকা, বা শুধু ডেলিভারি চার্জ অগ্রিম)। অনলাইন পেমেন্ট চলে PayStation গেটওয়ে দিয়ে — আসল লেনদেনে পরীক্ষিত।</p></details>
       <details><summary>কুরিয়ারের সাথে কীভাবে কাজ করে?</summary><p>Steadfast, Pathao বা RedX-এর মার্চেন্ট অ্যাকাউন্টের API key সেটিংসে বসালে অর্ডারের পাশের বাটন থেকে এক ক্লিকে পার্সেল বুক হয়; ট্র্যাকিং কোড নিজে থেকে অর্ডারে বসে যায় আর কাস্টমার ট্র্যাকিং লিংকে দেখতে পারে। তিনটা কুরিয়ারই আসল মার্চেন্ট অ্যাকাউন্টে পার্সেল বুক করে পরীক্ষা করা।</p></details>
       <details><summary>SMS-এর খরচ কেমন?</summary><p>প্যাকেজের সাথে SMS-এর টাকা আলাদা — যতটুকু লাগে ততটুকু কিনবেন{% if sms_rate %}, প্রতি SMS ৳{{ sms_rate|floatformat:2|bn }}{% endif %}। অর্ডারের অটো SMS কোনটা যাবে, কোনটা যাবে না — প্রতিটা আলাদা করে চালু/বন্ধ করা যায়, তাই অকারণে খরচ হয় না।</p></details>
-      <details><summary>{{ trial_days|bn }} দিন পর কী হবে?</summary><p>ট্রায়াল শেষে পছন্দের প্যাকেজ bKash/Nagad/কার্ডে নিলেই আগের সব ডেটা নিয়ে চলতে থাকবে। না নিলে ড্যাশবোর্ড বন্ধ থাকে, কিন্তু ওয়েবসাইট আরও ৭ দিন চালু থাকে যেন কাস্টমারের অর্ডার হারিয়ে না যায়। কোনো কার্ড আগে থেকে নেওয়া হয় না, তাই নিজে থেকে টাকা কাটার প্রশ্ন নেই। মেয়াদ শেষের পর ৯০ দিন আপনার সব তথ্য রাখা হয় — এর মধ্যে প্যাকেজ নিলে সব আগের মতো, আর যেকোনো সময় সব ডাটা Excel-এ নামাতে পারেন।</p></details>
+      <details><summary>{{ trial_days|bn }} দিন পর কী হবে?</summary><p>নতুন দোকানে প্রথম {{ trial_days|bn }} দিন Premium-এর সব সুবিধা ফ্রি। এরপর পছন্দের প্যাকেজ bKash/Nagad/কার্ডে নিলে সব আগের মতো চলতে থাকে। না নিলে দোকান নিজে থেকে ফ্রি প্যাকেজে চলে যায় — ড্যাশবোর্ড বন্ধ হয় না, ওয়েবসাইট চালু থাকে, কোনো তথ্য মোছা হয় না; শুধু ওয়েবসাইটে নতুন ২০টা প্রোডাক্ট দেখায়, বাকিগুলো লুকানো থাকে। পরে যেকোনো দিন প্যাকেজ নিলেই সব আবার দেখায়। কার্ড আগে থেকে নেওয়া হয় না, তাই নিজে থেকে টাকা কাটার প্রশ্ন নেই।</p></details>
       <details><summary>আমার ডেটা আর কাস্টমারের তালিকা নিরাপদ?</summary><p>আপনার দোকানের ডেটা শুধু আপনার অ্যাকাউন্ট থেকেই দেখা যায়; স্টাফকে শুধু সেই অংশের পারমিশন দিতে পারেন যেটা তার কাজ। সব পাতা HTTPS-এ চলে। কাস্টমারের তালিকা আর অর্ডার যেকোনো সময় Excel-এ নামিয়ে নিজের কাছে রাখতে পারেন। বিস্তারিত: <a href="{% url 'security' %}" style="color:var(--brand);font-weight:700">নিরাপত্তা ও ডাটা</a>।</p></details>
       <details><summary>সমস্যায় পড়লে কাকে বলব?</summary><p>{% if site.whatsapp_url %}WhatsApp-এ সরাসরি আমাদের লিখুন{% if site.phone %} ({{ site.phone }}){% endif %}{% else %}যোগাযোগ পাতায় দেওয়া নম্বরে ফোন বা WhatsApp করুন{% endif %} — বাংলায়, আপনার দোকানের সমস্যা বুঝে উত্তর পাবেন।</p></details>
     </div>
@@ -463,7 +448,7 @@
 <div class="final">
   <div class="wrap">
     <h2>আজই নিজের দোকান খুলুন</h2>
-    <p>{{ trial_days|bn }} দিন ফ্রি। কার্ড লাগে না। পছন্দ না হলে কিছু করতে হবে না।</p>
+    <p>ফ্রিতে শুরু করুন — প্রথম {{ trial_days|bn }} দিন Premium-এর সব সুবিধা, তারপরও ফ্রি প্যাকেজে দোকান চলতে থাকে। কার্ড লাগে না।</p>
     <div class="cta">
       <a href="{% url 'signup' %}" class="btn btn-lg btn-brand"><i class="bi bi-rocket-takeoff-fill"></i> ফ্রি অ্যাকাউন্ট খুলুন</a>
       <a rel="nofollow" href="{% url 'demo_start' %}" class="btn btn-lg btn-out">আগে ডেমো দেখি</a>

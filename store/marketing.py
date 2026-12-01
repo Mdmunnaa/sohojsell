@@ -15,7 +15,7 @@ FEATURES = [
             'nav': 'অনলাইন শপ ওয়েবসাইট',
             'title': '১ মিনিটে ই-কমার্স ওয়েবসাইট তৈরি করুন — কোড ছাড়া',
             'description': 'দোকানের নাম আর পছন্দের ঠিকানা দিন, ১ মিনিটে ই-কমার্স ওয়েবসাইট চালু। ক্যাশ অন ডেলিভারি, '
-                           'bKash/Nagad পেমেন্ট, কুরিয়ার বুকিং। মাসে ৪৯৯ টাকা থেকে, ৩০ দিন ফ্রি।',
+                           'bKash/Nagad পেমেন্ট, কুরিয়ার বুকিং। ফ্রিতে শুরু, সব সুবিধা মাসে ৪৯৯ টাকা থেকে।',
             'h1': '১ মিনিটে নিজের <em>ই-কমার্স ওয়েবসাইট</em> — কোড, ডেভেলপার বা হোস্টিং ছাড়া',
             'lead': 'দোকানের নাম আর পছন্দের ঠিকানা (যেমন yourshop.sellpunch.com) দিলেই ওয়েবসাইট চালু। তারপর প্রোডাক্টের ছবি '
                     'আর দাম তুলুন — কাস্টমার মোবাইল থেকে দেখে অর্ডার করবে, অর্ডার আসবে আপনার ড্যাশবোর্ডে।',
@@ -43,7 +43,8 @@ FEATURES = [
             ],
             'faq': [
                 ('ই-কমার্স ওয়েবসাইট বানাতে কত টাকা লাগে?',
-                 'SellPunch-এ মাসে ৪৯৯ টাকা থেকে, প্রথম ৩০ দিন ফ্রি। আলাদা ডোমেইন, হোস্টিং বা ডেভেলপারের খরচ নেই — '
+                 'SellPunch-এ ফ্রি প্যাকেজেই ওয়েবসাইট খোলা যায় (২০টা প্রোডাক্ট, মাসে ৫০টা অর্ডার), সবসময় ফ্রি। বেশি লাগলে '
+                 'মাসে ৪৯৯ টাকা থেকে, আর শুরুর ৩০ দিন Premium-এর সব সুবিধা ফ্রি। আলাদা ডোমেইন, হোস্টিং বা ডেভেলপারের খরচ নেই — '
                  'ওয়েবসাইটের সাথে POS, অর্ডার, কুরিয়ার আর হিসাবও পাচ্ছেন।'),
                 ('সত্যিই কি ১ মিনিটে ওয়েবসাইট চালু হয়?',
                  'হ্যাঁ। সাইনআপ ফর্মে দোকানের নাম, পছন্দের ঠিকানা, মোবাইল নম্বর আর পাসওয়ার্ড দিলেই আপনার ঠিকানায় '
@@ -61,7 +62,7 @@ FEATURES = [
             'nav': 'Online store website',
             'title': 'Ecommerce Website Builder in Bangladesh — Live in 1 Minute',
             'description': 'Create your ecommerce website in 1 minute: pick a shop name and address, no code or hosting. '
-                           'Cash on delivery, bKash/Nagad, courier booking. From BDT 499/month, 30 days free.',
+                           'Cash on delivery, bKash/Nagad, courier booking. Start free; everything from BDT 499/month.',
             'h1': 'Your own <em>ecommerce website</em> in 1 minute — no code, developer or hosting',
             'lead': 'Enter your shop name and the address you want (like yourshop.sellpunch.com) and your website is live. '
                     'Add product photos and prices — customers order from their phones and orders land in your dashboard.',
@@ -89,8 +90,9 @@ FEATURES = [
             ],
             'faq': [
                 ('How much does an ecommerce website cost in Bangladesh?',
-                 'With SellPunch it starts at BDT 499 a month, and the first 30 days are free. No separate domain, hosting '
-                 'or developer costs — and you also get POS, orders, courier booking and accounts.'),
+                 'On SellPunch you can open a website on the Free plan (20 products, 50 orders a month), free forever. For more, '
+                 'plans start at BDT 499 a month, and the first 30 days include every Premium feature free. No separate domain, '
+                 'hosting or developer costs — and you also get POS, orders, courier booking and accounts.'),
                 ('Is the website really live in 1 minute?',
                  'Yes. Enter your shop name, web address, mobile number and password, and your website opens at that address. '
                  'Add products and customers can start ordering.'),
@@ -108,7 +110,7 @@ FEATURES = [
     {
         'slug': 'facebook-page-website', 'icon': 'bi-facebook', 'image': 'shop-phone', 'image_en': 'shop-phone-en',
         'tall': True,
-        'related': ['facebook-auto-reply', 'online-shop', 'landing-page', 'courier-integration'],
+        'related': ['online-shop', 'landing-page', 'courier-integration', 'inventory'],
         'bn': {
             'nav': 'ফেসবুক পেজের ওয়েবসাইট',
             'title': 'ফেসবুক পেজের জন্য ওয়েবসাইট — F-commerce সেলারদের অনলাইন শপ',
@@ -123,9 +125,9 @@ FEATURES = [
                  'পোস্টে শেয়ার করলে ছবি আর দাম দেখায়।'),
                 ('bi-bag-check-fill', 'কাস্টমার নিজেই অর্ডার করে',
                  'নাম, মোবাইল, ঠিকানা লিখে অর্ডার — রাত তিনটায়ও। অর্ডার এলেই ড্যাশবোর্ডে দেখবেন, কাস্টমার SMS পাবে।'),
-                ('bi-chat-dots-fill', 'কমেন্ট আর Messenger-এ অটো উত্তর',
-                 'পেজ যুক্ত করলে (Standard ও Premium) কমেন্টকারীর ইনবক্সে দাম আর অর্ডারের লিংক, Messenger-এ দাম-ডেলিভারির '
-                 'উত্তর আর চ্যাটেই অর্ডার — নিজে থেকে।'),
+                ('bi-gift-fill', 'ফ্রিতে শুরু',
+                 'ফ্রি প্যাকেজে ২০টা প্রোডাক্ট আর মাসে ৫০টা অর্ডার — সবসময় ফ্রি। বিক্রি বাড়লে প্যাকেজ নিন, কিছু নতুন করে '
+                 'বানাতে হয় না।'),
                 ('bi-whatsapp', 'WhatsApp-এ অর্ডারের বাটন',
                  'যে কাস্টমার কথা বলে কিনতে চায়, তার জন্য ওয়েবসাইটেই WhatsApp-এ অর্ডারের বাটন।'),
                 ('bi-shield-exclamation', 'ভুয়া অর্ডার চেনা',
@@ -142,7 +144,8 @@ FEATURES = [
                 ('ক্যাশ অন ডেলিভারি রাখা যাবে?',
                  'হ্যাঁ। চাইলে শুধু ক্যাশ অন ডেলিভারি, অথবা bKash/Nagad-এ অগ্রিম — পুরো টাকা বা শুধু ডেলিভারি চার্জ।'),
                 ('ফ্রি ট্রায়ালে কী কী পাব?',
-                 '৩০ দিন সব ফিচার ফ্রি — ওয়েবসাইট, অর্ডার, কুরিয়ার, POS। কার্ড লাগে না; পছন্দ না হলে কিছু করতে হবে না।'),
+                 '৩০ দিন Premium-এর সব সুবিধা ফ্রি — ওয়েবসাইট, অর্ডার, কুরিয়ার, POS। কার্ড লাগে না। তারপর বিল না দিলেও দোকান '
+                 'বন্ধ হয় না, ফ্রি প্যাকেজে চলতে থাকে।'),
             ],
         },
         'en': {
@@ -159,9 +162,9 @@ FEATURES = [
                  'and price when shared.'),
                 ('bi-bag-check-fill', 'Customers order on their own',
                  'Name, mobile and address — even at 3 a.m. Orders show up in your dashboard and the customer gets an SMS.'),
-                ('bi-chat-dots-fill', 'Comment and Messenger auto reply',
-                 'Connect your page (Standard and Premium): commenters get the price and order link in their inbox, Messenger '
-                 'questions about price and delivery are answered, and orders are taken in the chat — automatically.'),
+                ('bi-gift-fill', 'Start free',
+                 'The Free plan has 20 products and 50 orders a month — free forever. Take a plan when sales grow; nothing '
+                 'needs to be rebuilt.'),
                 ('bi-whatsapp', 'WhatsApp order button',
                  'For customers who want to talk first, a WhatsApp order button right on your website.'),
                 ('bi-shield-exclamation', 'Spot fake orders',
@@ -178,7 +181,8 @@ FEATURES = [
                 ('Can I keep cash on delivery?',
                  'Yes. Cash on delivery only, or advance payment with bKash/Nagad — the full amount or just the delivery charge.'),
                 ('What do I get in the free trial?',
-                 'Every feature free for 30 days — website, orders, courier, POS. No card needed; if you do not like it, do nothing.'),
+                 'Every Premium feature free for 30 days — website, orders, courier, POS. No card needed. If you do not pay '
+                 'afterwards, the shop does not close; it carries on on the Free plan.'),
             ],
         },
     },
@@ -236,7 +240,7 @@ FEATURES = [
                  'কোন প্রোডাক্টের দাম কত, স্টকে আছে কিনা, কোন এলাকায় ডেলিভারি চার্জ কত, অর্ডার কোথায় — আর চ্যাটেই অর্ডার নিয়ে '
                  'আপনার অর্ডারের তালিকায় তোলে। দুটো একসাথে চালু রাখবেন না।'),
                 ('কোন প্যাকেজে পাব, খরচ কত?',
-                 'Standard (মাসে ৯৯৯ টাকা) আর Premium (মাসে ১,৯৯৯ টাকা) প্যাকেজে, আর ৩০ দিনের ফ্রি ট্রায়ালেও। কমেন্ট বা '
+                 'Premium (মাসে ৯৯৯ টাকা) আর Platinum (মাসে ১,৯৯৯ টাকা) প্যাকেজে, আর ৩০ দিনের ফ্রি ট্রায়ালেও। কমেন্ট বা '
                  'Messenger-এর উত্তরের জন্য আলাদা কোনো খরচ নেই।'),
                 ('বট না বুঝলে বা কাস্টমার মানুষের সাথে কথা বলতে চাইলে?',
                  'বট জানিয়ে দেয় যে দোকানের একজন শীঘ্রই উত্তর দেবেন, আর কথোপকথনটা আপনার "উত্তরের অপেক্ষায়" তালিকায় আসে। '
@@ -301,7 +305,7 @@ FEATURES = [
                  'of a product, whether it is in stock, the delivery charge for an area, where an order is — and takes orders in '
                  'the chat straight into your order list. Do not run both at once.'),
                 ('Which plans include it, and what does it cost?',
-                 'Standard (BDT 999 a month) and Premium (BDT 1,999 a month), and the 30-day free trial. There is no extra charge '
+                 'Premium (BDT 999 a month) and Platinum (BDT 1,999 a month), and the 30-day free trial. There is no extra charge '
                  'for comment or Messenger replies.'),
                 ('What if the bot does not understand, or the customer wants a person?',
                  'The bot says someone from the shop will reply soon and the chat joins your "waiting" list. When you reply from '
@@ -317,7 +321,7 @@ FEATURES = [
     },
     {
         'slug': 'move-to-sellpunch', 'icon': 'bi-box-arrow-in-down', 'image': 'import', 'image_en': 'import',
-        'related': ['online-shop', 'inventory', 'facebook-auto-reply', 'courier-integration'],
+        'related': ['online-shop', 'inventory', 'pos-software', 'courier-integration'],
         'bn': {
             'nav': 'অন্য প্ল্যাটফর্ম থেকে আসুন',
             'title': 'Shopify, WooCommerce বা Excel থেকে SellPunch-এ আসুন',
@@ -366,8 +370,8 @@ FEATURES = [
                  'ফাইলে ছবির লিংক থাকলে (Shopify আর WooCommerce-এর export-এ থাকে) SellPunch নিজে ছবি নামিয়ে বসায়। কোনো ছবি '
                  'না এলে তালিকায় দেখায়, সেগুলো নিজে দিতে পারেন।'),
                 ('আনতে কি আলাদা টাকা লাগে?',
-                 'না, সব প্যাকেজে আর ৩০ দিনের ফ্রি ট্রায়ালে আছে। শুধু প্যাকেজের প্রোডাক্টের সীমা মানে — Basic-এ ২০০, '
-                 'Standard-এ ১,০০০, Premium-এ সীমাহীন।'),
+                 'না, সব প্যাকেজে আর ৩০ দিনের ফ্রি ট্রায়ালে আছে। শুধু প্যাকেজের প্রোডাক্টের সীমা মানে — ফ্রি-তে ২০, '
+                 'Basic-এ ২০০, Premium-এ ১,০০০, Platinum-এ সীমাহীন।'),
                 ('Daraz বা অন্য বাংলাদেশি সফটওয়্যার থেকে?',
                  'যেখান থেকে Excel বা CSV নামানো যায়, সেখান থেকেই আনা যায়। কলামের নাম চিনলে নিজে মিলে যায়; না চিনলে কোন '
                  'কলামে কী আছে বেছে দিলেই হয়।'),
@@ -424,8 +428,8 @@ FEATURES = [
                  'If the file has image links (Shopify and WooCommerce exports do), SellPunch downloads and attaches them. Any '
                  'that fail are listed so you can add them yourself.'),
                 ('Does importing cost extra?',
-                 'No — it is in every plan and the 30-day free trial. Plan product limits apply: 200 on Basic, 1,000 on '
-                 'Standard, unlimited on Premium.'),
+                 'No — it is in every plan and the 30-day free trial. Plan product limits apply: 20 on Free, 200 on Basic, '
+                 '1,000 on Premium, unlimited on Platinum.'),
                 ('Can I import from Daraz or other software?',
                  'Anywhere you can download Excel or CSV from. Recognised column names match automatically; otherwise you pick '
                  'which column is which.'),
@@ -464,7 +468,8 @@ FEATURES = [
             ],
             'faq': [
                 ('POS সফটওয়্যারের দাম কত?',
-                 'SellPunch-এর POS মাসে ৪৯৯ টাকা থেকে, প্রথম ৩০ দিন ফ্রি। একই দামে অনলাইন শপ ওয়েবসাইট, অর্ডার আর কুরিয়ারও পাচ্ছেন।'),
+                 'SellPunch-এর POS ফ্রি প্যাকেজেও আছে (২০টা প্রোডাক্ট পর্যন্ত)। বেশি প্রোডাক্ট বা স্টাফ লাগলে মাসে ৪৯৯ টাকা থেকে, '
+                 'প্রথম ৩০ দিন ফ্রি। একই দামে অনলাইন শপ ওয়েবসাইট, অর্ডার আর কুরিয়ারও পাচ্ছেন।'),
                 ('কোন বারকোড স্ক্যানার আর প্রিন্টার লাগবে?',
                  'সাধারণ USB বারকোড স্ক্যানার (যেটা কিবোর্ডের মতো লেখে) আর যেকোনো থার্মাল POS প্রিন্টার বা A4 প্রিন্টার চলে।'),
                 ('ইন্টারনেট লাগবে?',
@@ -472,7 +477,7 @@ FEATURES = [
                  'নেট এলে নিজে থেকে হিসাবে চলে যায়। রিপোর্ট, অর্ডার আর ওয়েবসাইটের কাজে নেট লাগে — তাই দোকান, বাসা বা ফোন, '
                  'যেখান থেকেই দেখুন একই হিসাব।'),
                 ('একাধিক স্টাফ চালাতে পারবে?',
-                 'হ্যাঁ। Standard-এ ৩ জন, Premium-এ ১০ জন স্টাফ; প্রত্যেকের আলাদা লগইন আর অনুমতি।'),
+                 'হ্যাঁ। Basic-এ ১ জন, Premium-এ ৩ জন, Platinum-এ ১০ জন স্টাফ; প্রত্যেকের আলাদা লগইন আর অনুমতি।'),
             ],
         },
         'en': {
@@ -500,7 +505,8 @@ FEATURES = [
             ],
             'faq': [
                 ('What is the price of POS software in Bangladesh?',
-                 'SellPunch POS starts at BDT 499 a month, first 30 days free — and the same price includes an online store, '
+                 'SellPunch POS is in the Free plan too (up to 20 products). For more products or staff it starts at BDT 499 '
+                 'a month, first 30 days free — and the same price includes an online store, '
                  'orders and courier booking.'),
                 ('Which barcode scanner and printer work?',
                  'Any ordinary USB barcode scanner (one that types like a keyboard) and any thermal POS printer or A4 printer.'),
@@ -509,7 +515,7 @@ FEATURES = [
                  'saved on the device, receipts still print, and everything syncs by itself when the connection returns. '
                  'Reports, orders and the website need internet, so the shop, home and your phone all show the same accounts.'),
                 ('Can several staff use it?',
-                 'Yes. 3 staff on Standard and 10 on Premium, each with their own login and permissions.'),
+                 'Yes. 1 staff on Basic, 3 on Premium and 10 on Platinum, each with their own login and permissions.'),
             ],
         },
     },
@@ -683,7 +689,7 @@ FEATURES = [
                 ('ইনভেন্টরি সফটওয়্যার আর POS কি আলাদা?',
                  'SellPunch-এ একসাথে — POS-এ বিক্রি, ওয়েবসাইটে অর্ডার, মাল কেনা, সব একই স্টক থেকে।'),
                 ('কতগুলো প্রোডাক্ট রাখা যায়?',
-                 'Basic-এ ২০০টা, Standard-এ ১,০০০টা, Premium-এ যত খুশি।'),
+                 'ফ্রি-তে ২০টা, Basic-এ ২০০টা, Premium-এ ১,০০০টা, Platinum-এ যত খুশি।'),
                 ('পুরনো স্টক একসাথে তোলা যায়?',
                  'হ্যাঁ, CSV ফাইল থেকে অনেক প্রোডাক্ট একসাথে তোলা যায়; একটা একটা তুলতেও প্রতিটায় এক মিনিটের মতো।'),
                 ('সাপ্লায়ারের বাকি রাখা যায়?',
@@ -722,7 +728,7 @@ FEATURES = [
                 ('Are inventory and POS separate?',
                  'Not in SellPunch — POS sales, website orders and purchases all use the same stock.'),
                 ('How many products can I add?',
-                 '200 on Basic, 1,000 on Standard and unlimited on Premium.'),
+                 '20 on Free, 200 on Basic, 1,000 on Premium and unlimited on Platinum.'),
                 ('Can I add my existing stock?',
                  'Yes, import many products at once from a CSV file, or add each in about a minute.'),
                 ('Can I track supplier dues?',
@@ -883,12 +889,12 @@ INDUSTRIES = [
     {
         'slug': 'new-business', 'icon': 'bi-rocket-takeoff-fill', 'image': 'dashboard', 'image_en': 'dashboard',
         'phone': 'shop-phone', 'phone_en': 'shop-phone-en',
-        'related': ['online-shop', 'facebook-auto-reply', 'courier-integration', 'accounting'],
+        'related': ['online-shop', 'facebook-page-website', 'courier-integration', 'accounting'],
         'bn': {
             'nav': 'নতুন ব্যবসা শুরু',
             'title': 'অনলাইন ব্যবসা শুরু করবেন? ওয়েবসাইট, অর্ডার, ডেলিভারি — এক জায়গায়',
             'description': 'নতুন অনলাইন ব্যবসা শুরু করতে যা লাগে: ১ মিনিটে নিজের ওয়েবসাইট, ক্যাশ অন ডেলিভারি, কুরিয়ার বুকিং, '
-                           'Facebook অটো রিপ্লাই আর লাভের হিসাব। ৩০ দিন ফ্রি।',
+                           'অর্ডারের SMS আর লাভের হিসাব। ফ্রিতে শুরু করুন।',
             'h1': '<em>অনলাইন ব্যবসা শুরু</em> করতে চান? প্রথম দিন থেকেই গোছানো দোকান',
             'lead': 'প্রোডাক্ট ঠিক করেছেন, Facebook পেজও আছে বা খুলবেন — এবার দরকার এমন একটা জায়গা যেখানে কাস্টমার নিজে দেখে '
                     'অর্ডার করবে, আর আপনি অর্ডার, ডেলিভারি আর টাকার হিসাব এক জায়গায় দেখবেন। SellPunch-এ সেটা ১ মিনিটে চালু হয়, '
@@ -897,8 +903,8 @@ INDUSTRIES = [
                 ('bi-lightning-charge-fill', '১ মিনিটে নিজের ওয়েবসাইট',
                  'দোকানের নাম আর পছন্দের ঠিকানা দিলেই yourshop.sellpunch.com চালু। ডোমেইন, হোস্টিং, ডিজাইনার — কিছুই কিনতে হয় না।'),
                 ('bi-facebook', 'Facebook পেজের সাথে',
-                 'ওয়েবসাইটের লিংক পেজে দিন। পেজ যুক্ত করলে কমেন্ট আর Messenger-এ দাম-ডেলিভারির উত্তর নিজে থেকে যায় '
-                 '(Standard ও Premium)।'),
+                 'ওয়েবসাইটের লিংক পেজের বায়ো, পোস্ট আর কমেন্টে দিন — কাস্টমার সব প্রোডাক্ট দেখে নিজেই অর্ডার করবে, '
+                 'ইনবক্সে একই দাম বারবার বলতে হবে না।'),
                 ('bi-cash-coin', 'ক্যাশ অন ডেলিভারি থেকেই শুরু',
                  'কাস্টমার পণ্য হাতে পেয়ে টাকা দেবে; চাইলে bKash/Nagad-এ অগ্রিম — শুধু ডেলিভারি চার্জ বা পুরো টাকা।'),
                 ('bi-truck', 'কুরিয়ারে এক ক্লিকে',
@@ -921,9 +927,10 @@ INDUSTRIES = [
                 ('অনলাইন ব্যবসা শুরু করতে কী কী লাগে?',
                  'বিক্রির মতো প্রোডাক্ট, ভালো ছবি, একটা মোবাইল, আর এমন জায়গা যেখানে কাস্টমার দেখে অর্ডার করবে — সাধারণত '
                  'Facebook পেজ আর নিজের ওয়েবসাইট। ডেলিভারির জন্য একটা কুরিয়ারের মার্চেন্ট অ্যাকাউন্ট। SellPunch-এ ওয়েবসাইট, '
-                 'অর্ডার, কুরিয়ার বুকিং, Facebook অটো রিপ্লাই আর হিসাব এক জায়গায় পাবেন।'),
+                 'অর্ডার, কুরিয়ার বুকিং, কাস্টমারকে SMS আর হিসাব এক জায়গায় পাবেন।'),
                 ('শুরুতে কত টাকা লাগবে?',
-                 'SellPunch-এ প্রথম ৩০ দিন ফ্রি, তারপর মাসে ৪৯৯ টাকা থেকে — ডোমেইন বা হোস্টিং আলাদা কিনতে হয় না। বাকি খরচ '
+                 'SellPunch ফ্রি প্যাকেজে শুরু করা যায় (২০টা প্রোডাক্ট, মাসে ৫০টা অর্ডার); বাড়লে মাসে ৪৯৯ টাকা থেকে, প্রথম '
+                 '৩০ দিন Premium ফ্রি — ডোমেইন বা হোস্টিং আলাদা কিনতে হয় না। বাকি খরচ '
                  'আপনার প্রোডাক্ট, প্যাকেজিং আর বিজ্ঞাপনের।'),
                 ('শুধু Facebook পেজ দিয়ে ব্যবসা করলে সমস্যা কী?',
                  'পেজে প্রোডাক্ট খুঁজতে কাস্টমারকে পোস্ট ঘাঁটতে হয়, প্রতিটা দাম ইনবক্সে বলতে হয়, আর অর্ডার খাতায় লিখে রাখতে হয়। '
@@ -941,7 +948,7 @@ INDUSTRIES = [
             'nav': 'Starting a business',
             'title': 'Start an Online Business in Bangladesh — Website, Orders, Delivery',
             'description': 'Start an online business in Bangladesh: your website in 1 minute, cash on delivery, courier booking, '
-                           'Facebook auto reply and profit tracking. 30 days free.',
+                           'order SMS and profit tracking. Start free.',
             'h1': 'Want to <em>start an online business</em>? Be organised from day one',
             'lead': 'You have your products, and a Facebook page or the plan to open one. Now you need a place where customers '
                     'browse and order on their own, and where you see orders, deliveries and money in one place. On SellPunch '
@@ -950,8 +957,8 @@ INDUSTRIES = [
                 ('bi-lightning-charge-fill', 'Your website in 1 minute',
                  'Enter a shop name and the address you want and yourshop.sellpunch.com is live. No domain, hosting or designer to buy.'),
                 ('bi-facebook', 'Works with your Facebook page',
-                 'Put the website link on your page. Connect the page and comment and Messenger questions about price and '
-                 'delivery are answered automatically (Standard and Premium).'),
+                 'Put the website link in your page bio, posts and comments — customers see every product and order on their '
+                 'own, so you stop repeating prices in the inbox.'),
                 ('bi-cash-coin', 'Start with cash on delivery',
                  'Customers pay when they receive the product; or take bKash/Nagad advance — just the delivery charge or the full amount.'),
                 ('bi-truck', 'Courier in one click',
@@ -975,9 +982,10 @@ INDUSTRIES = [
                 ('What do I need to start an online business in Bangladesh?',
                  'Products worth selling, good photos, a phone, and a place where customers can see and order — usually a Facebook '
                  'page and your own website — plus a courier merchant account for delivery. SellPunch gives you the website, orders, '
-                 'courier booking, Facebook auto reply and accounts in one place.'),
+                 'courier booking, customer SMS and accounts in one place.'),
                 ('How much money do I need to start?',
-                 'SellPunch is free for the first 30 days, then from BDT 499 a month — no separate domain or hosting. The rest '
+                 'You can start on SellPunch\'s Free plan (20 products, 50 orders a month); as you grow, plans start at BDT 499 '
+                 'a month with the first 30 days of Premium free — no separate domain or hosting. The rest '
                  'is your products, packaging and ads.'),
                 ('What is wrong with selling only through a Facebook page?',
                  'On a page, customers scroll through posts to find products, ask every price in the inbox, and orders get written '
@@ -1128,7 +1136,7 @@ INDUSTRIES = [
                 ('অনলাইনে দামি জিনিস বিক্রিতে ঝুঁকি কমাব কীভাবে?',
                  'পুরো টাকা অগ্রিম নেওয়ার নিয়ম রাখুন; কাস্টমার bKash, Nagad বা কার্ডে দেবে।'),
                 ('একাধিক স্টাফ বিল করতে পারবে?',
-                 'হ্যাঁ, প্রত্যেকের আলাদা লগইন — Standard-এ ৩, Premium-এ ১০ জন।'),
+                 'হ্যাঁ, প্রত্যেকের আলাদা লগইন — Premium-এ ৩, Platinum-এ ১০ জন।'),
             ],
         },
         'en': {
@@ -1153,7 +1161,7 @@ INDUSTRIES = [
                 ('How do I lower the risk of selling expensive items online?',
                  'Require full advance payment; customers pay with bKash, Nagad or card.'),
                 ('Can several staff bill?',
-                 'Yes, each with their own login — 3 on Standard, 10 on Premium.'),
+                 'Yes, each with their own login — 3 on Premium, 10 on Platinum.'),
             ],
         },
     },
@@ -1298,7 +1306,8 @@ INDUSTRIES = [
             ],
             'faq': [
                 ('ঘরে বসে অনলাইন ব্যবসা শুরু করতে কত টাকা লাগে?',
-                 'ওয়েবসাইটের জন্য SellPunch-এ প্রথম ৩০ দিন ফ্রি, তারপর মাসে ৪৯৯ টাকা থেকে। আলাদা ডোমেইন বা হোস্টিং লাগে না।'),
+                 'SellPunch-এর ফ্রি প্যাকেজে ওয়েবসাইট খোলা যায় — ২০টা প্রোডাক্ট, মাসে ৫০টা অর্ডার। বেশি লাগলে মাসে ৪৯৯ টাকা '
+                 'থেকে, প্রথম ৩০ দিন ফ্রি। আলাদা ডোমেইন বা হোস্টিং লাগে না।'),
                 ('ট্রেড লাইসেন্স ছাড়া ওয়েবসাইট খোলা যায়?',
                  'SellPunch-এ সাইনআপের জন্য ট্রেড লাইসেন্স লাগে না; ব্যবসা বড় হলে আইন অনুযায়ী লাইসেন্স করে নেওয়া ভালো।'),
                 ('কম্পিউটার না থাকলে চলবে?',
@@ -1323,7 +1332,8 @@ INDUSTRIES = [
             ],
             'faq': [
                 ('How much does it cost to start an online business from home?',
-                 'The website is free for the first 30 days on SellPunch, then from BDT 499 a month. No domain or hosting to buy.'),
+                 'SellPunch\'s Free plan includes a website — 20 products, 50 orders a month. For more, plans start at BDT 499 a '
+                 'month, first 30 days free. No domain or hosting to buy.'),
                 ('Can I open a website without a trade licence?',
                  'Signing up to SellPunch does not need a trade licence; as the business grows, getting one under the law is wise.'),
                 ('Do I need a computer?',
@@ -1353,10 +1363,29 @@ def facebook_live():
     return value
 
 
+def _facebook_shown():
+    try:
+        return facebook_live()
+    except Exception:    # noqa: BLE001 — ডেটাবেস ছাড়াও পাতা খুলুক
+        return False
+
+
+def features():
+    """
+    ওয়েবসাইটে দেখানোর মতো ফিচার পাতা। Facebook অটোমেশনের পাতা ('facebook': True) Meta অনুমোদন দিয়ে HQ → সেটিংসে
+    চালু না করা পর্যন্ত কোথাও দেখায় না (মুন্নার সিদ্ধান্ত, ডিসেম্বর ২০২৬: "যখন পাবো তখন দেখা যাবে")।
+    """
+    shown = _facebook_shown()
+    return [p for p in FEATURES if shown or not p.get('facebook')]
+
+
 def get(kind, slug):
-    return BY_SLUG.get((kind, slug))
+    page = BY_SLUG.get((kind, slug))
+    if page is not None and page.get('facebook') and not _facebook_shown():
+        return None
+    return page
 
 
 def all_pages():
     """(kind, page) — sitemap আর llms.txt-এর জন্য।"""
-    return [('feature', p) for p in FEATURES] + [('industry', p) for p in INDUSTRIES]
+    return [('feature', p) for p in features()] + [('industry', p) for p in INDUSTRIES]

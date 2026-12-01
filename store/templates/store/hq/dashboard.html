@@ -67,14 +67,14 @@ body.hq-dark .hero { background: #16244a; border: 1px solid var(--line-strong); 
     {% if s.total %}
     <i style="width: {% widthratio s.status.paid s.total 100 %}%; background: #34d399"></i>
     <i style="width: {% widthratio s.status.trial s.total 100 %}%; background: var(--amber)"></i>
-    <i style="width: {% widthratio s.status.locked s.total 100 %}%; background: #f87171"></i>
+    <i style="width: {% widthratio s.status.free s.total 100 %}%; background: #60a5fa"></i>
     <i style="width: {% widthratio s.status.suspended s.total 100 %}%; background: #94a3b8"></i>
     {% endif %}
   </div>
   <div class="keys">
     <a href="{% url 'manage_shops' %}?status=paid">পেইড <b>{{ s.status.paid|hq_num }}</b></a>
     <a href="{% url 'manage_shops' %}?status=trial">ফ্রি ট্রায়াল <b>{{ s.status.trial|hq_num }}</b></a>
-    <a href="{% url 'manage_shops' %}?status=locked">মেয়াদ শেষ <b>{{ s.status.locked|hq_num }}</b></a>
+    <a href="{% url 'manage_shops' %}?status=free">ফ্রি <b>{{ s.status.free|hq_num }}</b></a>
     <a href="{% url 'manage_shops' %}?status=suspended">বন্ধ করা <b>{{ s.status.suspended|hq_num }}</b></a>
   </div>
 </section>
@@ -82,7 +82,7 @@ body.hq-dark .hero { background: #16244a; border: 1px solid var(--line-strong); 
 <div class="kpis" style="--n: 4">
   <a class="kpi" href="{% url 'master_billing' %}?status=Completed&amp;period=month"><div class="label">এই মাসের আয়</div><div class="value">{{ s.revenue.total|hq_taka }}</div><div class="foot">প্যাকেজ {{ s.revenue.plans|hq_taka }} · SMS {{ s.revenue.sms|hq_taka }}</div></a>
   <a class="kpi" href="{% url 'manage_shops' %}?status=paid"><div class="label">নিশ্চিত মাসিক আয় (পেইড)</div><div class="value">{{ s.mrr|hq_taka }}</div><div class="foot">ট্রায়াল সব পেইড হলে আরও {{ s.trial_value|hq_taka }}</div></a>
-  <a class="kpi" href="{% url 'manage_shops' %}?status=paid"><div class="label">পেইড দোকান</div><div class="value">{{ s.status.paid|hq_num }}</div><div class="foot">Basic {{ s.plans.Basic|default:0 }} · Standard {{ s.plans.Standard|default:0 }} · Premium {{ s.plans.Premium|default:0 }}</div></a>
+  <a class="kpi" href="{% url 'manage_shops' %}?status=paid"><div class="label">পেইড দোকান</div><div class="value">{{ s.status.paid|hq_num }}</div><div class="foot">Basic {{ s.plans.Basic|default:0 }} · Premium {{ s.plans.Premium|default:0 }} · Platinum {{ s.plans.Platinum|default:0 }}</div></a>
   <a class="kpi" href="{% url 'hq_sms' %}"><div class="label">এই মাসে SMS গেছে</div><div class="value">{{ s.sms_month|hq_num }}</div><div class="foot">{{ s.revenue.count|hq_num }}টা পেমেন্ট এসেছে এই মাসে</div></a>
 </div>
 
@@ -93,7 +93,6 @@ body.hq-dark .hero { background: #16244a; border: 1px solid var(--line-strong); 
       <ul class="todo">
         {% if a.backup %}<li class="bad"><a href="{% url 'master_settings' %}"><span class="mark"></span><span class="txt">{{ a.backup }}<small>সেটআপ: deploy/BACKUP_RESTORE.md</small></span><i class="bi bi-chevron-right go"></i></a></li>{% endif %}
         {% if a.owner_mixups %}<li class="bad"><a href="{% url 'hq_shop' a.owner_mixup_first %}"><span class="mark"></span><span class="txt">{{ a.owner_mixups|hq_num }}টা দোকানের মালিকানা স্টাফের নামে চলে গেছে<small>দোকানের পাতায় আসল মালিকের নম্বর দিয়ে ঠিক করুন</small></span><i class="bi bi-chevron-right go"></i></a></li>{% endif %}
-        {% if a.deletion_eligible %}<li><a href="{% url 'hq_unpaid' %}"><span class="mark"></span><span class="txt">{{ a.deletion_eligible|hq_num }}টা দোকান ৯০ দিন বিল দেয়নি — মোছার যোগ্য<small>মোছার আগে একবার ফোন করুন</small></span><i class="bi bi-chevron-right go"></i></a></li>{% endif %}
         {% if a.signups_closed %}<li class="bad"><a href="{% url 'master_settings' %}"><span class="mark"></span><span class="txt">নতুন সাইনআপ বন্ধ আছে<small>মার্কেটিং চললে এখনই চালু করুন</small></span><i class="bi bi-chevron-right go"></i></a></li>{% endif %}
         {% if a.settlements %}<li><a href="{% url 'master_settlements' %}"><span class="mark"></span><span class="txt">{{ a.settlements|hq_num }}টা দোকান টাকা তুলতে চায় ({{ a.settlements_amount|hq_taka }})<small>পাঠিয়ে লেনদেন নম্বর লিখুন — সেলার SMS পাবে</small></span><i class="bi bi-chevron-right go"></i></a></li>{% endif %}
         {% if a.domains %}<li class="info"><a href="#domains"><span class="mark"></span><span class="txt">{{ a.domains|hq_num }}টা নিজের ডোমেইন চালুর অপেক্ষায়<small>DNS মিলেছে — হোস্টিংয়ে যোগ করে "চালু" চাপুন</small></span><i class="bi bi-chevron-right go"></i></a></li>{% endif %}
@@ -101,8 +100,8 @@ body.hq-dark .hero { background: #16244a; border: 1px solid var(--line-strong); 
         {% if a.legacy_payments %}<li><a href="{% url 'master_billing' %}#legacy"><span class="mark"></span><span class="txt">{{ a.legacy_payments|hq_num }}টা পুরনো bKash/Nagad পেমেন্ট অনুমোদনের অপেক্ষায়<small>লেনদেন নম্বর মিলিয়ে অনুমোদন দিন</small></span><i class="bi bi-chevron-right go"></i></a></li>{% endif %}
         {% if a.trial_ending %}<li class="info"><a href="{% url 'manage_shops' %}?status=trial_ending"><span class="mark"></span><span class="txt">{{ a.trial_ending|hq_num }}টা দোকানের ট্রায়াল ৭ দিনের মধ্যে শেষ<small>ফোন করে পেইড করার সেরা সময়</small></span><i class="bi bi-chevron-right go"></i></a></li>{% endif %}
         {% if a.expiring %}<li class="info"><a href="{% url 'manage_shops' %}?status=expiring"><span class="mark"></span><span class="txt">{{ a.expiring|hq_num }}টা পেইড দোকানের মেয়াদ ৭ দিনের মধ্যে শেষ<small>মনে করিয়ে দিলে নবায়ন বেশি হয়</small></span><i class="bi bi-chevron-right go"></i></a></li>{% endif %}
-        {% if a.locked %}<li><a href="{% url 'manage_shops' %}?status=locked"><span class="mark"></span><span class="txt">{{ a.locked|hq_num }}টা দোকানের মেয়াদ শেষ, ড্যাশবোর্ড লক<small>ফোন করলে অনেকেই নবায়ন করে</small></span><i class="bi bi-chevron-right go"></i></a></li>{% endif %}
-        {% if not a.backup and not a.owner_mixups and not a.deletion_eligible and not a.signups_closed and not a.settlements and not a.domains and not a.stuck_payments and not a.legacy_payments and not a.trial_ending and not a.expiring and not a.locked %}
+        {% if a.downgraded %}<li><a href="{% url 'manage_shops' %}?status=downgraded"><span class="mark"></span><span class="txt">গত ৭ দিনে {{ a.downgraded|hq_num }}টা দোকান মেয়াদ শেষে ফ্রি-তে নেমেছে<small>ফোন করলে অনেকেই আবার প্যাকেজ নেয়</small></span><i class="bi bi-chevron-right go"></i></a></li>{% endif %}
+        {% if not a.backup and not a.owner_mixups and not a.signups_closed and not a.settlements and not a.domains and not a.stuck_payments and not a.legacy_payments and not a.trial_ending and not a.expiring and not a.downgraded %}
         <li class="good"><a href="{% url 'manage_shops' %}"><span class="mark"></span><span class="txt">এই মুহূর্তে জরুরি কিছু নেই<small>নতুন সেলার আনার দিকে মন দিন</small></span><i class="bi bi-chevron-right go"></i></a></li>
         {% endif %}
       </ul>
@@ -165,14 +164,14 @@ body.hq-dark .hero { background: #16244a; border: 1px solid var(--line-strong); 
           {% if s.total %}
           <i style="width: {% widthratio s.status.paid s.total 100 %}%; background: var(--ok)"></i>
           <i style="width: {% widthratio s.status.trial s.total 100 %}%; background: var(--warn)"></i>
-          <i style="width: {% widthratio s.status.locked s.total 100 %}%; background: var(--bad)"></i>
+          <i style="width: {% widthratio s.status.free s.total 100 %}%; background: #60a5fa"></i>
           <i style="width: {% widthratio s.status.suspended s.total 100 %}%; background: var(--sus)"></i>
           {% endif %}
         </div>
         <div class="legend">
           <a href="{% url 'manage_shops' %}?status=paid" style="--c: var(--ok)"><span>পেইড</span><b>{{ s.status.paid|hq_num }}</b></a>
           <a href="{% url 'manage_shops' %}?status=trial" style="--c: var(--warn)"><span>ফ্রি ট্রায়াল</span><b>{{ s.status.trial|hq_num }}</b></a>
-          <a href="{% url 'manage_shops' %}?status=locked" style="--c: var(--bad)"><span>মেয়াদ শেষ</span><b>{{ s.status.locked|hq_num }}</b></a>
+          <a href="{% url 'manage_shops' %}?status=free" style="--c: #60a5fa"><span>ফ্রি প্যাকেজ</span><b>{{ s.status.free|hq_num }}</b></a>
           <a href="{% url 'manage_shops' %}?status=suspended" style="--c: var(--sus)"><span>বন্ধ করা</span><b>{{ s.status.suspended|hq_num }}</b></a>
         </div>
       </div>

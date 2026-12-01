@@ -1,0 +1,23 @@
+{% load static sf_text %}{# ফ্রি প্যাকেজের দোকানের নিচে SellPunch-এর ব্যানার — সাইনআপে ?ref=সাবডোমেইন (store/referrals.py, store/plans.py) #}
+<style>
+.spc { display: flex; align-items: center; gap: 14px; margin: 18px auto 4px; max-width: 760px; padding: 14px 16px; border-radius: 16px;
+  background: #0F1222; color: #fff; text-decoration: none; text-align: left; box-shadow: 0 10px 30px -14px rgba(15,18,34,.55); }
+.spc:hover { color: #fff; background: #181c33; }
+.spc-logo { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 12px; background: #fff; display: flex; align-items: center; justify-content: center; }
+.spc-logo img { width: 28px; height: 28px; }
+.spc-text { flex: 1 1 auto; min-width: 0; line-height: 1.45; }
+.spc-text b { display: block; font-size: 14.5px; font-weight: 700; color: #fff; }
+.spc-text span { display: block; font-size: 13px; color: rgba(255,255,255,.75); margin-top: 1px; }
+.spc-btn { flex: 0 0 auto; background: linear-gradient(135deg, #D63A2F, #F0604A); color: #fff; font-weight: 700; font-size: 13.5px;
+  padding: 9px 16px; border-radius: 100px; white-space: nowrap; }
+@media (max-width: 560px) {
+  .spc { flex-wrap: wrap; gap: 10px 12px; padding: 14px; }
+  .spc-text { flex-basis: calc(100% - 56px); }
+  .spc-btn { flex-basis: 100%; text-align: center; padding: 10px 16px; }
+}
+</style>
+<a class="spc" href="https://{{ site.store_domain }}{% url 'signup' %}?ref={{ shop.slug }}" target="_blank" rel="noopener" data-made-with>
+  <span class="spc-logo" aria-hidden="true"><img src="{% static 'brand/sellpunch-mark.svg' %}" alt="" width="28" height="28"></span>
+  <span class="spc-text"><b>{% t "এই দোকানটা {site} দিয়ে বানানো" site=site.name %}</b><span>{% t "আপনিও ১ মিনিটে ফ্রিতে নিজের দোকান খুলুন" %}</span></span>
+  <span class="spc-btn">{% t "ফ্রিতে দোকান খুলুন" %} →</span>
+</a>

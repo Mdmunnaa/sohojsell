@@ -29,7 +29,7 @@ class OnePageSignupTests(TestCase):
         shop = Shop.objects.get(user=user)
         self.assertEqual(shop.slug, 'munnafashion')
         self.assertEqual(shop.name, 'Munna Fashion')
-        self.assertEqual(shop.subscription_plan, 'Free')
+        self.assertEqual(shop.subscription_plan, 'Trial')        # ৩০ দিন Premium-এর সব সুবিধা
         self.assertGreater(shop.trial_ends_at, timezone.now() + timedelta(days=29))
         self.assertEqual(self.client.get(reverse('dashboard')).status_code, 200)
 

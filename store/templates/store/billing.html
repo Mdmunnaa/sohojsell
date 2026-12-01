@@ -4,39 +4,7 @@
 {% block page_title %}প্যাকেজ ও বিল{% endblock %}
 {% block content %}
 
-{% if request.GET.locked == '1' or shop.is_locked %}
-<!-- LOCKED NOTICE -->
-<div class="alert alert-danger border-0 rounded-4 shadow-sm p-4 mb-4 d-flex align-items-center gap-3">
-  <div class="bg-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 50px; height: 50px;">
-      <i class="bi bi-lock-fill fs-4 text-danger"></i>
-  </div>
-  <div>
-      <h5 class="fw-bold mb-1 text-dark">দোকান এখন বন্ধ</h5>
-      <p class="mb-0 text-muted">
-          আপনার অ্যাকাউন্টের মেয়াদ শেষ হয়ে গেছে। ড্যাশবোর্ডে পুনরায় প্রবেশ করতে অনুগ্রহ করে একটি প্ল্যান রিনিউ করুন।
-      </p>
-  </div>
-</div>
-{% endif %}
-
-{% if deletion %}
-<!-- ৯০ দিনের নিয়ম (store/retention.py): কবে পর্যন্ত তথ্য থাকবে -->
-<div class="keep-box rounded-4 shadow-sm p-4 mb-4 d-flex flex-wrap align-items-center gap-3">
-  <div class="keep-ic flex-shrink-0"><i class="bi bi-database-down"></i></div>
-  <div style="flex: 1 1 300px">
-    <div class="fw-bold mb-1">{{ deletion.date|bn_day }} পর্যন্ত আপনার সব তথ্য রাখা আছে{% if deletion.days_left %} (আর {{ deletion.days_left|bn }} দিন){% endif %}</div>
-    <div class="small">মেয়াদ শেষের পর ৯০ দিন তথ্য রাখা হয়। এর মধ্যে বিল দিলে সব আগের মতো ফিরে আসবে। না দিলে এই তারিখের পর দোকান, প্রোডাক্ট, অর্ডার, কাস্টমার আর হিসাব — সব মুছে ফেলা হবে; তার আগে SMS-এ কয়েকবার জানানো হবে।</div>
-  </div>
-  {% if is_owner %}<a class="btn btn-dark rounded-pill px-3 fw-semibold" href="{% url 'export_all_data' %}"><i class="bi bi-download me-1"></i>সব ডাটা নামান</a>{% endif %}
-</div>
-<style>
-.keep-box { background: #fff7ed; color: #7c2d12; border: 1px solid #fed7aa; }
-.keep-box .small { color: #9a3412; line-height: 1.7; }
-.keep-ic { width: 48px; height: 48px; border-radius: 14px; background: #ffedd5; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #c2410c; }
-</style>
-{% endif %}
-
-<!-- CURRENT STATUS -->
+<!-- CURRENT STATUS — প্যাকেজের নিয়ম store/plans.py: মেয়াদ শেষে ফ্রি-তে নামে, কিছু লক বা মোছা হয় না -->
 <div class="card border-0 shadow-sm rounded-4 mb-4 p-4" style="background:linear-gradient(135deg,#1a1a2e,#2d3561);">
   <div class="row align-items-center g-3">
     <div class="col-md-3 text-center">
@@ -44,31 +12,20 @@
         <img src="{% static 'brand/sellpunch-logo-white.svg' %}" alt="{{ site.name }}" style="height:34px;width:auto">
       </div>
       <div class="badge rounded-pill mt-2 px-3 py-2" style="background:rgba(255,255,255,.15);color:#fff;font-size:14px;font-weight:800;">
-        {% if shop.subscription_plan == 'Free' %}ফ্রি ট্রায়াল{% else %}{{ shop.subscription_plan }} প্যাকেজ{% endif %}
+        {% if plan_key == 'Trial' %}ফ্রি ট্রায়াল{% elif plan_key == 'Free' %}ফ্রি প্যাকেজ{% else %}{{ plan_key }} প্যাকেজ{% endif %}
       </div>
     </div>
     <div class="col-md-5">
-      {% if shop.is_locked %}
-      <div style="color:#f87171;font-weight:800;font-size:15px;"><i class="bi bi-lock-fill me-2"></i>মেয়াদ শেষ — দোকান বন্ধ</div>
-      <div style="color:rgba(255,255,255,.6);font-size:13px;margin-top:4px;">নিচে প্যাকেজ বেছে অনলাইনে পেমেন্ট করুন — টাকা দিলেই সাথে সাথে চালু হবে</div>
-      {% if storefront_closes_on %}
-      <div style="color:#fbbf24;font-size:13px;margin-top:6px;">
-        {% if storefront_open %}আপনার ওয়েবসাইট কাস্টমারদের জন্য <b>{{ storefront_closes_on|bn_day }}</b> পর্যন্ত চালু থাকবে, এর মধ্যে বিল দিলে বন্ধ হবে না।
-        {% else %}আপনার ওয়েবসাইট এখন কাস্টমারদের জন্য বন্ধ। বিল দিলেই আবার চালু হবে।{% endif %}
-      </div>
-      {% endif %}
-      {% else %}
       <div style="color:#4ade80;font-weight:800;font-size:15px;"><i class="bi bi-check-circle-fill me-2"></i>দোকান চালু আছে</div>
-
-      {% if shop.subscription_plan == 'Free' %}
-      <div style="color:rgba(255,255,255,.6);font-size:13px;margin-top:4px;">ফ্রি ট্রায়াল চলছে, সব ফিচার খোলা।
-        {% if shop.trial_ends_at %}<b style="color:#fbbf24;">{{ shop.trial_ends_at|bn_day }}</b> পর্যন্ত।{% endif %}</div>
+      {% if plan_key == 'Free' %}
+      <div style="color:rgba(255,255,255,.7);font-size:13px;margin-top:4px;line-height:1.7;">ফ্রি প্যাকেজ সবসময় ফ্রি — ২০টা প্রোডাক্ট, মাসে ৫০টা ওয়েবসাইট অর্ডার। এই মাসে ওয়েবসাইটে <b style="color:#fbbf24;">{{ web_orders|bn }}টা</b> অর্ডার এসেছে।</div>
+      {% if hidden_products %}<div style="color:#fbbf24;font-size:13px;margin-top:6px;"><i class="bi bi-eye-slash me-1"></i>ওয়েবসাইটে নতুন ২০টা প্রোডাক্ট দেখাচ্ছে, বাকি {{ hidden_products|bn }}টা লুকানো — প্যাকেজ নিলেই সব দেখাবে।</div>{% endif %}
+      {% elif plan_key == 'Trial' %}
+      <div style="color:rgba(255,255,255,.7);font-size:13px;margin-top:4px;line-height:1.7;">ফ্রি ট্রায়াল চলছে, Premium-এর সব সুবিধা খোলা{% if plan_end %} — <b style="color:#fbbf24;">{{ plan_end|bn_day }}</b> পর্যন্ত{% endif %}। এরপর প্যাকেজ না নিলেও দোকান বন্ধ হবে না, ফ্রি প্যাকেজে চলবে।</div>
       {% else %}
-      <div style="color:rgba(255,255,255,.6);font-size:13px;margin-top:4px;">
-        {% if shop.valid_until %} <b style="color:#fbbf24;">{{ shop.valid_until|bn_day }}</b> পর্যন্ত মেয়াদ আছে{% endif %}
+      <div style="color:rgba(255,255,255,.7);font-size:13px;margin-top:4px;line-height:1.7;">
+        {% if plan_end %}<b style="color:#fbbf24;">{{ plan_end|bn_day }}</b> পর্যন্ত মেয়াদ আছে। এর মধ্যে বাড়িয়ে নিন — না নিলে দোকান ফ্রি প্যাকেজে চলে যাবে, কিছু মোছা হবে না।{% endif %}
       </div>
-      {% endif %}
-
       {% endif %}
     </div>
     <div class="col-md-4 text-md-end">
@@ -90,86 +47,66 @@
 {% else %}
 <div class="alert alert-warning border-0 rounded-4 small mb-3"><i class="bi bi-info-circle me-1"></i> অনলাইন পেমেন্ট এখনো চালু হয়নি, শীঘ্রই চালু হবে। জরুরি হলে সাপোর্টে যোগাযোগ করুন।</div>
 {% endif %}
-<div class="row g-4 mb-4">
-
-  <!-- Basic -->
-  <div class="col-md-4">
-    <div class="card border-0 shadow-sm h-100 rounded-4 {% if shop.subscription_plan == 'Basic' and not shop.is_locked %}border-primary border-2{% endif %}">
-      {% if shop.subscription_plan == 'Basic' and not shop.is_locked %}
-      <div class="text-center py-2 rounded-top-4" style="background:#3b82f6;color:#fff;font-size:12px;font-weight:800;"><i class="bi bi-check-lg"></i> এখন এটা চলছে</div>
+<style>
+.bp-card { border: 1.5px solid #e2e8f0 !important; }
+.bp-card.bp-now { border-color: var(--bp, #3b82f6) !important; border-width: 2px !important; }
+.bp-card.bp-pop { box-shadow: 0 8px 30px rgba(59,130,246,.18) !important; }
+.bp-head { background: var(--bp, #3b82f6); color: #fff; font-size: 12px; font-weight: 800; }
+.bp-head-empty { background: transparent; }
+.bp-card ul li.no { color: #94a3b8; }
+/* অ্যাপের Bootstrap ছাঁটা (col-xl নেই) — তাই নিজের গ্রিড: বড় পর্দায় ৪টা, মাঝারিতে ২টা, ফোনে ১টা */
+.bp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 1.5rem; }
+@media (max-width: 1399px) { .bp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .bp-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<div class="bp-grid">
+  {% for card in plan_cards %}
+  <div>
+    <div class="card bp-card h-100 rounded-4 shadow-sm{% if card.key == plan_key %} bp-now{% endif %}{% if card.popular %} bp-pop{% endif %}" style="--bp:{% if card.key == 'Free' %}#64748b{% elif card.key == 'Basic' %}#3b82f6{% elif card.key == 'Premium' %}#7c3aed{% else %}#f59e0b{% endif %}">
+      {% if card.key == plan_key %}
+      <div class="bp-head text-center py-2 rounded-top-4"><i class="bi bi-check-lg"></i> এখন এটা চলছে</div>
+      {% elif card.key == 'Premium' and plan_key == 'Trial' %}
+      <div class="bp-head text-center py-2 rounded-top-4"><i class="bi bi-stars"></i> ট্রায়ালে এর সব সুবিধা পাচ্ছেন</div>
+      {% elif card.popular %}
+      <div class="bp-head text-center py-2 rounded-top-4">সবচেয়ে জনপ্রিয়</div>
+      {% else %}
+      <div class="bp-head bp-head-empty text-center py-2 rounded-top-4" aria-hidden="true">&nbsp;</div>
       {% endif %}
-      <div class="card-body p-4">
-        <div class="text-center mb-4">
-          <div style="font-size:34px;color:#3b82f6;"><i class="bi bi-globe2"></i></div>
-          <h5 class="fw-900 mt-2 mb-1">Basic</h5>
-          <div style="font-size:13px;color:#64748b;font-weight:600;">শুধু ওয়েবসাইট</div>
-          <div style="font-size:28px;font-weight:900;color:#3b82f6;margin-top:10px;">৳499<small style="font-size:14px;color:#94a3b8;">/মাস</small></div>
-          <div style="font-size:12px;color:#94a3b8;">বা ৳5,000/বছর</div>
+      <div class="card-body p-4 d-flex flex-column">
+        <div class="text-center mb-3">
+          <div style="font-size:32px;color:var(--bp);"><i class="bi {% if card.key == 'Free' %}bi-gift{% elif card.key == 'Basic' %}bi-globe2{% elif card.key == 'Premium' %}bi-rocket-takeoff{% else %}bi-gem{% endif %}"></i></div>
+          <h5 class="fw-900 mt-2 mb-1">{% if card.free %}ফ্রি{% else %}{{ card.key }}{% endif %}</h5>
+          <div style="font-size:13px;color:#64748b;font-weight:600;">{{ card.tagline }}</div>
+          {% if card.free %}
+          <div style="font-size:28px;font-weight:900;color:var(--bp);margin-top:10px;">৳০</div>
+          <div style="font-size:12px;color:#94a3b8;">সবসময়, কোনো মেয়াদ নেই</div>
+          {% else %}
+          <div style="font-size:28px;font-weight:900;color:var(--bp);margin-top:10px;">৳{{ card.month|bn }}<small style="font-size:14px;color:#94a3b8;">/মাস</small></div>
+          <div style="font-size:12px;color:#94a3b8;">বা ৳{{ card.year|bn }}/বছর</div>
+          {% endif %}
         </div>
-        <ul class="list-unstyled" style="font-size:13px;">
-          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>ওয়েবসাইট + নিজের সাবডোমেইন</li>
-          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>অর্ডার, ইনভয়েস, কুরিয়ার, POS</li>
-          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>২০০টা প্রোডাক্ট</li>
-          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>১ জন স্টাফ</li>
-          <li class="mb-2" style="color:#94a3b8;"><i class="bi bi-x-circle me-2"></i>Facebook কানেক্ট ও অটোমেশন নেই</li>
+        <ul class="list-unstyled flex-grow-1" style="font-size:13px;">
+          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if card.products %}{{ card.products|bn }}টা প্রোডাক্ট{% else %}সীমাহীন প্রোডাক্ট{% endif %}</li>
+          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>{% if card.web_orders %}ওয়েবসাইটে মাসে {{ card.web_orders|bn }}টা অর্ডার{% else %}সীমাহীন অর্ডার{% endif %}</li>
+          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>ওয়েবসাইট, POS, কুরিয়ার, অনলাইন পেমেন্ট</li>
+          <li class="mb-2{% if not card.staff %} no{% endif %}"><i class="bi {% if card.staff %}bi-check-circle-fill text-success{% else %}bi-x-circle{% endif %} me-2"></i>{% if card.staff %}{{ card.staff|bn }} জন স্টাফ{% else %}স্টাফ অ্যাকাউন্ট নেই{% endif %}</li>
+          <li class="mb-2{% if not card.custom_domain %} no{% endif %}"><i class="bi {% if card.custom_domain %}bi-check-circle-fill text-success{% else %}bi-x-circle{% endif %} me-2"></i>{% if card.custom_domain %}নিজের ডোমেইন (yourshop.com){% else %}নিজের ডোমেইন নেই{% endif %}</li>
+          <li class="mb-2{% if card.credit %} no{% endif %}"><i class="bi {% if card.credit %}bi-x-circle{% else %}bi-check-circle-fill text-success{% endif %} me-2"></i>{% if card.credit == 'banner' %}ওয়েবসাইটে {{ site.name }}-এর ব্যানার{% elif card.credit == 'link' %}নিচে ছোট "{{ site.name }} দিয়ে তৈরি"{% else %}ওয়েবসাইটে {{ site.name }}-এর নাম নেই{% endif %}</li>
+          {% if card.key == 'Platinum' %}<li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>প্রায়োরিটি সাপোর্ট</li>{% endif %}
         </ul>
-        {% if shop.subscription_plan == 'Basic' and not shop.is_locked %}{% include 'store/partials/plan_buy.html' with plan='Basic' btn='btn-outline-primary' current=True %}{% else %}{% include 'store/partials/plan_buy.html' with plan='Basic' btn='btn-outline-primary' %}{% endif %}
+        {% if card.free %}
+        <div class="text-center small text-muted mt-2" style="line-height:1.6;">{% if plan_key == 'Free' %}কিছু কিনতে হবে না{% else %}মেয়াদ শেষ হলে দোকান নিজে থেকে এখানে চলে আসে{% endif %}</div>
+        {% elif card.key == plan_key %}
+        {% include 'store/partials/plan_buy.html' with plan=card.key btn='btn-primary' current=True %}
+        {% else %}
+        {% include 'store/partials/plan_buy.html' with plan=card.key btn='btn-outline-primary' %}
+        {% endif %}
       </div>
     </div>
   </div>
-
-  <!-- Standard -->
-  <div class="col-md-4">
-    <div class="card border-0 h-100 rounded-4" style="box-shadow:0 8px 30px rgba(59,130,246,.2);border:2px solid #3b82f6 !important;">
-      <div class="text-center py-2 rounded-top-4" style="background:#3b82f6;color:#fff;font-size:12px;font-weight:800;">
-        {% if shop.subscription_plan == 'Standard' and not shop.is_locked %}<i class="bi bi-check-lg"></i> এখন এটা চলছে{% else %}সবচেয়ে জনপ্রিয়{% endif %}
-      </div>
-      <div class="card-body p-4">
-        <div class="text-center mb-4">
-          <div style="font-size:34px;color:#3b82f6;"><i class="bi bi-facebook"></i></div>
-          <h5 class="fw-900 mt-2 mb-1">Standard</h5>
-          <div style="font-size:13px;color:#64748b;font-weight:600;">ওয়েবসাইট + Facebook</div>
-          <div style="font-size:28px;font-weight:900;color:#3b82f6;margin-top:10px;">৳999<small style="font-size:14px;color:#94a3b8;">/মাস</small></div>
-          <div style="font-size:12px;color:#94a3b8;">বা ৳10,000/বছর</div>
-        </div>
-        <ul class="list-unstyled" style="font-size:13px;">
-          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Basic-এর সব</li>
-          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>১,০০০টা প্রোডাক্ট</li>
-          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>৩ জন স্টাফ</li>
-          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Facebook পেইজ কানেক্ট</li>
-          <li class="mb-2"><i class="bi bi-hourglass-split text-warning me-2"></i>কমেন্ট বট ও লাইভ মোড (শিগগিরই)</li>
-        </ul>
-        {% if shop.subscription_plan == 'Standard' and not shop.is_locked %}{% include 'store/partials/plan_buy.html' with plan='Standard' btn='btn-primary' current=True %}{% else %}{% include 'store/partials/plan_buy.html' with plan='Standard' btn='btn-primary' %}{% endif %}
-      </div>
-    </div>
-  </div>
-
-  <!-- Premium -->
-  <div class="col-md-4">
-    <div class="card border-0 shadow-sm h-100 rounded-4 {% if shop.subscription_plan == 'Premium' and not shop.is_locked %}border-warning border-2{% endif %}">
-      {% if shop.subscription_plan == 'Premium' and not shop.is_locked %}
-      <div class="text-center py-2 rounded-top-4" style="background:#f59e0b;color:#fff;font-size:12px;font-weight:800;"><i class="bi bi-check-lg"></i> এখন এটা চলছে</div>
-      {% endif %}
-      <div class="card-body p-4">
-        <div class="text-center mb-4">
-          <div style="font-size:34px;color:#f59e0b;"><i class="bi bi-gem"></i></div>
-          <h5 class="fw-900 mt-2 mb-1">Premium</h5>
-          <div style="font-size:13px;color:#64748b;font-weight:600;">বড় ব্যবসার জন্য</div>
-          <div style="font-size:28px;font-weight:900;color:#f59e0b;margin-top:10px;">৳1,999<small style="font-size:14px;color:#94a3b8;">/মাস</small></div>
-          <div style="font-size:12px;color:#94a3b8;">বা ৳20,000/বছর</div>
-        </div>
-        <ul class="list-unstyled" style="font-size:13px;">
-          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Standard-এর সব</li>
-          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>সীমাহীন প্রোডাক্ট</li>
-          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>১০ জন স্টাফ</li>
-          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>নিজের ডোমেইন (যেমন yourshop.com)</li>
-          <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>প্রায়োরিটি সাপোর্ট</li>
-        </ul>
-        {% if shop.subscription_plan == 'Premium' and not shop.is_locked %}{% include 'store/partials/plan_buy.html' with plan='Premium' btn='btn-warning text-white' current=True %}{% else %}{% include 'store/partials/plan_buy.html' with plan='Premium' btn='btn-warning text-white' %}{% endif %}
-      </div>
-    </div>
-  </div>
+  {% endfor %}
 </div>
+<p class="small text-muted mb-4" style="line-height:1.7;"><i class="bi bi-info-circle me-1"></i>প্যাকেজের মেয়াদ শেষ হলে দোকান বন্ধ হয় না — ফ্রি প্যাকেজে চলতে থাকে, কোনো তথ্য মোছা হয় না। প্যাকেজের সীমার বেশি প্রোডাক্ট থাকলে ওয়েবসাইটে নতুনগুলো দেখায়, বাকিগুলো লুকানো থাকে।</p>
 
 <!-- SMS — কেনা আর পাঠানো এখন SMS প্যানেলে -->
 <div class="row mb-4 mt-4" id="sms" style="scroll-margin-top:72px;">

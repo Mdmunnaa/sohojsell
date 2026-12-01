@@ -108,6 +108,11 @@ class ShopSubdomainMiddleware:
         return HttpResponseRedirect(_with_query(request, f"https://{slug}.{base}{match.group('rest') or '/'}"))
 
 
+# ফ্রি প্যাকেজের দোকানের স্টাফ শুধু এগুলো খুলতে পারে
+STAFF_PAUSED_ALLOWED = ('/accounts/logout/', '/static/', '/media/', '/privacy-policy/', '/terms/', '/contact/',
+                        '/sw.js', '/site.webmanifest')
+
+
 class StaffAccessMiddleware:
     """
     স্টাফদের ডাইনামিক শপ এক্সেস এবং পারমিশন চেকার (Security Wall)
@@ -128,6 +133,11 @@ class StaffAccessMiddleware:
                 # --- PERMISSION SECURITY CHECK ---
                 staff = request.user.staff_profile
                 path = request.path
+
+                # ফ্রি প্যাকেজে স্টাফ নেই: মালিক প্যাকেজ নিলে আবার ঢোকা যাবে (স্টাফের অ্যাকাউন্ট মোছা হয় না)
+                from .plans import staff_can_login
+                if not staff_can_login(staff.shop) and not path.startswith(STAFF_PAUSED_ALLOWED):
+                    return render(request, 'store/staff_paused.html', {'shop': staff.shop}, status=403)
 
                 # কোন লিংকে কোন পারমিশন লাগবে তার লিস্ট
                 restrictions = [

@@ -53,9 +53,10 @@ def plan_info(request):
     shop = getattr(user, 'shop', None) if user is not None and user.is_authenticated else None
     if shop is None:
         return {}
-    from .plans import limits_for, plan_label
+    from .plans import FREE_PLAN, TRIAL_PLAN, effective_plan, limits_for, plan_label, web_order_status
     from .models import Order, ProductReview
     limits = limits_for(shop)
+    plan_key = effective_plan(shop)
     waiting = 0
     if limits['facebook']:
         from .models import MessengerContact
@@ -80,12 +81,16 @@ def plan_info(request):
             # সাইডবারে লাল সংখ্যা: ওয়েবসাইটের যে অর্ডারগুলো এখনো "নতুন" (দেখা/কনফার্ম হয়নি)
             'pending_web_orders': Order.objects.filter(shop=shop, source='storefront', status='Pending').count(),
             'plan': {
+        'key': plan_key,
         'label': plan_label(shop),
-        'is_trial': shop.subscription_plan == 'Free',
+        'is_trial': plan_key == TRIAL_PLAN,
+        'is_free': plan_key == FREE_PLAN,
         'products': limits['products'],
         'staff': limits['staff'],
         'facebook': limits['facebook'],
         'custom_domain': limits['custom_domain'],
+        # ফ্রি-তে এই মাসে ৪০টা ওয়েবসাইট অর্ডার পার হলে উপরে সতর্কবার্তা (অর্ডার আটকায় না)
+        'web_orders': web_order_status(shop) if plan_key == FREE_PLAN and not shop.is_demo else None,
     }}
 
 

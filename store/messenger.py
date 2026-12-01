@@ -254,7 +254,7 @@ def handle_event(page_id, event):
     if connection is None:
         return False
     shop = connection.shop
-    if not has_facebook(shop) or shop.is_locked or not storefront_is_open(shop):
+    if not has_facebook(shop) or not storefront_is_open(shop):
         return False
     mid = str(message.get('mid') or postback.get('mid') or '')
     now = timezone.now()
@@ -819,7 +819,7 @@ def _connection_for(order):
         return None, None
     connection = FacebookPageConnection.objects.filter(shop_id=order.shop_id, page_id=contact.page_id,
                                                        is_active=True).select_related('shop').first()
-    if connection is None or not has_facebook(connection.shop) or connection.shop.is_locked:
+    if connection is None or not has_facebook(connection.shop):
         return None, None
     return connection, contact
 

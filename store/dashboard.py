@@ -302,7 +302,8 @@ def setup_steps(shop, plan_has_facebook):
         ('courier', 'bi-truck', 'কুরিয়ার কানেক্ট করুন', 'Steadfast, Pathao বা RedX — এক ক্লিকে পার্সেল বুক',
          has_courier, f"{reverse('settings')}?tab=courier"),
     ]
-    if plan_has_facebook:
+    from .marketing import facebook_live
+    if plan_has_facebook and facebook_live():      # Meta অনুমোদন দিয়ে HQ-তে চালু না হওয়া পর্যন্ত এই ধাপ দেখায় না
         steps.append(('facebook', 'bi-facebook', 'Facebook পেইজ কানেক্ট করুন', 'কমেন্ট আর Messenger-এ অটো উত্তর, চ্যাটেই অর্ডার',
                       hasattr(shop, 'fb_page'), reverse('fb_connect')))
     steps.append(('sale', 'bi-bag-check', 'প্রথম বিক্রি করুন', 'POS-এ বিক্রি করুন বা ওয়েবসাইটের লিংক শেয়ার করুন',
