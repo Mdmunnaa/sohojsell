@@ -1,0 +1,173 @@
+"""
+ব্লগ (/blog/, /en/blog/) — মানুষ গুগলে যা লিখে খোঁজে (যেমন "ecommerce website price in bangladesh", "অনলাইন ব্যবসা শুরু
+করার নিয়ম", "steadfast booking"), সেই কথা ধরে লম্বা লেখা। ফিচার পাতা (store/marketing.py) বলে SellPunch-এ কী আছে;
+ব্লগ উত্তর দেয় মানুষের প্রশ্নের — খরচ কত, কীভাবে শুরু, কোনটা ভালো — আর সেখান থেকে ফিচার পাতা আর সাইনআপে নিয়ে যায়।
+
+লেখা সাদা .md ফাইলে: store/blog_content/<slug>.md (বাংলা, সবসময়) আর store/blog_content/en/<slug>.md (ইংরেজি, থাকলে)।
+  - শুরুতে `<!-- meta title: … description: … -->` — Google-এর <title> আর meta description।
+  - প্রথম `# ` লাইন পাতার H1।
+  - একা এক লাইনে `[[cta]]` — সেখানে "ফ্রিতে দোকান খুলুন" বাক্স বসে।
+  - `> **খেয়াল রাখুন:**` / `> **টিপস:**` (ইংরেজিতে `> **Note:**` / `> **Tip:**`) — রঙিন বাক্স (গাইডের মতো)।
+  - "## প্রশ্ন ও উত্তর" (ইংরেজিতে "## Frequently asked questions")-এর নিচের "### প্রশ্ন" — Google-এর FAQPage।
+
+সতর্কতা: দাম, প্যাকেজ, ফিচার — যা লিখবেন কোডের সাথে মিলিয়ে (store/plans.py, store/payments.py)। বাইরের দাম (কুরিয়ার,
+প্রিন্টার, Shopify) কোন মাসের তা লেখায় বলুন, আর বড় করে বদলালে POSTS-এ 'updated' বদলান।
+"""
+import html
+import re
+from functools import lru_cache
+from pathlib import Path
+
+import markdown
+from markdown.extensions.toc import slugify_unicode
+
+CONTENT_DIR = Path(__file__).resolve().parent / 'blog_content'
+FAQ_HEADING = {'bn': 'প্রশ্ন ও উত্তর', 'en': 'Frequently asked questions'}
+
+# ক্রমটাই ব্লগের তালিকার ক্রম। features = যে ফিচার বা ব্যবসার ধরনের পাতায় (slug) এই লেখার লিংক দেখাবে।
+POSTS = [
+    {'slug': 'ecommerce-website-price-bangladesh', 'icon': 'bi-cash-stack', 'date': '2026-12-02', 'updated': '2026-12-02',
+     'features': ['online-shop', 'facebook-page-website', 'new-business']},
+    {'slug': 'free-ecommerce-website', 'icon': 'bi-gift', 'date': '2026-12-02', 'updated': '2026-12-02',
+     'features': ['online-shop', 'facebook-page-website', 'new-business', 'home-business', 'clothing', 'cosmetics']},
+    {'slug': 'online-business-shuru', 'icon': 'bi-rocket-takeoff', 'date': '2026-12-02', 'updated': '2026-12-02',
+     'features': ['online-shop', 'facebook-page-website', 'courier-integration', 'new-business', 'home-business']},
+    {'slug': 'pos-software-price-bangladesh', 'icon': 'bi-upc-scan', 'date': '2026-12-02', 'updated': '2026-12-02',
+     'features': ['pos-software', 'inventory', 'due-book', 'grocery', 'gadgets', 'books']},
+    {'slug': 'courier-booking-steadfast-pathao-redx', 'icon': 'bi-truck', 'date': '2026-12-02', 'updated': '2026-12-02',
+     'features': ['courier-integration', 'online-shop', 'clothing', 'gadgets']},
+    {'slug': 'fake-order-komanor-upay', 'icon': 'bi-shield-check', 'date': '2026-12-02', 'updated': '2026-12-02',
+     'features': ['courier-integration', 'facebook-page-website', 'landing-page', 'clothing', 'cosmetics']},
+    {'slug': 'shopify-alternative-bangladesh', 'icon': 'bi-arrow-left-right', 'date': '2026-12-02', 'updated': '2026-12-02',
+     'features': ['online-shop', 'move-to-sellpunch']},
+]
+
+_META_RE = re.compile(r'\A\s*<!--\s*meta\s*(.*?)-->\s*', re.S)
+_NOTE_RE = re.compile(r'<blockquote>\s*<p><strong>([^<]{2,30}):</strong>')
+_TIP_WORDS = ('টিপস', 'Tip')
+_CTA_RE = re.compile(r'^\[\[cta\]\]\s*$', re.M)
+_TITLE_SUFFIX_RE = re.compile(r'\s*\|\s*SellPunch\s*$')
+
+CTA = {
+    'bn': {'title': 'ফ্রিতে নিজের অনলাইন দোকান খুলুন',
+           'text': '১ মিনিটে ওয়েবসাইট চালু — ক্যাশ অন ডেলিভারি, কুরিয়ার বুকিং, POS আর হিসাব সহ। ৩০ দিন Premium-এর সব সুবিধা '
+                   'ফ্রি, তারপরও ফ্রি প্যাকেজে চলতে থাকে। কার্ড লাগে না।',
+           'button': 'ফ্রিতে দোকান খুলুন', 'demo': 'আগে ডেমো দেখি'},
+    'en': {'title': 'Open your online shop for free',
+           'text': 'Your website is live in 1 minute — with cash on delivery, courier booking, POS and accounts. Every Premium '
+                   'feature free for 30 days, then it carries on on the Free plan. No card needed.',
+           'button': 'Open your shop free', 'demo': 'See the demo first'},
+}
+
+
+def _path(slug, lang):
+    return CONTENT_DIR / (f'en/{slug}.md' if lang == 'en' else f'{slug}.md')
+
+
+def has_lang(slug, lang):
+    return _path(slug, lang).exists()
+
+
+def _split_meta(text):
+    meta = {}
+    match = _META_RE.match(text)
+    if match:
+        for line in match.group(1).splitlines():
+            key, sep, value = line.partition(':')
+            if sep and key.strip():
+                meta[key.strip().lower()] = value.strip()
+        text = text[match.end():]
+    return meta, text
+
+
+@lru_cache(maxsize=None)
+def _entry(slug, lang):
+    base = next((p for p in POSTS if p['slug'] == slug), None)
+    if base is None or not has_lang(slug, lang):
+        return None
+    meta, text = _split_meta(_path(slug, lang).read_text(encoding='utf-8'))
+    h1 = re.search(r'^# (.+)$', text, re.M).group(1).strip()
+    seo = _TITLE_SUFFIX_RE.sub('', meta.get('title') or h1)
+    words = len(text.split())
+    entry = dict(base)
+    entry.update({
+        'lang': lang, 'h1': h1, 'title': h1, 'seo_title': seo, 'summary': meta.get('description', ''),
+        'minutes': max(3, round(words / (200 if lang == 'en' else 170))),
+        'has_en': has_lang(slug, 'en'),
+    })
+    return entry
+
+
+def get(slug, lang='bn'):
+    """slug আর ভাষা দিয়ে লেখা (meta-সহ), না থাকলে None (view-তে 404)।"""
+    return _entry(slug, lang)
+
+
+def all_posts(lang='bn'):
+    return [e for e in (_entry(p['slug'], lang) for p in POSTS) if e is not None]
+
+
+def for_feature(slug, lang='bn'):
+    """এই ফিচার পাতায় যেসব লেখার লিংক দেখাবে।"""
+    return [p for p in all_posts(lang) if slug in p.get('features', [])]
+
+
+def _body_markdown(slug, lang):
+    _, text = _split_meta(_path(slug, lang).read_text(encoding='utf-8'))
+    return re.sub(r'\A\s*# [^\n]*\n', '', text, count=1)
+
+
+def _cta_html(lang):
+    from django.urls import reverse
+    c = CTA[lang]
+    return (f'\n<div class="b-cta"><div><b>{html.escape(c["title"])}</b><p>{html.escape(c["text"])}</p></div>'
+            f'<div class="b-cta-btns"><a class="btn btn-brand" href="{reverse("signup")}"><i class="bi bi-rocket-takeoff-fill"></i> '
+            f'{html.escape(c["button"])}</a><a class="btn btn-out" rel="nofollow" href="{reverse("demo_start")}">'
+            f'{html.escape(c["demo"])}</a></div></div>\n')
+
+
+@lru_cache(maxsize=None)
+def _rendered(slug, lang):
+    text = _CTA_RE.sub(lambda m: _cta_html(lang), _body_markdown(slug, lang))
+    md = markdown.Markdown(extensions=['tables', 'sane_lists', 'toc', 'md_in_html'],
+                           extension_configs={'toc': {'slugify': slugify_unicode, 'toc_depth': '2'}})
+    body = md.convert(text)
+    body = _NOTE_RE.sub(
+        lambda m: f'<blockquote class="g-note{" tip" if m.group(1) in _TIP_WORDS else ""}"><p><strong>{m.group(1)}:</strong>',
+        body)
+    toc = [{'id': t['id'], 'name': t['name']} for t in md.toc_tokens if t['name'] != FAQ_HEADING[lang]]
+    return body, toc
+
+
+def render_html(post):
+    """লেখার .md থেকে HTML। সোর্স রিপোর টেক্সট ফাইল (ইউজার-ইনপুট না), তাই টেমপ্লেটে |safe নিরাপদ।"""
+    return _rendered(post['slug'], post['lang'])[0]
+
+
+def toc(post):
+    return _rendered(post['slug'], post['lang'])[1]
+
+
+def faq(post):
+    """[(প্রশ্ন, উত্তর)] — FAQPage structured data-র জন্য।"""
+    body = _body_markdown(post['slug'], post['lang'])
+    heading = re.escape(FAQ_HEADING[post['lang']])
+    match = re.search(rf'^## {heading}\s*$(.*?)(?=^## |\Z)', body, re.S | re.M)
+    if not match:
+        return []
+    items = []
+    for block in re.split(r'^### ', match.group(1), flags=re.M)[1:]:
+        question, _, answer = block.partition('\n')
+        answer = _CTA_RE.sub('', answer)
+        answer = re.sub(r'\*\*|`|\[([^\]]*)\]\([^)]*\)', lambda m: m.group(1) or '', answer).strip()
+        if question.strip() and answer:
+            items.append((question.strip(), ' '.join(answer.split())))
+    return items
+
+
+def plain_markdown(post, base_url=''):
+    """AI টুলের জন্য (/llms-full.txt): meta আর CTA ছাড়া, সাইটের লিংক পূর্ণ ঠিকানায়।"""
+    _, text = _split_meta(_path(post['slug'], post['lang']).read_text(encoding='utf-8'))
+    text = _CTA_RE.sub('', text)
+    text = re.sub(r'\]\(/(?!/)', f']({base_url}/', text)
+    return text.strip()

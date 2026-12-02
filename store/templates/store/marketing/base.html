@@ -61,7 +61,7 @@
       <a href="{{ home_url }}#pricing">{{ ui.pricing }}</a>
       <a href="{{ home_url }}#app">{% if lang == 'en' %}App{% else %}অ্যাপ{% endif %}</a>
       <a href="{% url 'guide_index' %}">{% if lang == 'en' %}Guides{% else %}গাইড{% endif %}</a>
-      <a href="{{ home_url }}#faq">{{ ui.faq }}</a>
+      <a href="{% if lang == 'en' %}{% url 'blog_index_en' %}{% else %}{% url 'blog_index' %}{% endif %}">{% if lang == 'en' %}Blog{% else %}ব্লগ{% endif %}</a>
     </div>
     <div class="nav-cta">
       {% if mk_seo.other_url %}<a href="{{ mk_seo.other_url }}" class="nav-lang" hreflang="{{ ui.other_lang_code }}" lang="{{ ui.other_lang_code }}"><i class="bi bi-globe2"></i> {{ ui.other_lang }}</a>{% endif %}
@@ -74,6 +74,7 @@
     <a href="{{ index_url }}">{{ ui.all_features }}</a>
     <a href="{{ home_url }}#pricing">{{ ui.pricing }}</a>
     <a href="{% url 'guide_index' %}">{% if lang == 'en' %}Guides{% else %}গাইড সেন্টার{% endif %}</a>
+    <a href="{% if lang == 'en' %}{% url 'blog_index_en' %}{% else %}{% url 'blog_index' %}{% endif %}">{% if lang == 'en' %}Blog{% else %}ব্লগ{% endif %}</a>
     <a href="{{ home_url }}#faq">{{ ui.faq }}</a>
     <a rel="nofollow" href="{% url 'demo_start' %}">{{ ui.demo }}</a>
     <a href="{% url 'login' %}">{{ ui.login }}</a>

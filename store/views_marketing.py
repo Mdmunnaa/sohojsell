@@ -111,6 +111,16 @@ def _image(page, lang):
             'phone': f'landing/{phone}.webp' if phone else ''}
 
 
+def _articles(feature_slug, lang):
+    """এই ফিচার বা ব্যবসার ধরনের পাতা নিয়ে ব্লগের লেখা (store/blog.py-র POSTS-এ 'features') — পাতার নিচে "পড়ুন"।"""
+    if not feature_slug:
+        return []
+    from . import blog
+    from .views_blog import post_url
+    return [{'url': post_url(p['slug'], lang), 'icon': p['icon'], 'title': p['title'], 'summary': p['summary']}
+            for p in blog.for_feature(feature_slug, lang)[:3]]
+
+
 def _ld(graph):
     return json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False)
 
@@ -153,6 +163,7 @@ def _page(request, kind, slug, lang):
         'page': page, 'text': text, 'kind': kind, 'image': _image(page, lang), 'pending': pending,
         'steps': text.get('steps') or ui['steps'],
         'related': _cards([p for p in related if p], 'feature', lang),
+        'articles': _articles(slug, lang),
     }, path_bn=_page_url(kind, slug, 'bn'), path_en=_page_url(kind, slug, 'en'),
         title=text['title'], description=text['description'], crumbs=crumbs, faq=text['faq'])
 

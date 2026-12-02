@@ -1,0 +1,71 @@
+{% extends 'store/marketing/base.html' %}
+{% load bangla %}
+{# একটা লেখা: বাম পাশে সূচি (কম্পিউটারে স্থির), ডানে লেখা। views_blog._post #}
+{% block extra_style %}{% include 'store/blog/_style.html' %}{% endblock %}
+{% block content %}
+<header class="g-hero g-hero-sm">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="breadcrumb">{% for name, url in crumbs %}{% if not forloop.last %}<a href="{{ url }}">{{ name }}</a><i class="bi bi-chevron-right"></i>{% else %}<span aria-current="page">{{ name|truncatechars:48 }}</span>{% endif %}{% endfor %}</nav>
+    <h1>{{ post.h1 }}</h1>
+    <p class="lead">{{ post.summary }}</p>
+    <p class="b-meta"><span><i class="bi bi-clock"></i> {% if lang == 'en' %}{{ post.minutes }}{% else %}{{ post.minutes|bn }}{% endif %} {{ bt.read }}</span><span><i class="bi bi-arrow-repeat"></i> {{ bt.updated }}: <time datetime="{{ post.updated }}">{% if lang == 'en' %}{{ updated_date|date:"j F Y" }}{% else %}{{ updated_date|bn_day }}{% endif %}</time></span></p>
+  </div>
+</header>
+
+<section class="g-body">
+  <div class="wrap g-layout">
+    {% if post_toc|length > 1 %}
+    <aside class="g-toc">
+      <details open>
+        <summary>{{ bt.toc }}</summary>
+        <ol>{% for item in post_toc %}<li><a href="#{{ item.id }}">{{ item.name }}</a></li>{% endfor %}</ol>
+      </details>
+    </aside>
+    {% endif %}
+    <article class="g-content">
+      {{ content_html|safe }}
+
+      {% if feature_cards %}
+      <h2 class="g-more">{{ bt.features }}</h2>
+      <div class="b-feat">
+        {% for f in feature_cards %}
+        <a href="{{ f.url }}"><span class="g-ic"><i class="bi {{ f.icon }}"></i></span><span><b>{{ f.nav }}</b><small>{{ f.description|truncatechars:105 }}</small></span></a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if related_posts %}
+      <h2 class="g-more">{{ bt.more }}</h2>
+      <div class="g-grid g-grid-3">
+        {% for p in related_posts %}
+        <a class="g-card" href="{{ p.url }}"><span class="g-ic"><i class="bi {{ p.icon }}"></i></span><span class="g-t">{{ p.title }}</span><span class="g-d">{{ p.summary|truncatechars:110 }}</span></a>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <p class="g-all"><a href="{{ blog_index_url }}"><i class="bi bi-grid"></i> {{ bt.all }}</a></p>
+    </article>
+  </div>
+</section>
+<script>
+(function () {
+  const toc = document.querySelector('.g-toc details');
+  if (!toc) return;
+  if (window.matchMedia('(max-width: 979px)').matches) toc.open = false;
+  const links = [...toc.querySelectorAll('a')], map = new Map(links.map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+  const heads = [...document.querySelectorAll('.g-content h2[id]')].filter(h => map.has(h.id));
+  let queued = false, current = null;
+  const mark = () => {
+    queued = false;
+    const line = Math.min(window.innerHeight * 0.3, 150);
+    let active = null;
+    for (const h of heads) { if (h.getBoundingClientRect().top <= line) active = h; else break; }
+    if (active === current) return;
+    current = active;
+    links.forEach(a => a.classList.remove('on'));
+    if (active) map.get(active.id).classList.add('on');
+  };
+  window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true });
+  mark();
+})();
+</script>
+{% endblock %}

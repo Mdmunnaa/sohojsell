@@ -87,4 +87,20 @@
   </div>
 </section>
 {% endif %}
+
+{% if articles %}
+<section class="bg" id="articles">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">{% if lang == 'en' %}From the blog{% else %}ব্লগ থেকে{% endif %}</span>
+      <h2>{% if lang == 'en' %}Worth reading before you start{% else %}শুরুর আগে পড়ে নিন{% endif %}</h2>
+    </div>
+    <div class="links">
+      {% for item in articles %}
+      <a class="lnk" href="{{ item.url }}"><span class="t"><i class="bi {{ item.icon }}"></i>{{ item.title }}</span><p>{{ item.summary|truncatechars:120 }}</p><span class="go">{% if lang == 'en' %}Read{% else %}পড়ুন{% endif %} <i class="bi bi-arrow-right"></i></span></a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

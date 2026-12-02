@@ -1,0 +1,27 @@
+{% extends 'store/marketing/base.html' %}
+{% load bangla %}
+{# ব্লগের তালিকা — views_blog._index #}
+{% block extra_style %}{% include 'store/blog/_style.html' %}{% endblock %}
+{% block content %}
+<header class="g-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="breadcrumb">{% for name, url in crumbs %}{% if not forloop.last %}<a href="{{ url }}">{{ name }}</a><i class="bi bi-chevron-right"></i>{% else %}<span aria-current="page">{{ name }}</span>{% endif %}{% endfor %}</nav>
+    <h1>{{ bt.index_h1|safe }}</h1>
+    <p class="lead">{{ bt.index_lead }}</p>
+  </div>
+</header>
+<section class="b-list">
+  <div class="wrap">
+    <div class="b-grid">
+      {% for p in posts %}
+      <a class="g-card b-card" href="{{ p.url }}">
+        <span class="g-ic"><i class="bi {{ p.icon }}"></i></span>
+        <span class="g-t">{{ p.title }}</span>
+        <span class="g-d">{{ p.summary }}</span>
+        <span class="g-m"><span><i class="bi bi-clock"></i> {% if lang == 'en' %}{{ p.minutes }}{% else %}{{ p.minutes|bn }}{% endif %} {{ bt.read }}</span><i class="bi bi-arrow-right"></i></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

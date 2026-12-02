@@ -123,7 +123,7 @@ def main_robots_txt(request):
 
 
 def main_sitemap_xml(request):
-    """হোমপেজ, ফিচার আর ব্যবসার ধরনের পাতা (বাংলা + ইংরেজি, একে অপরের hreflang সহ) আর নীতিমালার পাতা।"""
+    """হোমপেজ, ফিচার আর ব্যবসার ধরনের পাতা (বাংলা + ইংরেজি, একে অপরের hreflang সহ), গাইড, ব্লগ আর নীতিমালার পাতা।"""
     from django.urls import reverse
     from django.utils.html import escape
     from . import marketing
@@ -146,6 +146,19 @@ def main_sitemap_xml(request):
                 '<changefreq>weekly</changefreq><priority>0.8</priority></url>')
     rows += [f'<url><loc>{escape(base + reverse("guide_detail", args=[g["slug"]]))}</loc><lastmod>{guides.GUIDES_UPDATED}</lastmod>'
              '<changefreq>monthly</changefreq><priority>0.7</priority></url>' for g in guides.all_guides()]
+    from . import blog
+    rows += pair(reverse('blog_index'), reverse('blog_index_en'), 'weekly', '0.8')
+    for post in blog.all_posts('bn'):
+        url_bn = base + reverse('blog_post', args=[post['slug']])
+        lastmod = f"<lastmod>{post['updated']}</lastmod>"
+        if post['has_en']:
+            url_en = base + reverse('blog_post_en', args=[post['slug']])
+            alternates = ''.join(f'<xhtml:link rel="alternate" hreflang="{lang}" href="{escape(url)}"/>'
+                                 for lang, url in (('bn', url_bn), ('en', url_en), ('x-default', url_bn)))
+            rows += [f'<url><loc>{escape(url)}</loc>{alternates}{lastmod}<changefreq>monthly</changefreq>'
+                     '<priority>0.8</priority></url>' for url in (url_bn, url_en)]
+        else:
+            rows.append(f'<url><loc>{escape(url_bn)}</loc>{lastmod}<changefreq>monthly</changefreq><priority>0.8</priority></url>')
     rows += [f'<url><loc>{escape(base + reverse(name))}</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>'
              for name in MAIN_PUBLIC_PAGES]
     return ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
@@ -377,6 +390,15 @@ def main_llms_txt(request):
               f"- [Guide center]({base}{reverse('guide_index')}) — full text of every guide: {base}{reverse('site_llms_full')}"]
     for guide in guides.all_guides():
         lines.append(f"- [{guide['title']}]({base}{reverse('guide_detail', args=[guide['slug']])}): {guide['summary']}")
+    from . import blog
+    lines += ['', '## Articles (answers to common questions: costs, how to start, couriers, fake orders)']
+    for post in blog.all_posts('bn'):
+        if post['has_en']:
+            en = blog.get(post['slug'], 'en')
+            lines.append(f"- [{en['title']}]({base}{reverse('blog_post_en', args=[post['slug']])}): {en['summary']} "
+                         f"(Bangla: {base}{reverse('blog_post', args=[post['slug']])})")
+        else:
+            lines.append(f"- [{post['title']}]({base}{reverse('blog_post', args=[post['slug']])}) (Bangla): {post['summary']}")
     lines += [
         '', '## Pages',
         f'- [Home (Bangla)]({base}/)', f"- [Home (English)]({base}{reverse('landing_page_en')})",

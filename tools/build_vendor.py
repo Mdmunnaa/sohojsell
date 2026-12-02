@@ -35,6 +35,7 @@ PUBLIC_SOURCES = [
     *sorted((TEMPLATES / 'marketing').glob('*.html')), TEMPLATES / 'partials' / 'mk_footer.html',
     ROOT / 'store' / 'marketing.py', ROOT / 'store' / 'views_marketing.py',      # SEO পাতা (/features/, /for/)
     *sorted((TEMPLATES / 'guides').glob('*.html')), ROOT / 'store' / 'guides.py',   # গাইড সেন্টার (/guide/)
+    *sorted((TEMPLATES / 'blog').glob('*.html')), ROOT / 'store' / 'blog.py',       # ব্লগ (/blog/)
 ]
 
 COPY = {

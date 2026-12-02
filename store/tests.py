@@ -4988,6 +4988,79 @@ class MarketingPagesTests(TestCase):
         self.assertIn('href="/en/for/grocery/"', home_en)
 
 
+class BlogTests(TestCase):
+    """ব্লগ (/blog/, /en/blog/): প্রতিটা লেখা খোলে, নিজের title/canonical/schema, ভেতরের লিংক ভাঙা না, sitemap-llms-ফিচার পাতায় আছে।"""
+
+    def _ld_types(self, html):
+        import json
+        import re
+        data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
+        return {item['@type'] for item in data['@graph']}
+
+    def test_every_post_renders_with_seo_tags(self):
+        import re
+        from . import blog
+        titles = set()
+        for lang, name in (('bn', 'blog_post'), ('en', 'blog_post_en')):
+            for post in blog.all_posts(lang):
+                url = reverse(name, args=[post['slug']])
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200, url)
+                html = response.content.decode()
+                title = re.search(r'<title>(.*?)</title>', html).group(1)
+                self.assertNotIn(title, titles, url)
+                titles.add(title)
+                self.assertEqual(html.count('<h1'), 1, url)
+                self.assertIn(f'<link rel="canonical" href="http://testserver{url}">', html)
+                self.assertTrue({'BlogPosting', 'BreadcrumbList', 'FAQPage'} <= self._ld_types(html), url)
+                self.assertIn('class="b-cta"', html, url)                          # লেখার মাঝে সাইনআপের বাক্স
+                self.assertIn(f'href="{reverse("signup")}"', html)
+                self.assertEqual(len(blog.faq(post)) >= 3, True, url)
+                self.assertNotRegex(html, r'[\U0001F300-\U0001FAFF]')
+                self.assertEqual('hreflang="en"' in html, post['has_en'], url)
+                if lang == 'en':
+                    article = html.split('<article class="g-content">', 1)[1].split('</article>', 1)[0]
+                    self.assertNotRegex(article, r'[ঀ-৿]', url)        # ইংরেজি লেখায় বাংলা নেই
+        self.assertEqual(self.client.get('/blog/no-such-post/').status_code, 404)
+        self.assertEqual(self.client.get('/en/blog/free-ecommerce-website/').status_code, 404)   # ইংরেজি নেই
+
+    def test_internal_links_in_posts_work(self):
+        import re
+        from . import blog
+        paths = set()
+        for lang in ('bn', 'en'):
+            for post in blog.all_posts(lang):
+                paths.update(re.findall(r'\]\((/[^)#\s]*)', blog._path(post['slug'], lang).read_text(encoding='utf-8')))
+        self.assertTrue(paths)
+        for path in sorted(paths):
+            self.assertEqual(self.client.get(path).status_code, 200, path)
+
+    def test_index_sitemap_llms_and_links(self):
+        from . import blog
+        index = self.client.get('/blog/').content.decode()
+        for post in blog.all_posts('bn'):
+            self.assertIn(f'href="/blog/{post["slug"]}/"', index)
+        self.assertIn('Blog', self._ld_types(index))
+        index_en = self.client.get('/en/blog/').content.decode()
+        self.assertIn('href="/en/blog/shopify-alternative-bangladesh/"', index_en)
+        self.assertNotIn('href="/en/blog/free-ecommerce-website/"', index_en)
+        sitemap = self.client.get('/sitemap.xml').content.decode()
+        for path in ('/blog/', '/en/blog/', '/blog/online-business-shuru/', '/en/blog/pos-software-price-bangladesh/'):
+            self.assertIn(f'<loc>http://testserver{path}</loc>', sitemap)
+        self.assertIn('<lastmod>', sitemap)
+        llms = self.client.get('/llms.txt').content.decode()
+        self.assertIn('## Articles', llms)
+        self.assertIn('/en/blog/ecommerce-website-price-bangladesh/', llms)
+        # ফিচার আর ব্যবসার ধরনের পাতায় "ব্লগ থেকে", হোমপেজে ব্লগের লিংক
+        feature = self.client.get('/features/pos-software/').content.decode()
+        self.assertIn('href="/blog/pos-software-price-bangladesh/"', feature)
+        self.assertIn('href="/en/blog/pos-software-price-bangladesh/"',
+                      self.client.get('/en/features/pos-software/').content.decode())
+        self.assertIn('href="/blog/online-business-shuru/"', self.client.get('/for/new-business/').content.decode())
+        self.assertIn('href="/blog/"', self.client.get('/').content.decode())
+        self.assertIn('href="/en/blog/"', self.client.get(reverse('landing_page_en')).content.decode())
+
+
 class ProductBarcodeTests(TestCase):
     """প্রোডাক্টের ফর্মে বারকোডের ঘর ছিলই না — ক্যামেরা/স্ক্যানারে স্ক্যান করলেও কোথাও বসত না। এখন ঘর আছে, দোকান ধরে আলাদা।"""
 
