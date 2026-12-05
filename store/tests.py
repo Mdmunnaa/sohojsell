@@ -339,6 +339,26 @@ class FacebookDisconnectTests(ShopTestMixin, TestCase):
 
 
 class SubdomainAndStorefrontTests(ShopTestMixin, TestCase):
+    @override_settings(STORE_BASE_DOMAIN='sellpunch.com', ALLOWED_HOSTS=['.sellpunch.com', 'sellpunch.com', 'testserver'])
+    def test_www_redirects_to_bare_domain(self):
+        response = self.client.get('/features/?x=1', HTTP_HOST='www.sellpunch.com')
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response['Location'], 'https://sellpunch.com/features/?x=1')
+
+    def test_hidden_facebook_feature_page_redirects_to_related_page(self):
+        self.assertRedirects(self.client.get('/features/facebook-auto-reply/'), '/features/facebook-page-website/',
+                             fetch_redirect_response=False)
+        self.assertRedirects(self.client.get('/en/features/facebook-auto-reply/'), '/en/features/facebook-page-website/',
+                             fetch_redirect_response=False)
+        self.assertEqual(self.client.get('/features/no-such-page/').status_code, 404)
+
+    def test_public_info_pages_have_canonical_and_social_tags(self):
+        for name in ('about', 'contact', 'terms', 'privacy_policy', 'refund_policy', 'security'):
+            html = self.client.get(reverse(name)).content.decode()
+            self.assertIn(f'<link rel="canonical" href="http://testserver{reverse(name)}">', html, name)
+            self.assertIn('property="og:title"', html, name)
+            self.assertIn('property="og:image"', html, name)
+
     def test_shop_without_slug_gets_valid_subdomain_even_with_bengali_name(self):
         user = User.objects.create_user(phone_number='01600000000', password='x123456')
         shop = Shop.objects.create(user=user, name='রহিম ফ্যাশন')
@@ -560,7 +580,8 @@ class StorefrontDomainTests(ShopTestMixin, TestCase):
         self.assertEqual(self.shop.storefront_url, 'https://munna.sellpunch.com/')
         self.client.logout()
         self.assertEqual(self.client.get('/', HTTP_HOST='sellpunch.com').status_code, 200)
-        self.assertEqual(self.client.get('/', HTTP_HOST='www.sellpunch.com').status_code, 200)
+        www = self.client.get('/', HTTP_HOST='www.sellpunch.com')        # www → মূল ঠিকানা (একটাই পাতা গোনা হয়)
+        self.assertEqual((www.status_code, www['Location']), (301, 'https://sellpunch.com/'))
 
     def test_order_on_subdomain_and_success_page_is_private(self):
         import json
@@ -3796,6 +3817,20 @@ class StorefrontEnglishTests(TestCase):
 
 
 class HomepageSeoTests(TestCase):
+    def test_meta_description_is_cut_at_a_sentence_end(self):
+        from .templatetags.speed import meta_desc
+        self.assertEqual(meta_desc('ছোট লেখা।'), 'ছোট লেখা।')
+        long = 'প্রথম বাক্যটা বেশ লম্বা, এখানে অনেক কথা আছে যা পড়তে ভালো লাগে আর কাজেরও। ' * 4
+        out = meta_desc(long)
+        self.assertLessEqual(len(out), 160)
+        self.assertTrue(out.endswith('।'))
+        words = 'word ' * 60
+        self.assertTrue(meta_desc(words).endswith('…'))
+        html = self.client.get('/guide/move-to-sellpunch/').content.decode()
+        import re
+        desc = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
+        self.assertLessEqual(len(desc), 161)
+
     """SellPunch-এর নিজের হোমপেজ: বাংলা (/) আর ইংরেজি (/en/), hreflang, canonical, robots.txt, sitemap.xml।"""
     BN = re.compile(r'[ঀ-৲৴-৿][ঀ-৿\s]*')
 
@@ -4020,6 +4055,18 @@ class MasterHQTests(TestCase):
 
     def action(self, shop, **data):
         return self.client.post(reverse('hq_shop_action', args=[shop.pk]), data, follow=True)
+
+    def test_shopless_logins_are_sent_away_from_shop_pages(self):
+        """দোকান নেই এমন লগইন দোকানের পাতা খুললে আগে 500 হতো (request.user.shop নেই)।"""
+        for name in ('order_list', 'product_list', 'pos', 'reports', 'billing', 'website_settings', 'settings', 'due_list'):
+            response = self.client.get(reverse(name))
+            self.assertRedirects(response, reverse('master_dashboard'), fetch_redirect_response=False, msg_prefix=name)
+        plain = User.objects.create_user(phone_number='01755555555', password='Seller-pass-1', name='Noshop')
+        self.client.force_login(plain)
+        self.assertRedirects(self.client.get(reverse('order_list')), reverse('setup_shop'), fetch_redirect_response=False)
+        # HQ-র পেমেন্ট অনুমোদন /billing/-এর নিচে হলেও আটকায় না
+        self.client.force_login(self.admin)
+        self.assertNotEqual(self.client.get(reverse('approve_payment', args=[999])).get('Location'), reverse('master_dashboard'))
 
     def test_only_superuser_can_open_any_page(self):
         names = [('master_dashboard', []), ('manage_shops', []), ('hq_shop', [self.trial.pk]), ('all_users', []),
@@ -6082,8 +6129,10 @@ class FacebookSeoTests(TestCase):
 
     def test_feature_page_hidden_until_meta_approves(self):
         # মুন্নার সিদ্ধান্ত (ডিসেম্বর ২০২৬): Meta অনুমোদন না দেওয়া পর্যন্ত ওয়েবসাইটে Facebook অটোমেশনের কথা নেই
+        # পাতাটা নেই; Google আগে দেখাচ্ছিল বলে কাছের পাতায় অস্থায়ী (302) পাঠায়
         for name in ('mk_feature', 'mk_feature_en'):
-            self.assertEqual(self.client.get(reverse(name, args=['facebook-auto-reply'])).status_code, 404)
+            response = self.client.get(reverse(name, args=['facebook-auto-reply']))
+            self.assertRedirects(response, reverse(name, args=['facebook-page-website']), fetch_redirect_response=False)
         self.assertNotIn(reverse('mk_feature', args=['facebook-auto-reply']),
                          self.client.get(reverse('mk_index')).content.decode())
         self.go_live()

@@ -1,6 +1,8 @@
 {% extends 'store/public_base.html' %}
 {% block title %}আমাদের সম্পর্কে | {{ site.name }} — {{ company.name_bn }}-এর একটি পণ্য{% endblock %}
-{% block meta_description %}{{ site.name }} বানিয়েছে ও চালায় {{ company.name_bn }} (মালিক {{ company.owner_bn }}) — ট্রেড লাইসেন্সধারী একক মালিকানাধীন আইটি প্রতিষ্ঠান (লাইসেন্স আইডি {{ company.licence_id }}), {{ company.address_bn }}।{% endblock %}
+{% block og_title %}আমাদের সম্পর্কে | {{ site.name }} — {{ company.name_bn }}-এর একটি পণ্য{% endblock %}
+{% block og_description %}{{ site.name }} বানিয়েছে ও চালায় {{ company.name_bn }} (মালিক {{ company.owner_bn }}) — ট্রেড লাইসেন্সধারী আইটি প্রতিষ্ঠান, {{ company.address_bn }}।{% endblock %}
+{% block meta_description %}{{ site.name }} বানিয়েছে ও চালায় {{ company.name_bn }} (মালিক {{ company.owner_bn }}) — ট্রেড লাইসেন্সধারী আইটি প্রতিষ্ঠান, {{ company.address_bn }}।{% endblock %}
 
 {% block extra_css %}
 <style>

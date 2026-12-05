@@ -298,6 +298,25 @@
   </div>
 </section>
 
+<!-- ================= ব্লগ (store/blog.py) ================= -->
+{% if blog_links.posts %}
+<section id="blog">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">ব্লগ</span>
+      <h2>অনলাইন ব্যবসার কাজের কথা</h2>
+      <p>খরচের হিসাব, শুরু করার ধাপ, কুরিয়ার আর ভুয়া অর্ডার — যা জানলে টাকা আর সময় বাঁচে।</p>
+    </div>
+    <div class="links">
+      {% for item in blog_links.posts %}
+      <a class="lnk" href="{{ item.url }}"><span class="t"><i class="bi {{ item.icon }}"></i>{{ item.title }}</span><p>{{ item.summary|truncatechars:120 }}</p></a>
+      {% endfor %}
+    </div>
+    <p style="text-align:center;margin-top:26px"><a href="{{ blog_links.index }}" class="feat-link" style="margin-top:0">সব লেখা পড়ুন <i class="bi bi-arrow-right"></i></a></p>
+  </div>
+</section>
+{% endif %}
+
 <!-- ================= HOW ================= -->
 <section id="how" class="bg">
   <div class="wrap">

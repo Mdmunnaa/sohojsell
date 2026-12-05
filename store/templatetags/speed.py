@@ -43,3 +43,21 @@ def img_srcset(path, width):
     ছোটগুলো বানায় tools/build_landing_images.py।
     """
     return _srcset(path, int(width))
+
+
+@register.filter
+def meta_desc(text, limit=160):
+    """
+    meta description: Google ফলাফলে ~১৬০ অক্ষর দেখায়, বাকিটা কেটে "..." করে দেয়। তাই নিজেরাই বাক্যের শেষে (না হলে শব্দের
+    শেষে) কাটি — পাতার লেখা যেমন আছে তেমনই থাকে, শুধু <meta>-তে ছোট।
+    """
+    text = ' '.join(str(text or '').split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    for mark in ('। ', '. ', '! ', '? ', '? '):
+        i = cut.rfind(mark)
+        if i >= limit * 0.55:
+            return cut[:i + 1]
+    i = cut.rfind(' ')
+    return cut[:i].rstrip(',;:—–- ') + '…'

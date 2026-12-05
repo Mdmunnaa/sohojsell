@@ -292,6 +292,25 @@
   </div>
 </section>
 
+<!-- ================= ব্লগ (store/blog.py) ================= -->
+{% if blog_links.posts %}
+<section id="blog">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">Blog</span>
+      <h2>Plain answers for online sellers</h2>
+      <p>Costs, choices and how-tos for small businesses in Bangladesh.</p>
+    </div>
+    <div class="links">
+      {% for item in blog_links.posts %}
+      <a class="lnk" href="{{ item.url }}"><span class="t"><i class="bi {{ item.icon }}"></i>{{ item.title }}</span><p>{{ item.summary|truncatechars:120 }}</p></a>
+      {% endfor %}
+    </div>
+    <p style="text-align:center;margin-top:26px"><a href="{{ blog_links.index }}" class="feat-link" style="margin-top:0">Read all articles <i class="bi bi-arrow-right"></i></a></p>
+  </div>
+</section>
+{% endif %}
+
 <!-- ================= HOW ================= -->
 <section id="how" class="bg">
   <div class="wrap">

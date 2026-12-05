@@ -2,6 +2,14 @@ from django.conf import settings
 from django.core.cache import cache
 
 
+def _main_url(request):
+    from .seo import main_site_url
+    try:
+        return main_site_url(request)
+    except Exception:                                  # noqa: BLE001 — অদ্ভুত Host-এ পাতা যেন না ভাঙে
+        return ''
+
+
 def site_info(request):
     """পাবলিক পেইজের footer, যোগাযোগ আর নীতিমালায় ব্যবসার তথ্য (settings / env থেকে)।"""
     from .company import bn_date, company_context
@@ -12,6 +20,7 @@ def site_info(request):
         'company': company_context(),
         'site': {
             'name': settings.SITE_NAME,
+            'url': _main_url(request),          # https://sellpunch.com — canonical আর og:url-এর জন্য
             'name_bn': getattr(settings, 'SITE_NAME_BN', ''),
             'phone': phone,
             'phone_tel': ('+' if phone.strip().startswith('+') else '') + ''.join(ch for ch in phone if ch.isdigit()),

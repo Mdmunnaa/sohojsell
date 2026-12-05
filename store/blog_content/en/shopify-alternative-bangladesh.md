@@ -1,6 +1,6 @@
 <!-- meta
 title: Shopify Alternative in Bangladesh — Shopify vs SellPunch (2026)
-description: An honest comparison of Shopify and SellPunch for selling in Bangladesh: dollars vs taka, bKash/Nagad and cash on delivery, Steadfast/Pathao couriers, Bangla, POS — and how to move from Shopify.
+description: Shopify vs SellPunch for selling in Bangladesh: dollars vs taka, bKash and cash on delivery, local couriers, POS — and how to move your store over.
 -->
 # Shopify Alternative in Bangladesh — Shopify vs SellPunch
 

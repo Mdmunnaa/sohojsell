@@ -102,7 +102,17 @@ def _home(request, lang):
         # SEO পাতার লিংক (store/marketing.py) — হোমপেজ থেকে প্রতিটায় লিংক থাকলে Google দ্রুত খুঁজে পায়
         'industry_links': views_marketing._cards(marketing.INDUSTRIES, 'industry', lang),
         'features_url': views_marketing._index_url(lang),
+        'blog_links': _home_blog_links(lang),
     })
+
+
+def _home_blog_links(lang):
+    """হোমপেজে ব্লগের লেখা (store/blog.py) — হোমপেজ থেকে লিংক পেলে Google লেখাগুলো দ্রুত ধরে।"""
+    from . import blog
+    from .views_blog import index_url, post_url
+    posts = [{'url': post_url(p['slug'], lang), 'icon': p['icon'], 'title': p['title'], 'summary': p['summary']}
+             for p in blog.all_posts(lang)]
+    return {'posts': posts[:6], 'index': index_url(lang)}
 
 
 def security_txt(request):

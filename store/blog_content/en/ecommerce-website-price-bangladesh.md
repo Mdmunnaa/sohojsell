@@ -1,6 +1,6 @@
 <!-- meta
 title: Ecommerce Website Price in Bangladesh (2026) — The Real Cost
-description: What an ecommerce website costs in Bangladesh: BDT 10,000–45,000 from a developer plus yearly domain and hosting, Shopify from USD 25 a month, or SellPunch free or from BDT 499 a month. With a 3-year cost comparison.
+description: What an ecommerce website costs in Bangladesh: BDT 10,000–45,000 from a developer, Shopify USD 25/month, SellPunch free or BDT 499/month. 3-year comparison.
 -->
 # Ecommerce Website Price in Bangladesh (2026) — The Real Cost
 

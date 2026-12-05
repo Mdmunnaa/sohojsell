@@ -8,6 +8,15 @@
 {% block robots %}{% endblock %}
 {% include 'store/partials/brand_head.html' %}
 <meta name="description" content="{% block meta_description %}{{ site.name }} — Facebook ও অনলাইন সেলারদের জন্য অর্ডার, স্টক, ইনভয়েস আর কুরিয়ার এক জায়গায়।{% endblock %}">
+{% comment %} canonical: sellpunch.com, www, http বা ?query — সব ঠিকানা একটা পাতা হিসেবে গোনা হয় {% endcomment %}
+<link rel="canonical" href="{{ site.url }}{{ request.path }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site.name }}">
+<meta property="og:url" content="{{ site.url }}{{ request.path }}">
+<meta property="og:title" content="{% block og_title %}{{ site.name }}{% endblock %}">
+<meta property="og:description" content="{% block og_description %}{{ site.name }} — অনলাইন দোকান, POS আর কুরিয়ার এক জায়গায়।{% endblock %}">
+<meta property="og:image" content="{{ site.url }}{% static 'landing/dashboard.webp' %}">
+<meta name="twitter:card" content="summary_large_image">
 <link href="{% static 'vendor/bootstrap/bootstrap-app.min.css' %}" rel="stylesheet">
 {% include 'store/partials/icons_app.html' %}
 {% include 'store/partials/fonts.html' with hind=1 jakarta=1 %}

@@ -5,7 +5,7 @@ SEO পাতা (store/marketing.py-র লেখা): /features/, /features/<s
 import json
 
 from django.http import Http404
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.urls import reverse
 
 from . import marketing, seo
@@ -150,9 +150,17 @@ def _render(request, lang, template, context, *, path_bn, path_en, title, descri
     return render(request, template, context)
 
 
+# Facebook অটোমেশন বন্ধ থাকলে তার পাতাগুলো কোথায় যাবে (Google আগেই এগুলো দেখাচ্ছিল — 404-এর বদলে কাছের পাতায়)।
+# অস্থায়ী (302), কারণ Facebook চালু হলে পাতা ফিরে আসবে।
+HIDDEN_FALLBACK = {('feature', 'facebook-auto-reply'): 'facebook-page-website'}
+
+
 def _page(request, kind, slug, lang):
     page = marketing.get(kind, slug)
     if page is None:
+        fallback = HIDDEN_FALLBACK.get((kind, slug))
+        if fallback and marketing.BY_SLUG.get((kind, slug)):
+            return redirect(_page_url(kind, fallback, lang))
         raise Http404
     text, ui = page[lang], UI[lang]
     related = [marketing.get('feature', s) for s in page.get('related', [])]

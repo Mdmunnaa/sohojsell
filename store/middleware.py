@@ -39,6 +39,10 @@ class ShopSubdomainMiddleware:
         host = request.get_host().split(':')[0].lower()
         base = getattr(settings, 'STORE_BASE_DOMAIN', '')
 
+        # www.sellpunch.com → sellpunch.com (৩০১): Google দুটোকে আলাদা পাতা গুনছিল (Search Console-এ দুটোই আসত)
+        if base and host == 'www.' + base and host != getattr(settings, 'PRIMARY_HOST', None):
+            return HttpResponsePermanentRedirect(f'https://{base}' + _with_query(request, request.path))
+
         # মূল সাইট (PRIMARY_HOST, যেমন cf.sellpunch.com) কখনো দোকান না
         if base and host.endswith('.' + base) and host != getattr(settings, 'PRIMARY_HOST', None):
             sub = host[:-(len(base) + 1)]
@@ -113,6 +117,16 @@ STAFF_PAUSED_ALLOWED = ('/accounts/logout/', '/static/', '/media/', '/privacy-po
                         '/sw.js', '/site.webmanifest')
 
 
+# দোকানের ড্যাশবোর্ডের পাতা — দোকান (বা স্টাফ হিসেবে কোনো দোকান) ছাড়া খোলে না
+SHOP_ONLY_PREFIXES = (
+    '/pos/', '/dues/', '/products/', '/categories/', '/barcodes/', '/purchases/', '/suppliers/', '/orders/', '/order/',
+    '/online-orders/', '/invoice/', '/courier/', '/offers/', '/reviews/', '/landing/', '/messenger/', '/customers/',
+    '/sms/', '/reports/', '/expenses/', '/settings/', '/staff/', '/banners/', '/billing/', '/website/', '/settlement/',
+)
+# এগুলো /billing/-এর নিচে হলেও HQ-র কাজ (পেমেন্ট অনুমোদন)
+HQ_PATHS_UNDER_SHOP = ('/billing/approve/', '/billing/reject/')
+
+
 class StaffAccessMiddleware:
     """
     স্টাফদের ডাইনামিক শপ এক্সেস এবং পারমিশন চেকার (Security Wall)
@@ -163,6 +177,12 @@ class StaffAccessMiddleware:
                         return redirect('dashboard')
             else:
                 request.user.is_shop_staff = False
+                # দোকান নেই এমন লগইন (Master HQ-এর অ্যাডমিন, বা সাইনআপের পর দোকান বানায়নি): দোকানের পাতায় আগে
+                # 500 error হতো (request.user.shop নেই)। অ্যাডমিনকে HQ-তে, বাকিদের দোকান বানানোর পাতায় পাঠাই।
+                path = request.path
+                if (path.startswith(SHOP_ONLY_PREFIXES) and not path.startswith(HQ_PATHS_UNDER_SHOP)
+                        and not hasattr(request.user, 'shop')):
+                    return redirect('master_dashboard' if request.user.is_superuser else 'setup_shop')
 
         response = self.get_response(request)
         return response
