@@ -622,6 +622,9 @@ class FakeCourierAPI:
         self.calls = []
 
     def __call__(self, method, url, timeout=None, **kwargs):
+        if kwargs.get('json') is not None:
+            import json as jsonlib
+            jsonlib.dumps(kwargs['json'], allow_nan=False)   # requests-এর মতোই — Decimal থাকলে আসলেও ভাঙত
         self.calls.append({'method': method, 'url': url, **kwargs})
         for (m, suffix), (status, payload) in self.routes.items():
             if m == method and url.split('?')[0].endswith(suffix):
@@ -677,6 +680,22 @@ class CourierTests(ShopTestMixin, TestCase):
         self.order.refresh_from_db()
         self.assertEqual((self.order.status, self.order.steadfast_tracking_code, self.order.courier_partner),
                          ('Shipped', 'SF77TRACK', 'Steadfast'))
+
+    def test_steadfast_sends_whole_numbers_for_decimal_quantities(self):
+        """পরিমাণ ডাটাবেসে Decimal — আগে Steadfast-এ পাঠাতে গেলে 'Decimal is not JSON serializable' ভাঙত।"""
+        from .models import Product
+        self.shop.steadfast_api_key, self.shop.steadfast_secret_key = 'KEY', 'SECRET'
+        self.shop.save()
+        rice = Product.objects.create(shop=self.shop, name='Rice', price=80, stock_quantity=50)
+        OrderItem.objects.create(order=self.order, product=rice, quantity=Decimal('1.5'), price=80)
+        fake = FakeCourierAPI({('POST', '/create_order'): (200, {
+            'status': 200, 'consignment': {'consignment_id': 78, 'tracking_code': 'SF78TRACK'}})})
+        self._send('Steadfast', fake)
+        payload = fake.calls[0]['json']
+        self.assertEqual(payload['total_lot'], 3)                 # ২ পিস পাঞ্জাবি + ১ প্যাকেট চাল
+        self.assertIs(type(payload['total_lot']), int)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.steadfast_tracking_code, 'SF78TRACK')
 
     def test_steadfast_wrong_key_leaves_order_unchanged(self):
         self.shop.steadfast_api_key, self.shop.steadfast_secret_key = 'KEY', 'BAD'

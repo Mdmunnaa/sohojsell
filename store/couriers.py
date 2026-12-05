@@ -72,10 +72,17 @@ def recipient_address(order, minimum=0):
 
 
 def item_summary(order):
+    """
+    (কয়টা জিনিস, বিবরণ)। পরিমাণ ডাটাবেসে Decimal (ওজনে বিক্রির জন্য) — কুরিয়ারের JSON-এ Decimal যায় না, আর তারা
+    পূর্ণ সংখ্যা চায়: পিসের লাইন যত পিস, ওজনের লাইন (১.৫ কেজি) ১টা প্যাকেট।
+    """
     items = list(order.items.select_related('product'))
-    quantity = sum(item.quantity for item in items) or 1
+    quantity = 0
+    for item in items:
+        qty = Decimal(item.quantity or 0)
+        quantity += int(qty) if qty == qty.to_integral_value() else 1
     description = ', '.join(f'{item.display_name} x{item.quantity}' for item in items)[:200]
-    return quantity, description
+    return max(quantity, 1), description
 
 
 def _json(response):
