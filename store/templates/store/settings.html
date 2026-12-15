@@ -147,7 +147,7 @@
           <div class="days over">মেয়াদ শেষ</div>
           {% endif %}
         </div>
-        <a href="{% url 'billing' %}">{% if plan.is_trial or plan.is_free or days_left <= 0 %}প্যাকেজ কিনুন{% else %}প্যাকেজ দেখুন{% endif %}</a>
+        <a href="{% url 'billing' %}">{% if plan.is_trial or days_left <= 0 %}প্যাকেজ কিনুন{% else %}প্যাকেজ দেখুন{% endif %}</a>
       </div>
     </div>
     <a class="st-shortcut" href="{% url 'website_settings' %}">

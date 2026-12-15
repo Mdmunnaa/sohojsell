@@ -106,6 +106,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'store.middleware.ShopSubdomainMiddleware',          # দোকানের সাবডোমেইন → সেই দোকানের ওয়েবসাইট
+    'store.subscription_middleware.SubscriptionMiddleware',   # মেয়াদ শেষে ড্যাশবোর্ড লক (store/plans.py)
     'store.middleware.StaffAccessMiddleware',
     'store.demo.DemoGuardMiddleware',                     # ডেমো দোকানে সেটিংস/বিল/মুছে ফেলা বন্ধ
     'store.errors.ErrorReportMiddleware',                 # পাতা ক্র্যাশ করলে HQ-তে লেখা + মালিককে SMS
@@ -261,7 +262,7 @@ BUSINESS_ADDRESS = os.environ.get('BUSINESS_ADDRESS') or _COMPANY['address_bn']
 FACEBOOK_PAGE_URL = os.environ.get('FACEBOOK_PAGE_URL', '')
 STATUS_PAGE_URL = os.environ.get('STATUS_PAGE_URL', '')     # UptimeRobot-এর পাবলিক স্ট্যাটাস পাতা (যেমন https://status.sellpunch.com)
 # নীতিমালা (প্রাইভেসি, শর্তাবলি, ডেটা মুছে ফেলা...) শেষ কবে বদলানো হয়েছে — পাতায় বাংলা আর ইংরেজি দুই ভাবেই দেখায়
-POLICY_UPDATED_ON = datetime.date(2026, 12, 1)
+POLICY_UPDATED_ON = datetime.date(2026, 12, 13)
 
 # ============================================================
 # PayStation পেমেন্ট গেটওয়ে (paystation.com.bd)

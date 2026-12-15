@@ -10,9 +10,9 @@ Shopify is the best-known ecommerce platform in the world, and many Bangladeshi 
 
 | | Shopify | SellPunch |
 |---|---|---|
-| Price | Basic USD 25 a month (USD 19 paid yearly), in dollars | Free plan; paid plans BDT 499, 999, 1,999 a month |
+| Price | Basic USD 25 a month (USD 19 paid yearly), in dollars | In taka — BDT 499, 999, 1,999 a month |
 | Billing | International card | Bangladeshi taka |
-| Free use | 3-day trial, then USD 1 a month for 3 months | 30 days of Premium free, then the Free plan forever |
+| Free use | 3-day trial, then USD 1 a month for 3 months | Every Premium feature free for 30 days, no card |
 | Cash on delivery, area-based delivery charges | Set up through settings or apps | Built in — inside/outside Dhaka charges, free-delivery threshold |
 | bKash, Nagad, Rocket | Third-party provider or app; Basic adds a 2% Shopify fee with third-party providers | Built in — 2.5% fee when the customer pays online, nothing else |
 | Steadfast, Pathao, RedX | Apps needed | Built in — book from the order in one click |
@@ -36,7 +36,7 @@ If your customers are mostly abroad, or your brand needs a design no template ca
 
 ## Where SellPunch wins
 
-- **Cost:** billed in taka, a Free plan, no card. Over 3 years, Shopify Basic is about BDT 82,000 (yearly, before apps); SellPunch Basic is BDT 15,000 (yearly) — see [ecommerce website price in Bangladesh](/en/blog/ecommerce-website-price-bangladesh/).
+- **Cost:** billed in taka, 30 days free, no card. Over 3 years, Shopify Basic is about BDT 82,000 (yearly, before apps); SellPunch Basic is BDT 15,000 (yearly) — see [ecommerce website price in Bangladesh](/en/blog/ecommerce-website-price-bangladesh/).
 - **Built for Bangladesh:** cash on delivery, advance delivery charges, bKash-Nagad-Rocket, Steadfast-Pathao-RedX — no apps to hunt for.
 - **More than a website:** shop [POS](/en/features/pos-software/), a [due book](/en/features/due-book/), expenses and profit, SMS to customers — one place, one stock.
 - **In Bangla:** the seller dashboard is fully Bangla; the customer website can be Bangla or English.
@@ -50,7 +50,7 @@ To be fair: fewer design choices (4 designs plus your colours and logo), no thir
 
 - **You sell on Facebook to customers in Bangladesh:** SellPunch.
 - **You have a shop and an online store and want one stock:** SellPunch.
-- **You are starting out and want to spend nothing:** SellPunch's Free plan.
+- **You are starting out and want to try first:** SellPunch's 30-day free trial.
 - **Your customers are mostly abroad, or you need a custom design:** Shopify.
 
 [[cta]]
@@ -72,7 +72,7 @@ Yes. But you pay in dollars (a card enabled for international payments), and bKa
 
 ### What is a Bangladeshi alternative to Shopify?
 
-Platforms built for selling in Bangladesh — billed in taka, with cash on delivery, bKash and local couriers already connected. SellPunch is one, with a Free plan.
+Platforms built for selling in Bangladesh — billed in taka, with cash on delivery, bKash and local couriers already connected. SellPunch is one, with a 30-day free trial.
 
 ### Do I have to re-enter my products when moving from Shopify?
 

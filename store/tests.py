@@ -76,7 +76,7 @@ class PublicPagesTests(TestCase):
         """Meta-র রিভিউয়ার (আর বিদেশি পেমেন্ট/প্ল্যাটফর্ম) যেন একই লিংকে ইংরেজিতে পড়তে পারেন।"""
         expected = {
             'privacy_policy': ('Privacy Policy', 'We do not sell your information', 'deleted when you disconnect the Page'),
-            'terms': ('Terms of Service', 'Keeping your data', 'governed by the laws of Bangladesh'),
+            'terms': ('Terms of Service', 'The 90-day rule', 'governed by the laws of Bangladesh'),
             'data_deletion': ('Data Deletion Instructions', 'Business integrations', 'within 30 days'),
         }
         for name, needles in expected.items():
@@ -89,10 +89,10 @@ class PublicPagesTests(TestCase):
             # ইংরেজি অংশে বাংলা লেখা নেই (শুধু বোতামের নাম বোঝাতে একটা উদ্ধৃতি ছাড়া)
             leftover = re.sub(r'"সংযোগ সরান"', '', english)
             self.assertIsNone(re.search(r'[ঀ-৿]', leftover), name)
-            self.assertIn('Last updated: 1 December 2026', english, name)
+            self.assertIn('Last updated: 13 December 2026', english, name)
             self.assertIn('trade licence ID 16-0223-01249-00000048', english, name)
             self.assertIn('Pangsha, Rajbari 7721', english, name)
-        self.assertIn('সর্বশেষ হালনাগাদ: ১ ডিসেম্বর ২০২৬', self.client.get(reverse('privacy_policy')).content.decode())
+        self.assertIn('সর্বশেষ হালনাগাদ: ১৩ ডিসেম্বর ২০২৬', self.client.get(reverse('privacy_policy')).content.decode())
 
     def test_login_and_signup_use_public_base(self):
         for name in ['login', 'signup']:
@@ -124,11 +124,13 @@ class ShopTestMixin:
 
 
 class ExpiredShopTests(ShopTestMixin, TestCase):
-    def test_expired_shop_keeps_its_dashboard(self):
-        # মেয়াদ শেষ হলে আর কিছু লক হয় না — ফ্রি প্যাকেজে চলে (store/plans.py)
+    def test_expired_shop_is_locked_to_billing(self):
+        # মেয়াদ শেষে ড্যাশবোর্ড লক — বিল আর নীতিমালা খোলা (store/subscription_middleware.py)
         _user, shop = self.make_shop(subscription_plan='Basic', valid_until=timezone.localdate() - timedelta(days=40))
-        self.assertEqual(self.client.get(reverse('dashboard')).status_code, 200)
-        self.assertEqual(self.client.get(reverse('product_list')).status_code, 200)
+        self.assertRedirects(self.client.get(reverse('dashboard')), reverse('billing') + '?locked=1',
+                             fetch_redirect_response=False)
+        self.assertEqual(self.client.get(reverse('product_list')).status_code, 302)
+        self.assertEqual(self.client.get(reverse('billing')).status_code, 200)
         self.assertEqual(self.client.get(reverse('refund_policy')).status_code, 200)
 
 
@@ -394,16 +396,16 @@ class SubdomainAndStorefrontTests(ShopTestMixin, TestCase):
             response = self.client.get(reverse('storefront_home', args=[shop.slug]))
             self.assertTemplateUsed(response, 'store/storefront/home.html', plan)
 
-    def test_storefront_stays_open_after_expiry(self):
-        # মেয়াদ শেষে ওয়েবসাইট বন্ধ হয় না — দোকান ফ্রি প্যাকেজে চলে (শুধু Master HQ থেকে বন্ধ করা দোকান বন্ধ)
-        _user, shop = self.make_shop(subscription_plan='Basic', valid_until=timezone.localdate() - timedelta(days=200))
+    def test_storefront_open_7_days_after_expiry_then_closed(self):
+        # মেয়াদ শেষের পর ওয়েবসাইট আরও ৭ দিন চালু, তারপর "সাময়িক বন্ধ" (store/plans.py); Master HQ থেকে বন্ধ করলে সাথে সাথে
+        _user, shop = self.make_shop(subscription_plan='Basic', valid_until=timezone.localdate() - timedelta(days=5))
         self.assertTemplateUsed(self.client.get(reverse('storefront_home', args=[shop.slug])),
                                 'store/storefront/home.html')
         trial_user, trial_shop = self.make_shop(phone='01766666666')
         trial_shop.trial_ends_at = timezone.now() - timedelta(days=100)
         trial_shop.save()
         self.assertTemplateUsed(self.client.get(reverse('storefront_home', args=[trial_shop.slug])),
-                                'store/storefront/home.html')
+                                'store/storefront/offline.html')
         Shop.objects.filter(pk=shop.pk).update(is_suspended=True)
         self.assertTemplateUsed(self.client.get(reverse('storefront_home', args=[shop.slug])),
                                 'store/storefront/offline.html')
@@ -621,10 +623,13 @@ class StorefrontDomainTests(ShopTestMixin, TestCase):
         self.shop.subscription_plan = 'Premium'
         self.shop.save()
         self.assertEqual(self.client.get('/', HTTP_HOST='www.munnashop.com').status_code, 200)
-        # Premium-এর মেয়াদ শেষ → ফ্রি-র নিয়ম: আবার সাবডোমেইনে
+        # Premium-এর মেয়াদ শেষ: ৭ দিন নিজের ডোমেইনেই ওয়েবসাইট চালু, তারপর "সাময়িক বন্ধ"
         self.shop.valid_until = timezone.localdate() - timedelta(days=1)
         self.shop.save()
-        self.assertEqual(self.client.get('/', HTTP_HOST='www.munnashop.com').status_code, 302)
+        self.assertTemplateUsed(self.client.get('/', HTTP_HOST='www.munnashop.com'), 'store/storefront/home.html')
+        self.shop.valid_until = timezone.localdate() - timedelta(days=8)
+        self.shop.save()
+        self.assertTemplateUsed(self.client.get('/', HTTP_HOST='www.munnashop.com'), 'store/storefront/offline.html')
 
 
 class StorefrontWithoutDomainTests(ShopTestMixin, TestCase):
@@ -3723,11 +3728,10 @@ class StorefrontEnglishTests(TestCase):
             code = order_flow.track_code(sf.order)
             self._check(f'tracking {status}', self.client.get(reverse('storefront_track_order', args=[slug, code])).content.decode(), found)
 
-        # ফ্রি প্যাকেজ: নিচে SellPunch-এর ব্যানার — সেটাও ইংরেজিতে
-        Shop.objects.filter(pk=self.shop.pk).update(subscription_plan='Free')
-        home = self.client.get(reverse('storefront_home', args=[slug])).content.decode()
-        self.assertIn('This shop is built with SellPunch', home)
-        self._check('free plan home', home, found)
+        # মেয়াদ শেষের ৭ দিন পর ওয়েবসাইট বন্ধ — সেই পাতাও ইংরেজিতে
+        Shop.objects.filter(pk=self.shop.pk).update(subscription_plan='Basic',
+                                                    valid_until=timezone.localdate() - timedelta(days=9))
+        self._check('closed after expiry', self.client.get(reverse('storefront_home', args=[slug])).content.decode(), found)
         # দোকান বন্ধ থাকলে (Master HQ থেকে)
         Shop.objects.filter(pk=self.shop.pk).update(is_suspended=True)
         self._check('offline', self.client.get(reverse('storefront_home', args=[slug])).content.decode(), found)
@@ -4087,21 +4091,27 @@ class MasterHQTests(TestCase):
     def test_status_counts_and_filters(self):
         from store import hq
         Shop.objects.filter(pk=self.paid.pk).update(is_suspended=False)
-        free_user = User.objects.create_user(phone_number='01799999999', password='Seller-pass-1', name='F')
-        Shop.objects.create(user=free_user, name='Freeshop', slug='freeshop', subscription_plan='Free')
+        long_user = User.objects.create_user(phone_number='01799999999', password='Seller-pass-1', name='F')
+        Shop.objects.create(user=long_user, name='Longgone', slug='longgone', subscription_plan='Basic',
+                            valid_until=self.today - timedelta(days=30))
         counts = hq.status_counts()
-        # মেয়াদ শেষ (দৈনিক কাজ এখনো নামায়নি) আর ডেটাবেসে 'Free' — দুটোই "ফ্রি প্যাকেজ"
-        self.assertEqual((counts['paid'], counts['trial'], counts['free'], counts['suspended']), (1, 1, 3, 0))
-        self.assertEqual(hq.shop_status(self.expired), 'free')
-        self.assertEqual(hq.shop_status(Shop.objects.get(pk=self.ended_trial.pk)), 'free')
-        html = self.client.get(reverse('manage_shops') + '?status=free').content.decode()
-        self.assertIn('Freeshop', html)
+        # পেইড আর ট্রায়াল — দুটোরই মেয়াদ শেষ হলে "মেয়াদ শেষ"
+        self.assertEqual((counts['paid'], counts['trial'], counts['locked'], counts['suspended']), (1, 1, 3, 0))
+        self.assertEqual(hq.shop_status(self.expired), 'locked')
+        self.assertEqual(hq.shop_status(Shop.objects.get(pk=self.ended_trial.pk)), 'locked')
+        html = self.client.get(reverse('manage_shops') + '?status=locked').content.decode()
+        self.assertIn('Longgone', html)
         self.assertIn('Oldshop', html)
         self.assertIn('Endtrial', html)
         self.assertNotIn('Paidshop', html)
         html = self.client.get(reverse('manage_shops') + '?q=2222').content.decode()
         self.assertIn('Paidshop', html)
         self.assertNotIn('Trialshop', html)
+        # গত ৭ দিনে মেয়াদ শেষ — ফোন করার তালিকা (৩০ দিন আগেরটা না)
+        html = self.client.get(reverse('manage_shops') + '?status=just_locked').content.decode()
+        self.assertIn('Oldshop', html)
+        self.assertIn('Endtrial', html)
+        self.assertNotIn('Longgone', html)
 
     def test_extend_records_manual_payment_and_log(self):
         from .models import HQAuditLog
@@ -4117,8 +4127,7 @@ class MasterHQTests(TestCase):
         self.action(self.trial, action='extend', plan='Premium', period='year', amount='')
         self.trial.refresh_from_db()
         self.assertEqual(self.trial.valid_until, self.today + timedelta(days=395))
-        # মেয়াদ শেষ (ফ্রি-তে নামা) দোকান: আজ থেকে
-        Shop.objects.filter(pk=self.expired.pk).update(subscription_plan='Free')
+        # মেয়াদ শেষ দোকান: আজ থেকে
         self.action(self.expired, action='extend', plan='Platinum', period='days', days='10')
         self.expired.refresh_from_db()
         self.assertEqual((self.expired.valid_until, self.expired.subscription_plan),
@@ -4128,7 +4137,7 @@ class MasterHQTests(TestCase):
             self.assertIn('ঠিক করে দিন', response.content.decode(), bad)
 
     def test_trial_plan_and_date(self):
-        from .plans import effective_plan
+        from .plans import effective_plan, is_locked
         before = self.trial.trial_ends_at
         self.action(self.trial, action='trial', days='7')
         self.trial.refresh_from_db()
@@ -4141,20 +4150,18 @@ class MasterHQTests(TestCase):
         self.action(self.paid, action='set_plan', plan='Trial')               # ট্রায়াল "প্যাকেজ বদল" দিয়ে না
         self.paid.refresh_from_db()
         self.assertEqual(self.paid.subscription_plan, 'Premium')
-        # ফ্রি-তে নামা দোকানকে আবার ট্রায়াল দেওয়া যায় — আজ থেকে গোনা
-        Shop.objects.filter(pk=self.ended_trial.pk).update(subscription_plan='Free')
+        # মেয়াদ শেষ (লক) দোকানকে আবার ট্রায়াল দেওয়া যায় — আজ থেকে গোনা, পেইডের মেয়াদ শেষ হলেও
         self.action(self.ended_trial, action='trial', days='10')
         shop = Shop.objects.get(pk=self.ended_trial.pk)
         self.assertEqual(shop.subscription_plan, 'Trial')
         self.assertEqual(timezone.localtime(shop.trial_ends_at).date(), self.today + timedelta(days=10))
         self.assertEqual(effective_plan(shop), 'Trial')
-        # ফ্রি প্যাকেজের তারিখ বদলানো যায় না; পেইড/ট্রায়ালের যায়
-        response = self.action(shop.__class__.objects.get(pk=self.expired.pk), action='set_date', date=self.today.isoformat())
-        self.assertNotIn('মেয়াদ নেই', response.content.decode())
-        Shop.objects.filter(pk=self.expired.pk).update(subscription_plan='Free')
-        response = self.action(self.expired, action='set_date', date=self.today.isoformat())
-        self.assertIn('ফ্রি প্যাকেজের কোনো মেয়াদ নেই', response.content.decode())
-        Shop.objects.filter(pk=self.expired.pk).update(subscription_plan='Basic')
+        self.action(self.expired, action='trial', days='5')                    # মেয়াদ শেষ Premium-কেও ট্রায়াল
+        self.expired.refresh_from_db()
+        self.assertEqual(self.expired.subscription_plan, 'Trial')
+        self.assertFalse(is_locked(self.expired))
+        Shop.objects.filter(pk=self.expired.pk).update(subscription_plan='Basic', valid_until=self.today - timedelta(days=3))
+        self.expired.refresh_from_db()
         new_day = self.today + timedelta(days=5)
         self.action(self.expired, action='set_date', date=new_day.isoformat())
         self.expired.refresh_from_db()
@@ -4279,12 +4286,9 @@ class MasterHQTests(TestCase):
         context = self.client.get(reverse('master_dashboard')).context
         s = context['s']
         self.assertEqual((s['revenue']['total'], s['revenue']['plans'], s['mrr']), (Decimal('599'), Decimal('499'), Decimal('499')))
-        self.assertEqual(context['a']['downgraded'], 0)
-        from store import plans
-        self.assertEqual(plans.downgrade_expired(notify=False), 2)        # Oldshop আর Endtrial
-        context = self.client.get(reverse('master_dashboard')).context
-        self.assertEqual(context['a']['downgraded'], 2)
-        self.assertIn('মেয়াদ শেষে ফ্রি-তে নেমেছে', self.client.get(reverse('master_dashboard')).content.decode())
+        self.assertEqual(context['a']['just_locked'], 2)                   # Oldshop আর Endtrial
+        self.assertIn('দোকানের মেয়াদ শেষ, ড্যাশবোর্ড লক', self.client.get(reverse('master_dashboard')).content.decode())
+        self.assertEqual(context['s']['status']['locked'], 2)
         self.assertEqual(context['total_shops'], 4)
         self.assertRedirects(self.client.get(reverse('hq_search') + '?q=paidshop'), reverse('hq_shop', args=[self.paid.pk]))
         self.assertIn('SS-1-BBBBBBBBBBBB', self.client.get(reverse('hq_search') + '?q=BBBBBBBB').content.decode())
@@ -4690,9 +4694,9 @@ class BackupScriptTests(TestCase):
 
 @override_settings(SMS_GATEWAY_CLIENT_ID='client', SMS_GATEWAY_API_KEY='key')
 @override_settings(SMS_BACKGROUND=False)
-class FreePlanTests(TestCase):
-    """চার প্যাকেজ (store/plans.py): মেয়াদ শেষে ফ্রি-তে নামা, ফ্রি-র সীমা (২০টা প্রোডাক্ট, মাসে ৫০টা অর্ডার, স্টাফ নেই),
-    ওয়েবসাইটের নিচে SellPunch-এর ব্যানার/লিংক, ব্যানার থেকে সাইনআপের হিসাব। কিছু লক বা মোছা হয় না।"""
+class TrialOnlyPlanTests(TestCase):
+    """প্যাকেজ (store/plans.py, ১৩ ডিসেম্বর ২০২৬ থেকে): চিরকালের ফ্রি নেই — ৩০ দিনের ট্রায়াল, তারপর Basic/Premium/Platinum।
+    মেয়াদ শেষে ড্যাশবোর্ড লক, ওয়েবসাইট আরও ৭ দিন, ছোট প্যাকেজে নতুন প্রোডাক্টগুলোই ওয়েবসাইটে, নিচে SellPunch-এর লিংক।"""
 
     def setUp(self):
         from .models import Category
@@ -4708,6 +4712,11 @@ class FreePlanTests(TestCase):
         self.shop.refresh_from_db()
         return self.shop
 
+    def _paid(self, plan='Basic', days=30):
+        Shop.objects.filter(pk=self.shop.pk).update(subscription_plan=plan, valid_until=self.today + timedelta(days=days))
+        self.shop.refresh_from_db()
+        return self.shop
+
     def _products(self, n, start=0):
         from .models import Product
         base = timezone.now() - timedelta(days=60)
@@ -4718,142 +4727,67 @@ class FreePlanTests(TestCase):
             Product.objects.filter(pk=product.pk).update(created_at=base + timedelta(hours=start + k))
         return rows
 
-    # ---------------------------------------------------------- মেয়াদ শেষ → ফ্রি
+    # ---------------------------------------------------------- ট্রায়াল আর মেয়াদ
     def test_new_shop_gets_premium_trial(self):
         from . import plans
         self.assertEqual(self.shop.subscription_plan, 'Trial')
         self.assertEqual(plans.effective_plan(self.shop), 'Trial')
         self.assertEqual(plans.product_limit(self.shop), 1000)
+        self.assertEqual(plans.staff_limit(self.shop), 3)
         self.assertTrue(plans.has_custom_domain(self.shop))
         self.assertEqual(plans.credit_style(self.shop), 'link')
+        self.assertFalse(plans.is_locked(self.shop))
+        self.assertNotIn('Free', plans.PLAN_LIMITS)
+        self.assertNotIn('Free', dict(Shop.PLAN_CHOICES))
 
-    def test_expired_plan_follows_free_rules_before_the_daily_job(self):
+    def test_expiry_locks_the_next_day_and_keeps_the_plan_limits(self):
         from . import plans
+        self._ended(0, 'Platinum')                                             # আজই শেষ দিন — এখনো চালু
+        self.assertFalse(plans.is_locked(self.shop))
         self._ended(1, 'Platinum')
-        self.assertEqual(self.shop.subscription_plan, 'Platinum')
-        self.assertEqual(plans.effective_plan(self.shop), 'Free')
+        self.assertEqual(plans.effective_plan(self.shop), 'Platinum')         # সীমা বদলায় না, শুধু লক
         self.assertTrue(plans.is_expired(self.shop))
-        self.assertEqual((plans.product_limit(self.shop), plans.staff_limit(self.shop)), (20, 0))
-        self.assertFalse(plans.has_custom_domain(self.shop))
-        self.assertEqual(plans.credit_style(self.shop), 'banner')
+        self.assertTrue(plans.is_locked(self.shop))
         self.assertTrue(plans.storefront_is_open(self.shop))
         self.assertEqual(self.shop.days_remaining(), 0)
-        self._ended(0, 'Platinum')                                             # আজই শেষ দিন — এখনো চালু
-        self.assertEqual(plans.effective_plan(self.shop), 'Platinum')
-
-    def test_daily_job_downgrades_once_and_tells_the_owner(self):
-        from . import plans
-        trial = Shop.objects.create(user=User.objects.create_user(phone_number='01794000002', password='x-Pass-12'),
-                                    name='Trial Shop', slug='trialshop')
-        Shop.objects.filter(pk=trial.pk).update(trial_ends_at=timezone.now() - timedelta(days=2))
-        running = Shop.objects.create(user=User.objects.create_user(phone_number='01794000003', password='x-Pass-12'),
-                                      name='Running', slug='running', subscription_plan='Premium',
-                                      valid_until=self.today + timedelta(days=3))
-        self._ended(5, 'Premium')
-        with mock.patch('store.sms.notify') as notify:
-            self.assertEqual(plans.downgrade_expired(), 2)
-            self.assertEqual(plans.downgrade_expired(), 0)                    # দুবার না
-        texts = [call.args[1] for call in notify.call_args_list]
-        self.assertEqual(len(texts), 3)                  # Old Shop: মালিক + দোকানের ফোন; Trial Shop: মালিক
-        self.assertTrue(all('ফ্রি প্যাকেজে' in text and 'মোছা হয়নি' in text for text in texts))
-        self.assertTrue(any('ফ্রি ট্রায়াল শেষ' in text for text in texts))
-        for shop in (self.shop, trial):
-            shop.refresh_from_db()
-            self.assertEqual((shop.subscription_plan, shop.downgraded_on), ('Free', self.today))
-        running.refresh_from_db()
-        self.assertEqual(running.subscription_plan, 'Premium')
-        self.assertTrue(User.objects.filter(phone_number='01794000001').exists())      # কিছু মোছা হয়নি
-
-    def test_no_sms_gateway_still_downgrades(self):
-        from . import plans
-        self._ended(3)
-        with override_settings(SMS_GATEWAY_CLIENT_ID='', SMS_GATEWAY_API_KEY=''), mock.patch('store.sms.notify') as notify:
-            self.assertEqual(plans.downgrade_expired(), 1)
-        notify.assert_not_called()
-
-    @override_settings(CRON_SECRET='cron-secret')
-    def test_daily_cron_downgrades(self):
-        self._ended(31)
-        with mock.patch('store.sms.notify'), mock.patch('django.core.management.call_command'):
-            data = self.client.post(reverse('cron_daily'), HTTP_X_CRON_SECRET='cron-secret').json()
-        self.assertEqual(data['downgraded'], 1)
-
-    def test_buying_again_restores_everything(self):
-        from .payments import complete_payment
-        from .models import OnlinePayment
-        self._ended(10)
-        Shop.objects.filter(pk=self.shop.pk).update(subscription_plan='Free')
-        self._products(25)
-        payment = OnlinePayment.objects.create(shop=self.shop, kind='plan', plan_name='Basic', days=30,
-                                               amount=Decimal('499'), invoice_number='SS-9-AAAAAAAAAAAA')
-        self.assertEqual(complete_payment(payment.invoice_number, '499', 'TRX1')[0], 'ok')
+        self.assertFalse(self.shop.is_subscription_active())
+        Shop.objects.filter(pk=self.shop.pk).update(is_demo=True)
         self.shop.refresh_from_db()
-        self.assertEqual((self.shop.subscription_plan, self.shop.valid_until), ('Basic', self.today + timedelta(days=30)))
-        from . import plans
-        self.assertIsNone(plans.storefront_product_ids(self.shop))           # ২৫টাই আবার দেখায়
+        self.assertFalse(plans.is_locked(self.shop))                          # ডেমো দোকান কখনো লক না
 
-    # ---------------------------------------------------------- ফ্রি-র সীমা
-    def test_free_storefront_shows_only_the_newest_20(self):
-        from . import plans
-        from .models import Product
-        Shop.objects.filter(pk=self.shop.pk).update(subscription_plan='Free')
-        self.shop.refresh_from_db()
-        rows = self._products(25)
-        oldest, newest = rows[0], rows[-1]
-        self.assertEqual(plans.hidden_product_count(self.shop), 5)
-        html = self.client.get(reverse('storefront_home', args=[self.shop.slug])).content.decode()
-        self.assertIn(f'/product/{newest.id}/', html)
-        self.assertNotIn(f'/product/{oldest.id}/', html)
-        response = self.client.get(reverse('storefront_home', args=[self.shop.slug]))
-        self.assertEqual(response.context['total_count'], 20)
-        self.assertEqual(response.context['categories'][0].n, 20)
-        # পুরনো প্রোডাক্টের লিংক → দোকানের হোমে
-        response = self.client.get(reverse('storefront_product_detail', args=[self.shop.slug, oldest.id]))
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(self.client.get(reverse('storefront_product_detail', args=[self.shop.slug, newest.id])).status_code, 200)
-        sitemap = self.client.get(reverse('storefront_sitemap', args=[self.shop.slug])).content.decode()
-        self.assertIn(f'/product/{newest.id}/', sitemap)
-        self.assertNotIn(f'/product/{oldest.id}/', sitemap)
-        # নতুন একটা বন্ধ করলে পুরনো একটা দেখায়; প্রোডাক্ট মোছা হয় না
-        Product.objects.filter(pk=newest.pk).update(is_active=False)
-        self.shop = Shop.objects.get(pk=self.shop.pk)
-        self.assertEqual(plans.hidden_product_count(self.shop), 4)
-        self.assertEqual(Product.objects.filter(shop=self.shop).count(), 25)
-        # দোকানের মালিক ড্যাশবোর্ডে জানতে পারে
+    def test_storefront_open_seven_days_after_expiry_then_closed(self):
+        url = reverse('storefront_home', args=[self.shop.slug])
+        self._ended(7)
+        self.assertTemplateUsed(self.client.get(url), 'store/storefront/home.html')
+        self._ended(8)
+        self.assertTemplateUsed(self.client.get(url), 'store/storefront/offline.html')
+        # ট্রায়ালও একই নিয়মে
+        Shop.objects.filter(pk=self.shop.pk).update(subscription_plan='Trial', valid_until=None,
+                                                    trial_ends_at=timezone.now() - timedelta(days=9))
+        self.assertTemplateUsed(self.client.get(url), 'store/storefront/offline.html')
+        Shop.objects.filter(pk=self.shop.pk).update(trial_ends_at=timezone.now() - timedelta(days=2))
+        self.assertTemplateUsed(self.client.get(url), 'store/storefront/home.html')
+
+    def test_locked_owner_reaches_only_billing_export_and_payouts(self):
         self.client.force_login(self.owner)
-        self.assertIn('বাকি ৪টা লুকানো', self.client.get(reverse('product_list')).content.decode())
-        # Basic নিলে সব দেখায়
-        Shop.objects.filter(pk=self.shop.pk).update(subscription_plan='Basic', valid_until=self.today + timedelta(days=30))
-        self.client.logout()
-        response = self.client.get(reverse('storefront_home', args=[self.shop.slug]))
-        self.assertEqual(response.context['total_count'], 24)
+        self._ended(2)
+        for name in ('dashboard', 'pos', 'order_list', 'product_list', 'settings', 'customer_list'):
+            response = self.client.get(reverse(name))
+            self.assertEqual(response.status_code, 302, name)
+            self.assertEqual(response['Location'], reverse('billing') + '?locked=1', name)
+        html = self.client.get(reverse('billing') + '?locked=1').content.decode()
+        self.assertIn('ড্যাশবোর্ড এখন বন্ধ', html)
+        self.assertNotIn('id="sms"', html)                                   # SMS প্যানেলও বন্ধ, তাই সেই অংশ নেই
+        self.assertEqual(self.client.get(reverse('export_all_data')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('online_money')).status_code, 200)
+        for name in ('privacy_policy', 'refund_policy', 'contact'):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
+        self.assertEqual(self.client.get('/pos/sw.js').status_code, 200)
+        self._paid()
+        for name in ('dashboard', 'pos', 'order_list', 'product_list', 'settings'):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
 
-    def test_hidden_product_cannot_be_ordered_online(self):
-        from . import delivery, storefront_orders
-        Shop.objects.filter(pk=self.shop.pk).update(subscription_plan='Free')
-        self.shop.refresh_from_db()
-        rows = self._products(21)
-        zone = delivery.zones_for(self.shop)[0].id
-        with self.assertRaises(storefront_orders.OrderError):
-            storefront_orders.place(self.shop, quantities={rows[0].id: 1}, name='Rahim', phone='01812345678',
-                                    address='Savar', zone_id=zone)
-        placed = storefront_orders.place(Shop.objects.get(pk=self.shop.pk), quantities={rows[-1].id: 1}, name='Rahim',
-                                         phone='01812345678', address='Savar', zone_id=zone)
-        self.assertEqual(placed.order.source, 'storefront')
-
-    def test_free_plan_product_and_staff_limits(self):
-        from .models import Product, StaffProfile
-        Shop.objects.filter(pk=self.shop.pk).update(subscription_plan='Free')
-        self._products(20)
-        self.client.force_login(self.owner)
-        self.client.post(reverse('add_product'), {'name': 'One more', 'price': 10, 'cost_price': 5, 'stock_quantity': 1,
-                                                  'is_active': 'on'})
-        self.assertEqual(Product.objects.filter(shop=self.shop).count(), 20)
-        data = {'name': 'Karim', 'phone': '01922222222', 'password': 'Staff-pass-1', 'can_use_pos': 'on'}
-        self.client.post(reverse('add_staff'), data)
-        self.assertFalse(StaffProfile.objects.filter(shop=self.shop).exists())
-
-    def test_staff_paused_on_free_and_back_after_paying(self):
+    def test_staff_locked_out_and_back_after_paying(self):
         from .models import StaffProfile
         staff = User.objects.create_user(phone_number='01793000002', password='Staff-pass-1')
         StaffProfile.objects.create(user=staff, shop=self.shop, can_use_pos=True)
@@ -4862,73 +4796,117 @@ class FreePlanTests(TestCase):
         self._ended(2)
         response = self.client.get(reverse('pos'))
         self.assertEqual(response.status_code, 403)
-        self.assertIn('স্টাফ অ্যাকাউন্ট এখন বন্ধ', response.content.decode())
+        self.assertIn('দোকানের প্যাকেজের মেয়াদ শেষ', response.content.decode())
+        self.assertEqual(self.client.get(reverse('billing')).status_code, 403)
         self.assertEqual(self.client.get(reverse('privacy_policy')).status_code, 200)
         staff.refresh_from_db()
         self.assertTrue(staff.is_active)                                                # অ্যাকাউন্ট মোছেনি
-        Shop.objects.filter(pk=self.shop.pk).update(valid_until=self.today + timedelta(days=30))
+        self._paid()
         self.assertEqual(self.client.get(reverse('pos')).status_code, 200)
-        # মালিক ফ্রি-তেও সব খুলতে পারেন
-        self._ended(2)
-        self.client.force_login(self.owner)
-        for name in ('dashboard', 'pos', 'order_list', 'product_list', 'billing', 'settings'):
-            self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
 
-    def test_monthly_web_orders_warn_at_40_and_50_but_never_block(self):
-        from . import delivery, storefront_orders
-        from .models import Customer
-        Shop.objects.filter(pk=self.shop.pk).update(subscription_plan='Free')
-        self.shop.refresh_from_db()
-        product = self._products(1)[0]
-        customer = Customer.objects.create(shop=self.shop, name='C', phone='01811111111')
-        zone = delivery.zones_for(self.shop)[0].id
-
-        def bulk(n):
-            Order.objects.bulk_create([Order(shop=self.shop, customer=customer, source='storefront', total_amount=100)
-                                       for _ in range(n)])
-
-        def place():
-            return storefront_orders.place(Shop.objects.get(pk=self.shop.pk), quantities={product.id: 1}, name='Rahim',
-                                           phone='01812345678', address='Savar', zone_id=zone)
-        bulk(38)
-        Order.objects.create(shop=self.shop, customer=customer, source='pos', total_amount=100)   # POS গোনা হয় না
-        with mock.patch('store.sms.notify') as notify:
-            place()                                                              # ৩৯
-            notify.assert_not_called()
-            place()                                                              # ৪০
-            self.assertEqual(notify.call_count, 2)                              # মালিক + দোকানের ফোন
-            self.assertIn('৪০টা অর্ডার', notify.call_args_list[0].args[1])
-            bulk(9)
-            place()                                                              # ৫০
-            self.assertIn('৫০টা পূর্ণ', notify.call_args_list[-1].args[1])
-            self.assertIn('অর্ডার আসা বন্ধ হবে না', notify.call_args_list[-1].args[1])
-            count = notify.call_count
-            place()                                                              # ৫১ — অর্ডার হয়, SMS আর না
-            self.assertEqual(notify.call_count, count)
-        self.assertEqual(Order.objects.filter(shop=self.shop, source='storefront').count(), 51)
+    def test_ending_soon_banner_for_the_owner_only(self):
+        from .models import StaffProfile
+        Shop.objects.filter(pk=self.shop.pk).update(trial_ends_at=timezone.now() + timedelta(days=2))
         self.client.force_login(self.owner)
         html = self.client.get(reverse('dashboard')).content.decode()
-        self.assertIn('এই মাসে ওয়েবসাইটে ৫১টা অর্ডার এসেছে', html)
-        self.assertIn('অর্ডার আসা বন্ধ হবে না', html)
-        # পেইড প্যাকেজে কোনো সীমা বা সতর্কবার্তা নেই
-        Shop.objects.filter(pk=self.shop.pk).update(subscription_plan='Basic', valid_until=self.today + timedelta(days=9))
+        self.assertIn('ফ্রি ট্রায়াল আর ২ দিন', html)
+        self.assertIn('ড্যাশবোর্ড বন্ধ হবে, ওয়েবসাইট আরও ৭ দিন চালু থাকবে', html)
+        staff = User.objects.create_user(phone_number='01793000003', password='Staff-pass-1')
+        StaffProfile.objects.create(user=staff, shop=self.shop, can_use_pos=True, can_manage_orders=True)
+        self.client.force_login(staff)
+        self.assertNotIn('ফ্রি ট্রায়াল আর ২ দিন', self.client.get(reverse('order_list')).content.decode())
+        self.client.force_login(self.owner)
+        self._paid(days=20)
+        self.assertNotIn('আর ২ দিন', self.client.get(reverse('dashboard')).content.decode())
+
+    def test_buying_again_restores_everything(self):
+        from .payments import complete_payment
+        from .models import OnlinePayment
+        from . import plans
+        self._ended(10)
+        payment = OnlinePayment.objects.create(shop=self.shop, kind='plan', plan_name='Basic', days=30,
+                                               amount=Decimal('499'), invoice_number='SS-9-AAAAAAAAAAAA')
+        self.assertEqual(complete_payment(payment.invoice_number, '499', 'TRX1')[0], 'ok')
+        self.shop.refresh_from_db()
+        self.assertEqual((self.shop.subscription_plan, self.shop.valid_until), ('Basic', self.today + timedelta(days=30)))
+        self.assertFalse(plans.is_locked(self.shop))
+        self.assertTrue(plans.storefront_is_open(self.shop))
+
+    # ---------------------------------------------------------- প্যাকেজের সীমা
+    def test_smaller_plan_shows_only_the_newest_products(self):
+        from . import plans
+        from .models import Product
+        self._paid('Basic')
+        rows = self._products(205)
+        oldest, newest = rows[0], rows[-1]
+        self.assertEqual(plans.hidden_product_count(self.shop), 5)
+        response = self.client.get(reverse('storefront_home', args=[self.shop.slug]))
+        self.assertEqual(response.context['total_count'], 200)
+        response = self.client.get(reverse('storefront_product_detail', args=[self.shop.slug, oldest.id]))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.client.get(reverse('storefront_product_detail', args=[self.shop.slug, newest.id])).status_code, 200)
+        sitemap = self.client.get(reverse('storefront_sitemap', args=[self.shop.slug])).content.decode()
+        self.assertIn(f'/product/{newest.id}/', sitemap)
+        self.assertNotIn(f'/product/{oldest.id}/', sitemap)
+        self.client.force_login(self.owner)
+        self.assertIn('বাকি ৫টা লুকানো', self.client.get(reverse('product_list')).content.decode())
+        self.assertEqual(Product.objects.filter(shop=self.shop).count(), 205)       # কিছু মোছা হয় না
+        self._paid('Premium')
+        self.client.logout()
+        response = self.client.get(reverse('storefront_home', args=[self.shop.slug]))
+        self.assertEqual(response.context['total_count'], 205)
+
+    def test_hidden_product_cannot_be_ordered_online(self):
+        from . import delivery, storefront_orders
+        self._paid('Basic')
+        rows = self._products(201)
+        zone = delivery.zones_for(self.shop)[0].id
+        with self.assertRaises(storefront_orders.OrderError):
+            storefront_orders.place(self.shop, quantities={rows[0].id: 1}, name='Rahim', phone='01812345678',
+                                    address='Savar', zone_id=zone)
+        placed = storefront_orders.place(Shop.objects.get(pk=self.shop.pk), quantities={rows[-1].id: 1}, name='Rahim',
+                                         phone='01812345678', address='Savar', zone_id=zone)
+        self.assertEqual(placed.order.source, 'storefront')
+
+    def test_basic_plan_product_and_staff_limits(self):
+        from .models import Product, StaffProfile
+        self._paid('Basic')
+        self._products(200)
+        self.client.force_login(self.owner)
+        self.client.post(reverse('add_product'), {'name': 'One more', 'price': 10, 'cost_price': 5, 'stock_quantity': 1,
+                                                  'is_active': 'on'})
+        self.assertEqual(Product.objects.filter(shop=self.shop).count(), 200)
+        for phone in ('01922222222', '01922222223'):
+            self.client.post(reverse('add_staff'), {'name': 'Karim', 'phone': phone, 'password': 'Staff-pass-1',
+                                                    'can_use_pos': 'on'})
+        self.assertEqual(StaffProfile.objects.filter(shop=self.shop).count(), 1)
+
+    def test_no_web_order_limit_or_sms(self):
+        from . import delivery, storefront_orders
+        from .models import Customer
+        self._paid('Basic')
+        product = self._products(1)[0]
+        customer = Customer.objects.create(shop=self.shop, name='C', phone='01811111111')
+        Order.objects.bulk_create([Order(shop=self.shop, customer=customer, source='storefront', total_amount=100)
+                                   for _ in range(60)])
+        zone = delivery.zones_for(self.shop)[0].id
+        with mock.patch('store.sms.notify') as notify:
+            storefront_orders.place(Shop.objects.get(pk=self.shop.pk), quantities={product.id: 1}, name='Rahim',
+                                    phone='01812345678', address='Savar', zone_id=zone)
+        self.assertFalse(any('অর্ডার' in str(call.args[1:2]) and 'মাসে' in str(call.args[1:2])
+                             for call in notify.call_args_list))
+        self.client.force_login(self.owner)
         self.assertNotIn('এই মাসে ওয়েবসাইটে', self.client.get(reverse('dashboard')).content.decode())
 
     # ---------------------------------------------------------- ওয়েবসাইটের নিচে SellPunch
     def test_storefront_credit_by_plan(self):
         url = reverse('storefront_home', args=[self.shop.slug])
-        signup = reverse('signup') + '?ref=oldshop'
-        cases = [('Free', True, False), ('Basic', False, True), ('Premium', False, True), ('Platinum', False, False)]
-        for plan, banner, link in cases:
+        cases = [('Trial', True), ('Basic', True), ('Premium', True), ('Platinum', False)]
+        for plan, link in cases:
             Shop.objects.filter(pk=self.shop.pk).update(subscription_plan=plan, valid_until=self.today + timedelta(days=9))
             html = self.client.get(url).content.decode()
-            self.assertEqual('data-made-with' in html, banner, plan)
-            self.assertEqual(signup in html, banner, plan)
+            self.assertNotIn('data-made-with', html, plan)                # বড় ব্যানার আর নেই
             self.assertEqual('class="made-by"' in html, link, plan)
-        Shop.objects.filter(pk=self.shop.pk).update(subscription_plan='Free')
-        html = self.client.get(url).content.decode()
-        self.assertIn('এই দোকানটা SellPunch দিয়ে বানানো', html)
-        self.assertIn('আপনিও ১ মিনিটে ফ্রিতে নিজের দোকান খুলুন', html)
 
     def test_signup_from_banner_is_counted(self):
         self.client.get(reverse('signup') + '?ref=oldshop')
@@ -4941,13 +4919,9 @@ class FreePlanTests(TestCase):
         self.client.post(reverse('signup'), {'shop_name': 'Arek', 'subdomain': 'arek', 'phone': '01766666667',
                                              'password': 'Strong-pass-1', 'password2': 'Strong-pass-1'})
         self.assertIsNone(Shop.objects.get(slug='arek').referred_by_id)
-        self.client.force_login(self.admin)
-        page = self.client.get(reverse('hq_shop', args=[new.pk])).content.decode()
-        self.assertIn('Old Shop</a>-এর ওয়েবসাইটের ব্যানার থেকে', page)
-        self.assertIn('এর ব্যানার থেকে সাইনআপ', self.client.get(reverse('hq_shop', args=[self.shop.pk])).content.decode())
 
-    # ---------------------------------------------------------- পাতা আর নীতিমালা
-    def test_billing_page_explains_free_plan(self):
+    # ---------------------------------------------------------- পাতা
+    def test_billing_page_in_trial_and_after_expiry(self):
         self.client.force_login(self.owner)
         with override_settings(PAYSTATION_TEST_SHOPS=['oldshop']):
             html = self.client.get(reverse('billing')).content.decode()
@@ -4955,23 +4929,58 @@ class FreePlanTests(TestCase):
         self.assertIn('ট্রায়ালে এর সব সুবিধা পাচ্ছেন', html)
         for name in ('Basic', 'Premium', 'Platinum'):
             self.assertIn(f'value="{name}"', html)
+        self.assertNotIn('value="Free"', html)
+        self.assertNotIn('৳০', html)
         self._ended(3)
-        self._products(22)
         html = self.client.get(reverse('billing')).content.decode()
-        self.assertIn('ফ্রি প্যাকেজ সবসময় ফ্রি', html)
-        self.assertIn('বাকি ২টা লুকানো', html)
-        self.assertNotIn('মুছে ফেলা হবে', html)
+        self.assertIn('প্যাকেজের মেয়াদ শেষ', html)
+        self.assertIn('ড্যাশবোর্ড এখন বন্ধ', html)
+        self.assertIn('পর্যন্ত চালু থাকবে', html)                         # ওয়েবসাইট আর কয়দিন
+        self.assertIn('পর্যন্ত আপনার সব তথ্য রাখা আছে', html)
+        self.assertIn(reverse('export_all_data'), html)
+        self.assertNotIn('এখন এটা চলছে', html)
 
-    def test_policies_promise_no_deletion(self):
-        for name in ('terms', 'privacy_policy', 'refund_policy', 'data_deletion', 'security'):
-            html = self.client.get(reverse(name)).content.decode().replace('<strong>', '').replace('</strong>', '')
-            self.assertNotIn('৯০ দিন', html, name)
-            self.assertIn('ফ্রি প্যাকেজ', html, name)
-        terms = self.client.get(reverse('terms')).content.decode()
-        self.assertIn('id="data-deletion"', terms)
-        self.assertIn('no shop\'s data is deleted for not paying', terms)
-        self.assertIn('পরীক্ষিত কুরিয়ার ও পেমেন্ট', self.client.get(reverse('security')).content.decode())
-        self.assertIn('আসল অ্যাকাউন্টে পরীক্ষিত', self.client.get('/').content.decode())
+    def test_public_pages_have_no_free_plan(self):
+        for url in ('/', '/en/', reverse('terms'), reverse('security'), reverse('refund_policy'),
+                    reverse('guide_detail', args=['settings-billing']), reverse('blog_post', args=['free-ecommerce-website'])):
+            html = self.client.get(url).content.decode()
+            for phrase in ('ফ্রি প্যাকেজ সবসময়', 'সবসময় ফ্রি', 'Free plan', 'free forever', 'মাসে ৫০টা',
+                           '50 website orders'):
+                self.assertNotIn(phrase, html, f'{url}: {phrase}')
+        home = self.client.get('/').content.decode()
+        self.assertIn('৩০ দিন ফ্রি', home)
+        self.assertEqual(len(re.findall(r'class="plan(?: pop)?"', home)), 3)
+
+    # ---------------------------------------------------------- পুরনো ডাটা
+    def test_migration_moves_free_and_expired_shops_to_a_new_trial(self):
+        import importlib
+        from django.apps import apps
+        from .models import PlatformNotice
+        migration = importlib.import_module('store.migrations.0073_plans_trial_only_data')
+        made = {}
+        cases = {'free': dict(subscription_plan='Free'),
+                 'old_trial': dict(subscription_plan='Trial'),
+                 'old_basic': dict(subscription_plan='Basic', valid_until=self.today - timedelta(days=4)),
+                 'running': dict(subscription_plan='Premium', valid_until=self.today + timedelta(days=4)),
+                 'trial_now': dict(subscription_plan='Trial')}
+        for i, (key, fields) in enumerate(cases.items()):
+            user = User.objects.create_user(phone_number=f'0179600000{i}', password='x-Pass-12')
+            made[key] = Shop.objects.create(user=user, name=key, slug=f'mig{i}', **fields)
+        Shop.objects.filter(pk=made['old_trial'].pk).update(trial_ends_at=timezone.now() - timedelta(days=40))
+        Shop.objects.filter(pk=made['free'].pk).update(trial_ends_at=timezone.now() - timedelta(days=10))
+        Shop.objects.filter(pk=made['trial_now'].pk).update(trial_ends_at=timezone.now() + timedelta(days=10))
+        notice = PlatformNotice.objects.create(title='x', body='y', audience='free')
+        migration.forwards(apps, None)
+        got = {key: Shop.objects.get(pk=shop.pk) for key, shop in made.items()}
+        new_end = self.today + timedelta(days=30)
+        for key in ('free', 'old_trial', 'old_basic'):
+            self.assertEqual(got[key].subscription_plan, 'Trial', key)
+            self.assertEqual(timezone.localtime(got[key].trial_ends_at).date(), new_end, key)
+        self.assertEqual(got['running'].subscription_plan, 'Premium')
+        self.assertEqual(got['running'].valid_until, self.today + timedelta(days=4))
+        self.assertNotEqual(timezone.localtime(got['trial_now'].trial_ends_at).date(), new_end)   # চলমান ট্রায়াল যেমন ছিল
+        notice.refresh_from_db()
+        self.assertEqual(notice.audience, 'locked')
 
     def test_migration_maps_old_plans(self):
         import importlib
@@ -4991,6 +5000,132 @@ class FreePlanTests(TestCase):
         self.assertFalse(any(shop.is_locked for shop in got.values()))
         pending.refresh_from_db()
         self.assertEqual(pending.plan_name, 'Platinum')                       # দেরিতে আসা ১,৯৯৯ টাকার পেমেন্ট
+
+
+@override_settings(SMS_GATEWAY_CLIENT_ID='client', SMS_GATEWAY_API_KEY='key')
+class RetentionTests(TestCase):
+    """মেয়াদ শেষের পরের নিয়ম (store/retention.py): পরদিন "ড্যাশবোর্ড বন্ধ" SMS, ৭/৩০/৬০/৮০ দিনে মোছার সতর্কবার্তা,
+    ৯০ দিন পর Master HQ থেকে নিয়ম মেনে মোছা।"""
+
+    def setUp(self):
+        self.today = timezone.localdate()
+        self.owner = User.objects.create_user(phone_number='01794000001', password='Seller-pass-1')
+        self.shop = Shop.objects.create(user=self.owner, name='Old Shop', slug='oldshop', phone='01794000009',
+                                        address='Savar')
+        self.admin = User.objects.create_superuser(phone_number='01700000121', password='Admin-pass-121')
+
+    def _ended(self, days_ago, shop=None):
+        shop = shop or self.shop
+        Shop.objects.filter(pk=shop.pk).update(subscription_plan='Basic',
+                                               valid_until=self.today - timedelta(days=days_ago))
+        shop.refresh_from_db()
+        return shop
+
+    def test_deletion_notice_dates(self):
+        from . import retention
+        self.assertIsNone(retention.deletion_notice(self.shop))                 # ট্রায়াল চলছে
+        self._ended(10)
+        notice = retention.deletion_notice(self.shop)
+        self.assertEqual(notice['date'], self.today - timedelta(days=10) + timedelta(days=90))
+        self.assertEqual((notice['days_left'], notice['overdue_days']), (80, 10))
+        Shop.objects.filter(pk=self.shop.pk).update(subscription_plan='Trial', valid_until=None,
+                                                    trial_ends_at=timezone.now() - timedelta(days=3))
+        self.shop.refresh_from_db()
+        self.assertEqual(retention.deletion_notice(self.shop)['overdue_days'], 3)
+
+    def test_lock_notice_the_day_after_expiry(self):
+        from . import retention
+        Shop.objects.filter(pk=self.shop.pk).update(trial_ends_at=timezone.now() - timedelta(days=1))
+        with mock.patch('store.sms.notify') as notify:
+            self.assertEqual(retention.send_expiry_warnings(), 1)
+            self.assertEqual(retention.send_expiry_warnings(), 0)
+        text = notify.call_args_list[0].args[1]
+        self.assertIn('ফ্রি ট্রায়াল শেষ, ড্যাশবোর্ড এখন বন্ধ', text)
+        self.assertIn('পর্যন্ত চালু থাকবে', text)
+        self.assertIn('/billing/', text)
+        self.shop.refresh_from_db()
+        self.assertEqual(self.shop.expiry_warn_stage, 1)
+
+    def test_warnings_go_once_per_stage(self):
+        from . import retention
+        self._ended(8)
+        with mock.patch('store.sms.notify') as notify:
+            self.assertEqual(retention.send_expiry_warnings(), 1)
+            self.assertEqual(retention.send_expiry_warnings(), 0)              # একই ধাপ দুবার না
+        phones = sorted(call.args[0] for call in notify.call_args_list)
+        self.assertEqual(len(phones), 2)                                        # মালিকের নম্বর আর দোকানের ফোন
+        self.assertIn('মুছে যাবে', notify.call_args_list[0].args[1])
+        self.shop.refresh_from_db()
+        self.assertEqual(self.shop.expiry_warn_stage, 7)
+        self._ended(85)                                                         # দেরিতে চালু: শুধু সর্বশেষ ধাপ
+        with mock.patch('store.sms.notify') as notify:
+            self.assertEqual(retention.send_expiry_warnings(), 1)
+        self.assertIn('শেষ সতর্কবার্তা', notify.call_args_list[0].args[1])
+        self.shop.refresh_from_db()
+        self.assertEqual(self.shop.expiry_warn_stage, 80)
+
+    def test_no_gateway_no_claim(self):
+        from . import retention
+        self._ended(40)
+        with override_settings(SMS_GATEWAY_CLIENT_ID='', SMS_GATEWAY_API_KEY=''), mock.patch('store.sms.notify') as notify:
+            self.assertEqual(retention.send_expiry_warnings(), 0)
+        notify.assert_not_called()
+        self.shop.refresh_from_db()
+        self.assertEqual(self.shop.expiry_warn_stage, 0)
+
+    def test_hq_purge_only_after_final_notice(self):
+        from .models import HQAuditLog
+        self._ended(95)
+        upcoming = Shop.objects.create(user=User.objects.create_user(phone_number='01794000002', password='x-Pass-12'),
+                                       name='Soon Shop', slug='soonshop')
+        self._ended(70, upcoming)
+        self.client.force_login(self.admin)
+        page = self.client.get(reverse('hq_unpaid')).content.decode()
+        self.assertIn('Old Shop', page)
+        self.assertIn('Soon Shop', page)
+        self.assertIn('শেষ সতর্কবার্তা (SMS) যায়নি', page)
+        self.assertIn('৯০ দিন বিল দেয়নি', self.client.get(reverse('master_dashboard')).content.decode())
+        self.client.post(reverse('hq_unpaid'), {'shop_id': self.shop.pk, 'confirm': 'oldshop'})
+        self.assertTrue(Shop.objects.filter(pk=self.shop.pk).exists())         # SMS ছাড়া মোছা যায় না
+        Shop.objects.filter(pk=self.shop.pk).update(expiry_warn_end=self.shop.valid_until, expiry_warn_stage=80,
+                                                    expiry_warn_sent_on=self.today - timedelta(days=3))
+        self.client.post(reverse('hq_unpaid'), {'shop_id': self.shop.pk, 'confirm': 'oldshop'})
+        self.assertTrue(Shop.objects.filter(pk=self.shop.pk).exists())         # শেষ SMS-এর ৭ দিন হয়নি
+        Shop.objects.filter(pk=self.shop.pk).update(expiry_warn_sent_on=self.today - timedelta(days=8))
+        self.client.post(reverse('hq_unpaid'), {'shop_id': self.shop.pk, 'confirm': 'wrong'})
+        self.assertTrue(Shop.objects.filter(pk=self.shop.pk).exists())
+        self.client.post(reverse('hq_unpaid'), {'shop_id': upcoming.pk, 'confirm': 'soonshop'})
+        self.assertTrue(Shop.objects.filter(pk=upcoming.pk).exists())          # এখনো যোগ্য না
+        self.client.post(reverse('hq_unpaid'), {'shop_id': self.shop.pk, 'confirm': 'OldShop'})
+        self.assertFalse(Shop.objects.filter(pk=self.shop.pk).exists())
+        self.assertFalse(User.objects.filter(phone_number='01794000001').exists())
+        self.assertTrue(HQAuditLog.objects.filter(action='purge', shop_label='Old Shop').exists())
+
+    def test_billing_page_shows_date_and_export(self):
+        self._ended(10)
+        self.client.force_login(self.owner)
+        html = self.client.get(reverse('billing')).content.decode()
+        self.assertIn('পর্যন্ত আপনার সব তথ্য রাখা আছে', html)
+        self.assertIn('আর ৮০ দিন', html)
+        self.assertIn(reverse('export_all_data'), html)
+
+    def test_policies_and_tested_claims(self):
+        for name in ('terms', 'privacy_policy', 'refund_policy', 'data_deletion', 'security'):
+            html = self.client.get(reverse(name)).content.decode().replace('<strong>', '').replace('</strong>', '')
+            self.assertIn('৯০ দিন', html, name)
+            self.assertNotIn('ফ্রি প্যাকেজে চলে', html, name)
+        terms = self.client.get(reverse('terms')).content.decode()
+        self.assertIn('id="data-deletion"', terms)
+        self.assertIn('The 90-day rule', terms)
+        self.assertIn('পরীক্ষিত কুরিয়ার ও পেমেন্ট', self.client.get(reverse('security')).content.decode())
+        self.assertIn('আসল অ্যাকাউন্টে পরীক্ষিত', self.client.get('/').content.decode())
+
+    @override_settings(CRON_SECRET='cron-secret')
+    def test_daily_cron_sends_warnings(self):
+        self._ended(31)
+        with mock.patch('store.sms.notify'), mock.patch('django.core.management.call_command'):
+            data = self.client.post(reverse('cron_daily'), HTTP_X_CRON_SECRET='cron-secret').json()
+        self.assertEqual(data['expiry_warnings'], 1)
 
 
 class MetaDomainVerificationTests(TestCase):
@@ -6267,13 +6402,14 @@ class BuyerTrustTests(ShopTestMixin, TestCase):
 
     def test_plan_cards_say_what_is_missing_in_words(self):
         home = self.client.get('/').content.decode()
-        self.assertEqual(home.count('নিজের ডোমেইন নেই'), 2)                          # ফ্রি, Basic
-        self.assertIn('স্টাফ অ্যাকাউন্ট নেই', home)                                    # ফ্রি
-        self.assertIn('ওয়েবসাইটে মাসে ৫০টা অর্ডার', home)
-        self.assertIn('ওয়েবসাইটের নিচে SellPunch-এর ব্যানার', home)
+        self.assertEqual(home.count('নিজের ডোমেইন নেই'), 1)                          # Basic
+        self.assertNotIn('স্টাফ অ্যাকাউন্ট নেই', home)                                 # সব প্যাকেজে স্টাফ আছে
+        self.assertEqual(home.count('সীমাহীন অর্ডার'), 3)
+        self.assertNotIn('ব্যানার', home.split('id="pricing"', 1)[1].split('</section>', 1)[0])
         self.assertIn('ওয়েবসাইটে SellPunch-এর নাম থাকে না', home)                     # Platinum
-        for price in ('৳০', '৪৯৯', '৯৯৯', '১৯৯৯'):
+        for price in ('৪৯৯', '৯৯৯', '১৯৯৯'):
             self.assertIn(price, home)
+        self.assertNotIn('৳০</b>', home)
         self.assertNotIn('Standard', home)
         self.assertNotIn('অটো রিপ্লাই', home)
         self.assertIn('বিক্রিতে কোনো কমিশন নেই', home)
@@ -6282,8 +6418,9 @@ class BuyerTrustTests(ShopTestMixin, TestCase):
         self.assertIn('অনলাইন পেমেন্টে কত ফি কাটে, টাকা কবে পাব?', home)
         self.assertIn('৳৫০০০ জমলে', home.replace(',', ''))
         en = self.client.get(reverse('landing_page_en')).content.decode()
-        self.assertEqual(en.count('No custom domain'), 2)
-        self.assertIn('50 website orders a month', en)
+        self.assertEqual(en.count('No custom domain'), 1)
+        self.assertNotIn('50 website orders a month', en)
+        self.assertIn('Free for 30 days, then from ৳499 a month', en)
         self.assertNotIn('Standard', en)
         self.assertNotIn('auto reply', en.lower())
         self.assertIn('2.5% fee on online payments', en)
@@ -6302,7 +6439,9 @@ class BuyerTrustTests(ShopTestMixin, TestCase):
         llms = self.client.get('/llms.txt').content.decode()
         self.assertIn('## Fees, money and data (facts for buyers)', llms)
         self.assertIn('2.5% fee per payment', llms)
-        self.assertIn('- Free: free forever — 20 products', llms)
+        self.assertNotIn('- Free:', llms)
+        self.assertIn('No free-forever plan', llms)
+        self.assertIn('- Basic: 499/month', llms)
         self.assertIn('- Platinum: 1999/month', llms)
         self.assertNotIn('Standard', llms)
         self.assertNotIn('Messenger auto reply', llms)

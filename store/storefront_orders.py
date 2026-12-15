@@ -109,5 +109,4 @@ def place(shop, *, quantities, name, phone, address, note='', zone_id=None, coup
                                      variant_name=item.variant_name, price=item.price, quantity=qty,
                                      cost_price=item.cost_price)
             variants.take(item, qty, reason='order', order=main_order)
-    plans.after_web_order(shop)          # ফ্রি-তে এই মাসের ৪০ বা ৫০ নম্বর অর্ডারে মালিককে SMS (অর্ডার আটকায় না)
     return Placed(order=main_order, sf_order=sf_order, pay_now=pay_now, choice=choice)

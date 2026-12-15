@@ -29,11 +29,12 @@ def cron_daily(request):
         logger.exception('daily cron: due reminders failed')
         result['due_reminders'] = {'error': str(exc)[:200]}
     try:
-        from . import plans
-        result['downgraded'] = plans.downgrade_expired()    # ট্রায়াল/পেইড মেয়াদ শেষ → ফ্রি প্যাকেজ, মালিককে একটা SMS
+        from . import retention
+        # মেয়াদ শেষের পরদিন "ড্যাশবোর্ড বন্ধ" SMS, তারপর ৭/৩০/৬০/৮০তম দিনে মোছার সতর্কবার্তা (store/retention.py)
+        result['expiry_warnings'] = retention.send_expiry_warnings()
     except Exception as exc:    # noqa: BLE001
-        logger.exception('daily cron: downgrade failed')
-        result['downgraded'] = {'error': str(exc)[:200]}
+        logger.exception('daily cron: expiry warnings failed')
+        result['expiry_warnings'] = {'error': str(exc)[:200]}
     try:
         from django.core.management import call_command
         call_command('optimize_images', limit=200)   # পুরনো প্রোডাক্টের ছবি ছোট করা (দোকানের পাতা দ্রুত খোলে)

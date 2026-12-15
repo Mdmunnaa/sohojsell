@@ -62,10 +62,13 @@ def plan_info(request):
     shop = getattr(user, 'shop', None) if user is not None and user.is_authenticated else None
     if shop is None:
         return {}
-    from .plans import FREE_PLAN, TRIAL_PLAN, effective_plan, limits_for, plan_label, web_order_status
+    from django.utils import timezone
+    from .plans import TRIAL_PLAN, effective_plan, is_locked, limits_for, plan_label, subscription_end
     from .models import Order, ProductReview
     limits = limits_for(shop)
     plan_key = effective_plan(shop)
+    end = subscription_end(shop)
+    ends_in = (end - timezone.localdate()).days if end else None
     from .plans import show_facebook_menu
     facebook_menu = show_facebook_menu(shop)
     waiting = 0
@@ -96,13 +99,14 @@ def plan_info(request):
         'key': plan_key,
         'label': plan_label(shop),
         'is_trial': plan_key == TRIAL_PLAN,
-        'is_free': plan_key == FREE_PLAN,
+        'locked': is_locked(shop),
+        # মেয়াদ ৩ দিনের মধ্যে শেষ — মালিককে উপরে মনে করানো (শেষ হলে ড্যাশবোর্ড লক হয়, store/plans.py)
+        'ends_in': ends_in,
+        'ending_soon': ends_in is not None and 0 <= ends_in <= 3 and not shop.is_demo,
         'products': limits['products'],
         'staff': limits['staff'],
         'facebook': limits['facebook'],
         'custom_domain': limits['custom_domain'],
-        # ফ্রি-তে এই মাসে ৪০টা ওয়েবসাইট অর্ডার পার হলে উপরে সতর্কবার্তা (অর্ডার আটকায় না)
-        'web_orders': web_order_status(shop) if plan_key == FREE_PLAN and not shop.is_demo else None,
     }}
 
 

@@ -1,6 +1,6 @@
 <!-- meta
 title: Ecommerce Website Price in Bangladesh (2026) — The Real Cost
-description: What an ecommerce website costs in Bangladesh: BDT 10,000–45,000 from a developer, Shopify USD 25/month, SellPunch free or BDT 499/month. 3-year comparison.
+description: What an ecommerce website costs in Bangladesh: BDT 10,000–45,000 from a developer, Shopify USD 25/month, SellPunch 30 days free then BDT 499/month. 3-year comparison.
 -->
 # Ecommerce Website Price in Bangladesh (2026) — The Real Cost
 
@@ -13,7 +13,7 @@ description: What an ecommerce website costs in Bangladesh: BDT 10,000–45,000 
 | A developer or agency | BDT 10,000 – 45,000 (once) | Domain, hosting and fixes every year | Custom design or unusual features |
 | WordPress + WooCommerce yourself | Theme and plugin costs | Domain and hosting every year | People who enjoy technical work |
 | Shopify | 0 (trial) | USD 25 a month (about BDT 3,000); USD 19 a month paid yearly | Selling abroad, with a dollar card |
-| A Bangladeshi ready-made platform such as SellPunch | BDT 0 | Free plan, or from BDT 499 a month | Facebook sellers, small and mid-size shops |
+| A Bangladeshi ready-made platform such as SellPunch | BDT 0 (30 days free) | From BDT 499 a month | Facebook sellers, small and mid-size shops |
 
 > **Note:** Prices were checked in December 2026 — developer packages from bdstall.com listings, domain prices from Bangladeshi registrars, Shopify from its Bangladesh pricing page. One US dollar is taken as about BDT 120. Prices may have moved since.
 
@@ -66,7 +66,6 @@ Here the platform handles building, hosting, the address, security and updates. 
 
 | Plan | Per month | Products | Staff | Own domain |
 |---|---|---|---|---|
-| Free | BDT 0, forever | 20 | — | No |
 | Basic | BDT 499 | 200 | 1 | No |
 | Premium | BDT 999 | 1,000 | 3 | Yes |
 | Platinum | BDT 1,999 | Unlimited | 10 | Yes |
@@ -84,7 +83,6 @@ The same price includes a shop [POS](/en/features/pos-software/), the order list
 | Developer | BDT 20,000 to build + each year domain 1,500, hosting 3,000, small fixes 3,000 | about BDT 42,500 |
 | Shopify Basic (yearly) | USD 19 × 36 months = USD 684 | about BDT 82,000, plus domain and apps |
 | SellPunch Basic | BDT 499 × 36 (or BDT 5,000 × 3 paid yearly) | BDT 17,964 (BDT 15,000 yearly) |
-| SellPunch Free | Up to 20 products | BDT 0 |
 
 The developer's hosting and repair figures are an example — yours may differ. The point stands: a website is not a one-time cost.
 
@@ -99,7 +97,7 @@ The developer's hosting and repair figures are an example — yours may differ. 
 ## Which route is right for you?
 
 - **You sell on a Facebook page, a few hundred products:** a ready-made platform — live today, low cost, couriers and payments already connected.
-- **Brand new and want to spend nothing:** start on the Free plan.
+- **Brand new and want to try it first:** start with the 30-day free trial.
 - **A big brand needing features nobody offers:** an experienced developer — put hosting, repairs and code handover in the contract.
 - **Mostly selling abroad:** Shopify.
 
@@ -107,7 +105,7 @@ The developer's hosting and repair figures are an example — yours may differ. 
 
 ### What is the minimum cost of an ecommerce website in Bangladesh?
 
-On a ready-made platform it can be zero. SellPunch's Free plan includes 20 products and 50 website orders a month, free forever, and orders are never blocked. From a developer, bdstall's 2026 listings start around BDT 9,999, plus domain and hosting every year.
+On a ready-made platform nothing is due up front. SellPunch gives every Premium feature free for the first 30 days, then plans start at BDT 499 a month (BDT 5,000 a year), with no limit on orders. From a developer, bdstall's 2026 listings start around BDT 9,999, plus domain and hosting every year.
 
 ### Can I run a website without buying a domain?
 
@@ -115,7 +113,7 @@ Yes. On SellPunch your address is yourshop.sellpunch.com at no cost. Later you c
 
 ### What are the monthly costs after the website is built?
 
-On a ready-made platform, just the plan (nothing on the Free plan) plus what you use — SMS, online payment fees and courier charges. A developer-built site adds domain, hosting and maintenance.
+On a ready-made platform, just the plan plus what you use — SMS, online payment fees and courier charges. A developer-built site adds domain, hosting and maintenance.
 
 ### Do I need a separate mobile app?
 

@@ -107,10 +107,9 @@ class Shop(models.Model):
                                         help_text='রসিদের নিচে, যেমন: ৭ দিনের মধ্যে বদলানো যাবে')
     pos_auto_print = models.BooleanField(default=False, help_text='বিক্রি শেষ হলেই রসিদ প্রিন্ট')
     # SaaS Plan
-    # প্যাকেজের নিয়ম store/plans.py-তে। ট্রায়াল বা পেইড মেয়াদ শেষ হলে দোকান 'Free'-তে নেমে যায় (কিছু লক বা মোছা হয় না)
+    # প্যাকেজের নিয়ম store/plans.py-তে। চিরকালের ফ্রি প্যাকেজ নেই (১৩ ডিসেম্বর ২০২৬ থেকে) — মেয়াদ শেষ হলে ড্যাশবোর্ড লক
     PLAN_CHOICES = (
         ('Trial', 'Free Trial (30 days, Premium features)'),
-        ('Free', 'Free'),
         ('Basic', 'Basic'),
         ('Premium', 'Premium'),
         ('Platinum', 'Platinum'),
@@ -119,15 +118,16 @@ class Shop(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     trial_ends_at = models.DateTimeField(default=get_trial_end_date)
     valid_until = models.DateField(null=True, blank=True, help_text='Plan valid until this date')
-    # পুরনো নিয়মে মেয়াদ শেষে ড্যাশবোর্ড লক হতো — এখন আর হয় না, ঘরটা শুধু পুরনো ডাটার জন্য রাখা
+    # লক এখন মেয়াদের তারিখ থেকেই হিসাব হয় (plans.is_locked) — ঘরটা শুধু পুরনো ডাটার জন্য রাখা
     is_locked = models.BooleanField(default=False, editable=False)
     is_paid = models.BooleanField(default=False)
+    # ১–১২ ডিসেম্বর ২০২৬-এর ফ্রি প্যাকেজের সময়ে কবে ফ্রি-তে নামানো হয়েছিল — শুধু পুরনো ডাটা
     downgraded_on = models.DateField(null=True, blank=True, editable=False,
                                      help_text='শেষ কবে মেয়াদ শেষে ফ্রি-তে নামানো হয়েছে')
     # কোন দোকানের ওয়েবসাইটের "SellPunch দিয়ে বানানো" ব্যানার থেকে সাইনআপ করেছে (store/referrals.py)
     referred_by = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, editable=False,
                                     related_name='referred_shops')
-    # পুরনো ৯০ দিনের মোছার নিয়মের সতর্কবার্তা — নিয়মটা উঠে গেছে, ঘরগুলো শুধু পুরনো ডাটার জন্য
+    # মেয়াদ শেষের পরের SMS (store/retention.py): কোন মেয়াদের জন্য, কোন ধাপ (১/৭/৩০/৬০/৮০ দিন), কবে গেছে
     expiry_warn_end = models.DateField(null=True, blank=True, editable=False)
     expiry_warn_stage = models.PositiveSmallIntegerField(default=0, editable=False)
     expiry_warn_sent_on = models.DateField(null=True, blank=True, editable=False)
@@ -142,18 +142,14 @@ class Shop(models.Model):
     demo_reset_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     def is_subscription_active(self):
-        """ট্রায়াল বা পেইড মেয়াদ চলছে কিনা (ফ্রি প্যাকেজে False)।"""
-        from .plans import FREE_PLAN, effective_plan
-        return effective_plan(self) != FREE_PLAN
+        """ট্রায়াল বা পেইড মেয়াদ চলছে কিনা।"""
+        from .plans import is_expired
+        return not is_expired(self)
 
     def days_remaining(self):
-        """ট্রায়াল বা পেইড মেয়াদের আর কত দিন (ফ্রি বা মেয়াদ শেষ হলে ০)।"""
-        from django.utils import timezone
-        from .plans import FREE_PLAN, effective_plan, subscription_end
-        end = subscription_end(self)
-        if end is None or effective_plan(self) == FREE_PLAN:
-            return 0
-        return max(0, (end - timezone.localdate()).days)
+        """ট্রায়াল বা পেইড মেয়াদের আর কত দিন (মেয়াদ শেষ হলে ০)।"""
+        from .plans import days_left
+        return days_left(self)
 
     def save(self, *args, **kwargs):
         # সাবডোমেইন সাধারণত সাইনআপে সেলার নিজে বাছে। অ্যাডমিন বা পুরনো কোড থেকে খালি এলে
@@ -1276,7 +1272,7 @@ class HQAuditLog(models.Model):
 class PlatformNotice(models.Model):
     LEVEL_CHOICES = (('info', 'তথ্য'), ('success', 'সুখবর'), ('warning', 'সতর্কতা'), ('danger', 'জরুরি'))
     AUDIENCE_CHOICES = (('all', 'সব সেলার'), ('trial', 'শুধু ট্রায়ালে যারা'), ('paid', 'শুধু পেইড সেলার'),
-                        ('free', 'ফ্রি প্যাকেজে যারা'))
+                        ('locked', 'যাদের মেয়াদ শেষ'))
 
     title = models.CharField(max_length=120)
     body = models.TextField(blank=True, default='')

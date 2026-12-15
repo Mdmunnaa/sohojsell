@@ -13,9 +13,9 @@ FEATURES = [
         'related': ['facebook-page-website', 'courier-integration', 'landing-page', 'inventory'],
         'bn': {
             'nav': 'অনলাইন শপ ওয়েবসাইট',
-            'title': 'ফ্রিতে ই-কমার্স ওয়েবসাইট তৈরি করুন — ১ মিনিটে, কোড ছাড়া',
+            'title': 'ই-কমার্স ওয়েবসাইট তৈরি করুন — ১ মিনিটে, কোড ছাড়া, ৩০ দিন ফ্রি',
             'description': 'দোকানের নাম আর পছন্দের ঠিকানা দিন, ১ মিনিটে ই-কমার্স ওয়েবসাইট চালু। ক্যাশ অন ডেলিভারি, '
-                           'bKash/Nagad পেমেন্ট, কুরিয়ার বুকিং। ফ্রিতে শুরু, সব সুবিধা মাসে ৪৯৯ টাকা থেকে।',
+                           'bKash/Nagad পেমেন্ট, কুরিয়ার বুকিং। ৩০ দিন ফ্রি, তারপর মাসে ৪৯৯ টাকা থেকে।',
             'h1': '১ মিনিটে নিজের <em>ই-কমার্স ওয়েবসাইট</em> — কোড, ডেভেলপার বা হোস্টিং ছাড়া',
             'lead': 'দোকানের নাম আর পছন্দের ঠিকানা (যেমন yourshop.sellpunch.com) দিলেই ওয়েবসাইট চালু। তারপর প্রোডাক্টের ছবি '
                     'আর দাম তুলুন — কাস্টমার মোবাইল থেকে দেখে অর্ডার করবে, অর্ডার আসবে আপনার ড্যাশবোর্ডে।',
@@ -43,8 +43,8 @@ FEATURES = [
             ],
             'faq': [
                 ('ই-কমার্স ওয়েবসাইট বানাতে কত টাকা লাগে?',
-                 'SellPunch-এ ফ্রি প্যাকেজেই ওয়েবসাইট খোলা যায় (২০টা প্রোডাক্ট, মাসে ৫০টা অর্ডার), সবসময় ফ্রি। বেশি লাগলে '
-                 'মাসে ৪৯৯ টাকা থেকে, আর শুরুর ৩০ দিন Premium-এর সব সুবিধা ফ্রি। আলাদা ডোমেইন, হোস্টিং বা ডেভেলপারের খরচ নেই — '
+                 'SellPunch-এ শুরুর ৩০ দিন Premium-এর সব সুবিধা ফ্রি, কার্ড লাগে না। তারপর মাসে ৪৯৯ টাকা থেকে (বছরে নিলে '
+                 '৫,০০০ টাকা)। আলাদা ডোমেইন, হোস্টিং বা ডেভেলপারের খরচ নেই — '
                  'ওয়েবসাইটের সাথে POS, অর্ডার, কুরিয়ার আর হিসাবও পাচ্ছেন।'),
                 ('সত্যিই কি ১ মিনিটে ওয়েবসাইট চালু হয়?',
                  'হ্যাঁ। সাইনআপ ফর্মে দোকানের নাম, পছন্দের ঠিকানা, মোবাইল নম্বর আর পাসওয়ার্ড দিলেই আপনার ঠিকানায় '
@@ -62,7 +62,7 @@ FEATURES = [
             'nav': 'Online store website',
             'title': 'Ecommerce Website Builder in Bangladesh — Live in 1 Minute',
             'description': 'Create your ecommerce website in 1 minute: pick a shop name and address, no code or hosting. '
-                           'Cash on delivery, bKash/Nagad, courier booking. Start free; everything from BDT 499/month.',
+                           'Cash on delivery, bKash/Nagad, courier booking. Free for 30 days, then from BDT 499/month.',
             'h1': 'Your own <em>ecommerce website</em> in 1 minute — no code, developer or hosting',
             'lead': 'Enter your shop name and the address you want (like yourshop.sellpunch.com) and your website is live. '
                     'Add product photos and prices — customers order from their phones and orders land in your dashboard.',
@@ -90,8 +90,8 @@ FEATURES = [
             ],
             'faq': [
                 ('How much does an ecommerce website cost in Bangladesh?',
-                 'On SellPunch you can open a website on the Free plan (20 products, 50 orders a month), free forever. For more, '
-                 'plans start at BDT 499 a month, and the first 30 days include every Premium feature free. No separate domain, '
+                 'On SellPunch the first 30 days include every Premium feature free, with no card needed. After that plans start '
+                 'at BDT 499 a month (BDT 5,000 a year). No separate domain, '
                  'hosting or developer costs — and you also get POS, orders, courier booking and accounts.'),
                 ('Is the website really live in 1 minute?',
                  'Yes. Enter your shop name, web address, mobile number and password, and your website opens at that address. '
@@ -125,8 +125,8 @@ FEATURES = [
                  'পোস্টে শেয়ার করলে ছবি আর দাম দেখায়।'),
                 ('bi-bag-check-fill', 'কাস্টমার নিজেই অর্ডার করে',
                  'নাম, মোবাইল, ঠিকানা লিখে অর্ডার — রাত তিনটায়ও। অর্ডার এলেই ড্যাশবোর্ডে দেখবেন, কাস্টমার SMS পাবে।'),
-                ('bi-gift-fill', 'ফ্রিতে শুরু',
-                 'ফ্রি প্যাকেজে ২০টা প্রোডাক্ট আর মাসে ৫০টা অর্ডার — সবসময় ফ্রি। বিক্রি বাড়লে প্যাকেজ নিন, কিছু নতুন করে '
+                ('bi-gift-fill', '৩০ দিন ফ্রি',
+                 'প্রথম ৩০ দিন Premium-এর সব সুবিধা ফ্রি, কার্ড লাগে না। তারপর মাসে ৪৯৯ টাকা থেকে — কিছু নতুন করে '
                  'বানাতে হয় না।'),
                 ('bi-whatsapp', 'WhatsApp-এ অর্ডারের বাটন',
                  'যে কাস্টমার কথা বলে কিনতে চায়, তার জন্য ওয়েবসাইটেই WhatsApp-এ অর্ডারের বাটন।'),
@@ -144,8 +144,8 @@ FEATURES = [
                 ('ক্যাশ অন ডেলিভারি রাখা যাবে?',
                  'হ্যাঁ। চাইলে শুধু ক্যাশ অন ডেলিভারি, অথবা bKash/Nagad-এ অগ্রিম — পুরো টাকা বা শুধু ডেলিভারি চার্জ।'),
                 ('ফ্রি ট্রায়ালে কী কী পাব?',
-                 '৩০ দিন Premium-এর সব সুবিধা ফ্রি — ওয়েবসাইট, অর্ডার, কুরিয়ার, POS। কার্ড লাগে না। তারপর বিল না দিলেও দোকান '
-                 'বন্ধ হয় না, ফ্রি প্যাকেজে চলতে থাকে।'),
+                 '৩০ দিন Premium-এর সব সুবিধা ফ্রি — ওয়েবসাইট, অর্ডার, কুরিয়ার, POS। কার্ড লাগে না, তাই নিজে থেকে টাকা কাটে না। '
+                 'তারপর প্যাকেজ নিলে সব আগের মতো চলে; না নিলে ড্যাশবোর্ড বন্ধ হয়, ওয়েবসাইট আরও ৭ দিন চালু থাকে।'),
             ],
         },
         'en': {
@@ -162,8 +162,8 @@ FEATURES = [
                  'and price when shared.'),
                 ('bi-bag-check-fill', 'Customers order on their own',
                  'Name, mobile and address — even at 3 a.m. Orders show up in your dashboard and the customer gets an SMS.'),
-                ('bi-gift-fill', 'Start free',
-                 'The Free plan has 20 products and 50 orders a month — free forever. Take a plan when sales grow; nothing '
+                ('bi-gift-fill', '30 days free',
+                 'Every Premium feature free for the first 30 days, no card needed. Then from BDT 499 a month — nothing '
                  'needs to be rebuilt.'),
                 ('bi-whatsapp', 'WhatsApp order button',
                  'For customers who want to talk first, a WhatsApp order button right on your website.'),
@@ -181,8 +181,9 @@ FEATURES = [
                 ('Can I keep cash on delivery?',
                  'Yes. Cash on delivery only, or advance payment with bKash/Nagad — the full amount or just the delivery charge.'),
                 ('What do I get in the free trial?',
-                 'Every Premium feature free for 30 days — website, orders, courier, POS. No card needed. If you do not pay '
-                 'afterwards, the shop does not close; it carries on on the Free plan.'),
+                 'Every Premium feature free for 30 days — website, orders, courier, POS. No card needed, so nothing is charged '
+                 'automatically. Take a plan and everything carries on; if not, the dashboard locks and the website stays '
+                 'live for 7 more days.'),
             ],
         },
     },
@@ -370,8 +371,8 @@ FEATURES = [
                  'ফাইলে ছবির লিংক থাকলে (Shopify আর WooCommerce-এর export-এ থাকে) SellPunch নিজে ছবি নামিয়ে বসায়। কোনো ছবি '
                  'না এলে তালিকায় দেখায়, সেগুলো নিজে দিতে পারেন।'),
                 ('আনতে কি আলাদা টাকা লাগে?',
-                 'না, সব প্যাকেজে আর ৩০ দিনের ফ্রি ট্রায়ালে আছে। শুধু প্যাকেজের প্রোডাক্টের সীমা মানে — ফ্রি-তে ২০, '
-                 'Basic-এ ২০০, Premium-এ ১,০০০, Platinum-এ সীমাহীন।'),
+                 'না, সব প্যাকেজে আর ৩০ দিনের ফ্রি ট্রায়ালে আছে। শুধু প্যাকেজের প্রোডাক্টের সীমা মানে — '
+                 'Basic-এ ২০০, Premium আর ট্রায়ালে ১,০০০, Platinum-এ সীমাহীন।'),
                 ('Daraz বা অন্য বাংলাদেশি সফটওয়্যার থেকে?',
                  'যেখান থেকে Excel বা CSV নামানো যায়, সেখান থেকেই আনা যায়। কলামের নাম চিনলে নিজে মিলে যায়; না চিনলে কোন '
                  'কলামে কী আছে বেছে দিলেই হয়।'),
@@ -428,8 +429,8 @@ FEATURES = [
                  'If the file has image links (Shopify and WooCommerce exports do), SellPunch downloads and attaches them. Any '
                  'that fail are listed so you can add them yourself.'),
                 ('Does importing cost extra?',
-                 'No — it is in every plan and the 30-day free trial. Plan product limits apply: 20 on Free, 200 on Basic, '
-                 '1,000 on Premium, unlimited on Platinum.'),
+                 'No — it is in every plan and the 30-day free trial. Plan product limits apply: 200 on Basic, '
+                 '1,000 on Premium and the trial, unlimited on Platinum.'),
                 ('Can I import from Daraz or other software?',
                  'Anywhere you can download Excel or CSV from. Recognised column names match automatically; otherwise you pick '
                  'which column is which.'),
@@ -468,8 +469,8 @@ FEATURES = [
             ],
             'faq': [
                 ('POS সফটওয়্যারের দাম কত?',
-                 'SellPunch-এর POS ফ্রি প্যাকেজেও আছে (২০টা প্রোডাক্ট পর্যন্ত)। বেশি প্রোডাক্ট বা স্টাফ লাগলে মাসে ৪৯৯ টাকা থেকে, '
-                 'প্রথম ৩০ দিন ফ্রি। একই দামে অনলাইন শপ ওয়েবসাইট, অর্ডার আর কুরিয়ারও পাচ্ছেন।'),
+                 'SellPunch-এর POS মাসে ৪৯৯ টাকা থেকে (বছরে নিলে ৫,০০০ টাকা), প্রথম ৩০ দিন ফ্রি — আলাদা করে কিনতে হয় না। '
+                 'একই দামে অনলাইন শপ ওয়েবসাইট, অর্ডার আর কুরিয়ারও পাচ্ছেন।'),
                 ('কোন বারকোড স্ক্যানার আর প্রিন্টার লাগবে?',
                  'সাধারণ USB বারকোড স্ক্যানার (যেটা কিবোর্ডের মতো লেখে) আর যেকোনো থার্মাল POS প্রিন্টার বা A4 প্রিন্টার চলে।'),
                 ('ইন্টারনেট লাগবে?',
@@ -505,8 +506,8 @@ FEATURES = [
             ],
             'faq': [
                 ('What is the price of POS software in Bangladesh?',
-                 'SellPunch POS is in the Free plan too (up to 20 products). For more products or staff it starts at BDT 499 '
-                 'a month, first 30 days free — and the same price includes an online store, '
+                 'SellPunch POS starts at BDT 499 a month (BDT 5,000 a year), first 30 days free — no one-time licence to buy, '
+                 'and the same price includes an online store, '
                  'orders and courier booking.'),
                 ('Which barcode scanner and printer work?',
                  'Any ordinary USB barcode scanner (one that types like a keyboard) and any thermal POS printer or A4 printer.'),
@@ -689,7 +690,7 @@ FEATURES = [
                 ('ইনভেন্টরি সফটওয়্যার আর POS কি আলাদা?',
                  'SellPunch-এ একসাথে — POS-এ বিক্রি, ওয়েবসাইটে অর্ডার, মাল কেনা, সব একই স্টক থেকে।'),
                 ('কতগুলো প্রোডাক্ট রাখা যায়?',
-                 'ফ্রি-তে ২০টা, Basic-এ ২০০টা, Premium-এ ১,০০০টা, Platinum-এ যত খুশি।'),
+                 'Basic-এ ২০০টা, Premium-এ (আর ৩০ দিনের ট্রায়ালে) ১,০০০টা, Platinum-এ যত খুশি।'),
                 ('পুরনো স্টক একসাথে তোলা যায়?',
                  'হ্যাঁ, CSV ফাইল থেকে অনেক প্রোডাক্ট একসাথে তোলা যায়; একটা একটা তুলতেও প্রতিটায় এক মিনিটের মতো।'),
                 ('সাপ্লায়ারের বাকি রাখা যায়?',
@@ -728,7 +729,7 @@ FEATURES = [
                 ('Are inventory and POS separate?',
                  'Not in SellPunch — POS sales, website orders and purchases all use the same stock.'),
                 ('How many products can I add?',
-                 '20 on Free, 200 on Basic, 1,000 on Premium and unlimited on Platinum.'),
+                 '200 on Basic, 1,000 on Premium (and in the 30-day trial) and unlimited on Platinum.'),
                 ('Can I add my existing stock?',
                  'Yes, import many products at once from a CSV file, or add each in about a minute.'),
                 ('Can I track supplier dues?',
@@ -894,7 +895,7 @@ INDUSTRIES = [
             'nav': 'নতুন ব্যবসা শুরু',
             'title': 'অনলাইন ব্যবসা শুরু করবেন? ওয়েবসাইট, অর্ডার, ডেলিভারি — এক জায়গায়',
             'description': 'নতুন অনলাইন ব্যবসা শুরু করতে যা লাগে: ১ মিনিটে নিজের ওয়েবসাইট, ক্যাশ অন ডেলিভারি, কুরিয়ার বুকিং, '
-                           'অর্ডারের SMS আর লাভের হিসাব। ফ্রিতে শুরু করুন।',
+                           'অর্ডারের SMS আর লাভের হিসাব। ৩০ দিন ফ্রি।',
             'h1': '<em>অনলাইন ব্যবসা শুরু</em> করতে চান? প্রথম দিন থেকেই গোছানো দোকান',
             'lead': 'প্রোডাক্ট ঠিক করেছেন, Facebook পেজও আছে বা খুলবেন — এবার দরকার এমন একটা জায়গা যেখানে কাস্টমার নিজে দেখে '
                     'অর্ডার করবে, আর আপনি অর্ডার, ডেলিভারি আর টাকার হিসাব এক জায়গায় দেখবেন। SellPunch-এ সেটা ১ মিনিটে চালু হয়, '
@@ -929,8 +930,8 @@ INDUSTRIES = [
                  'Facebook পেজ আর নিজের ওয়েবসাইট। ডেলিভারির জন্য একটা কুরিয়ারের মার্চেন্ট অ্যাকাউন্ট। SellPunch-এ ওয়েবসাইট, '
                  'অর্ডার, কুরিয়ার বুকিং, কাস্টমারকে SMS আর হিসাব এক জায়গায় পাবেন।'),
                 ('শুরুতে কত টাকা লাগবে?',
-                 'SellPunch ফ্রি প্যাকেজে শুরু করা যায় (২০টা প্রোডাক্ট, মাসে ৫০টা অর্ডার); বাড়লে মাসে ৪৯৯ টাকা থেকে, প্রথম '
-                 '৩০ দিন Premium ফ্রি — ডোমেইন বা হোস্টিং আলাদা কিনতে হয় না। বাকি খরচ '
+                 'SellPunch-এ প্রথম ৩০ দিন Premium-এর সব সুবিধা ফ্রি, তারপর মাসে ৪৯৯ টাকা থেকে — ডোমেইন বা হোস্টিং আলাদা '
+                 'কিনতে হয় না। বাকি খরচ '
                  'আপনার প্রোডাক্ট, প্যাকেজিং আর বিজ্ঞাপনের।'),
                 ('শুধু Facebook পেজ দিয়ে ব্যবসা করলে সমস্যা কী?',
                  'পেজে প্রোডাক্ট খুঁজতে কাস্টমারকে পোস্ট ঘাঁটতে হয়, প্রতিটা দাম ইনবক্সে বলতে হয়, আর অর্ডার খাতায় লিখে রাখতে হয়। '
@@ -948,7 +949,7 @@ INDUSTRIES = [
             'nav': 'Starting a business',
             'title': 'Start an Online Business in Bangladesh — Website, Orders, Delivery',
             'description': 'Start an online business in Bangladesh: your website in 1 minute, cash on delivery, courier booking, '
-                           'order SMS and profit tracking. Start free.',
+                           'order SMS and profit tracking. 30 days free.',
             'h1': 'Want to <em>start an online business</em>? Be organised from day one',
             'lead': 'You have your products, and a Facebook page or the plan to open one. Now you need a place where customers '
                     'browse and order on their own, and where you see orders, deliveries and money in one place. On SellPunch '
@@ -984,8 +985,8 @@ INDUSTRIES = [
                  'page and your own website — plus a courier merchant account for delivery. SellPunch gives you the website, orders, '
                  'courier booking, customer SMS and accounts in one place.'),
                 ('How much money do I need to start?',
-                 'You can start on SellPunch\'s Free plan (20 products, 50 orders a month); as you grow, plans start at BDT 499 '
-                 'a month with the first 30 days of Premium free — no separate domain or hosting. The rest '
+                 'SellPunch gives you every Premium feature free for the first 30 days, then plans start at BDT 499 a month — '
+                 'no separate domain or hosting. The rest '
                  'is your products, packaging and ads.'),
                 ('What is wrong with selling only through a Facebook page?',
                  'On a page, customers scroll through posts to find products, ask every price in the inbox, and orders get written '
@@ -1306,8 +1307,8 @@ INDUSTRIES = [
             ],
             'faq': [
                 ('ঘরে বসে অনলাইন ব্যবসা শুরু করতে কত টাকা লাগে?',
-                 'SellPunch-এর ফ্রি প্যাকেজে ওয়েবসাইট খোলা যায় — ২০টা প্রোডাক্ট, মাসে ৫০টা অর্ডার। বেশি লাগলে মাসে ৪৯৯ টাকা '
-                 'থেকে, প্রথম ৩০ দিন ফ্রি। আলাদা ডোমেইন বা হোস্টিং লাগে না।'),
+                 'SellPunch-এ প্রথম ৩০ দিন ওয়েবসাইটসহ Premium-এর সব সুবিধা ফ্রি, তারপর মাসে ৪৯৯ টাকা থেকে। আলাদা ডোমেইন '
+                 'বা হোস্টিং লাগে না।'),
                 ('ট্রেড লাইসেন্স ছাড়া ওয়েবসাইট খোলা যায়?',
                  'SellPunch-এ সাইনআপের জন্য ট্রেড লাইসেন্স লাগে না; ব্যবসা বড় হলে আইন অনুযায়ী লাইসেন্স করে নেওয়া ভালো।'),
                 ('কম্পিউটার না থাকলে চলবে?',
@@ -1332,8 +1333,8 @@ INDUSTRIES = [
             ],
             'faq': [
                 ('How much does it cost to start an online business from home?',
-                 'SellPunch\'s Free plan includes a website — 20 products, 50 orders a month. For more, plans start at BDT 499 a '
-                 'month, first 30 days free. No domain or hosting to buy.'),
+                 'SellPunch gives you a website and every Premium feature free for the first 30 days, then plans start at '
+                 'BDT 499 a month. No domain or hosting to buy.'),
                 ('Can I open a website without a trade licence?',
                  'Signing up to SellPunch does not need a trade licence; as the business grows, getting one under the law is wise.'),
                 ('Do I need a computer?',

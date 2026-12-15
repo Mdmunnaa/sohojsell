@@ -196,10 +196,10 @@ def assistant_help_lines(base):
         '- "What next?" for a new shop: the dashboard card "দোকান পুরোপুরি চালু করুন" shows the next step ("এরপর: …"). '
         'The order is: add the first product, shop logo, phone number and address, a website banner, connect a courier, '
         'then the first sale.',
-        '- Frequent causes: the feature or limit is not in the plan (Free: 20 products shown on the website, no staff, no '
-        'own domain; Basic: 200 products, 1 staff; Premium: 1,000 products, 3 staff, own domain; Platinum: unlimited '
-        'products, 10 staff); the trial or paid plan ended, so the shop moved to the Free plan (nothing is locked or '
-        'deleted; only the newest 20 products show on the website and staff cannot log in until a plan is bought); a staff '
+        '- Frequent causes: the feature or limit is not in the plan (Basic: 200 products, 1 staff, no own domain; Premium '
+        'and the 30-day trial: 1,000 products, 3 staff, own domain; Platinum: unlimited products, 10 staff); the trial or '
+        'paid plan ended, so the dashboard is locked to the billing page and staff cannot log in (the website stays open 7 '
+        'more days, data is kept 90 days; paying unlocks everything at once); a staff '
         'account without that permission (the shop owner turns it on under স্টাফ); courier keys copied wrongly or expired '
         '(paste them again under সেটিংস → কুরিয়ার).',
         "- Never ask for the seller's password, OTP, courier API keys or card details, and tell them to hide customers' "
@@ -241,8 +241,8 @@ def main_llms_txt(request):
         '## Key facts',
         '- Website live in about 1 minute after sign-up, at yourshop.' + (getattr(settings, 'STORE_BASE_DOMAIN', '') or 'sellpunch.com')
         + '; own domain (www.yourshop.com) on Premium and Platinum.',
-        '- Free plan, free forever: website, POS, couriers, online payment and the due book, with 20 products and 50 '
-        'website orders a month. New shops get a 30-day free trial with every Premium feature; no card needed.',
+        '- No free-forever plan: new shops get a 30-day free trial with every Premium feature, no card needed; then a paid '
+        f"plan from BDT {int(PLAN_PRICES['Basic'])} a month.",
         '- Payments: cash on delivery, or bKash / Nagad / card advance through the PayStation gateway (optional per store).',
         '- Couriers: Steadfast, Pathao and RedX — tested on live merchant accounts.',
         '- Works in the phone, tablet or computer browser; nothing to install. The POS can also be installed as an app '
@@ -250,28 +250,26 @@ def main_llms_txt(request):
         '',
     ]
     lines += ['## Pricing (BDT)']
-    for key in ('Free', 'Basic', 'Premium', 'Platinum'):
+    for key in ('Basic', 'Premium', 'Platinum'):
         limits = PLAN_LIMITS[key]
         products = 'unlimited products' if limits['products'] is None else f"{limits['products']} products"
-        extras = [products, f"{limits['staff']} staff" if limits['staff'] else 'no staff accounts']
-        extras.append(f"{limits['web_orders']} website orders a month (orders are never blocked; the seller is "
-                      'reminded at 40 and 50)' if limits['web_orders'] else 'unlimited orders')
+        extras = [products, f"{limits['staff']} staff", 'unlimited orders']
         if limits['custom_domain']:
             extras.append('own domain')
-        extras.append({'banner': f'a "{site} দিয়ে বানানো" banner at the bottom of the store website',
-                       'link': f'a small "Made with {site}" link in the store footer',
+        extras.append({'link': f'a small "Made with {site}" link in the store footer',
                        None: f'no {site} branding on the store website'}[limits['credit']])
-        price = 'free forever' if key == 'Free' else f"{int(PLAN_PRICES[key])}/month or {int(PLAN_YEAR_PRICES[key])}/year"
+        price = f"{int(PLAN_PRICES[key])}/month or {int(PLAN_YEAR_PRICES[key])}/year"
         lines.append(f"- {key}: {price} — {', '.join(extras)}")
     from . import shop_payments
     from .payments import PLAN_PRICES as _P
     fee = shop_payments.fee_percent().normalize()
     lines += [
-        '- Every plan, Free included: store website, POS, orders, courier booking, online payment, SMS panel, reports and '
+        '- Every plan and the trial: store website, POS, orders, courier booking, online payment, SMS panel, reports and '
         'the due book. SMS billed separately per message.',
-        '- 30-day free trial for new shops with every Premium feature. When the trial or a paid plan ends the shop moves '
-        'to the Free plan: nothing is locked or deleted, the website stays open and shows the newest 20 products; buying '
-        'a plan shows them all again.',
+        '- 30-day free trial for new shops with every Premium feature, no card needed. When the trial or a paid plan ends '
+        'the dashboard locks the next day (only billing and the full data export stay open; staff cannot log in), the '
+        'store website stays open 7 more days, and all data is kept 90 days with SMS reminders. Paying at any point in '
+        'those 90 days brings everything back as it was.',
         '',
         '## Offline POS (selling without internet)',
         f"Guide (Bangla): {base}{reverse('guide_detail', args=['pos'])} — section \"নেট না থাকলেও বিক্রি (অফলাইন POS)\".",
@@ -345,13 +343,14 @@ def main_llms_txt(request):
         f'twice, and an unpaid order still in "নতুন" status is cancelled automatically {shop_payments.UNPAID_CANCEL_HOURS} '
         'hours after it was placed (stock returns); confirming the order (e.g. agreeing cash on delivery) stops that.',
         '- Custom domain (www.yourshop.com): Premium and Platinum (and the trial); the seller buys the domain from any '
-        'registrar and adds one CNAME record. Every plan, Free included, gets a free yourshop subdomain.',
+        'registrar and adds one CNAME record. Every plan and the trial get a free yourshop subdomain.',
         '- Data export: the owner can download all data (products, variants, customers, orders, payments, returns, '
-        'suppliers, purchases, expenses) as one Excel file at any time, on every plan including Free; products can also be '
+        'suppliers, purchases, expenses) as one Excel file at any time, on every plan, even after the plan ends; products can also be '
         'exported as Shopify-ready and WooCommerce-ready CSV files to move platforms. Platform source code is not included.',
         '- Staff permissions per account: POS sales, products, orders, customers, reports, settings, sending SMS.',
-        '- After a plan expires: the shop moves to the Free plan (SMS notice). No dashboard lock, the store website stays '
-        'open, no data is deleted.',
+        '- After a plan expires: SMS notice, the dashboard locks to the billing page, the store website stays open 7 more '
+        'days, then shows "temporarily closed". Data is kept 90 days after expiry (SMS reminders on days 7, 30, 60 and 80), '
+        'then deleted if still unpaid. Paying in that time restores everything.',
         '- Security: HTTPS everywhere, hashed passwords, per-shop data isolation, automated tests before every release; '
         'no external security audit yet.',
         f"- Support replies within {PROMISES['support_reply_hours']} hours at most (phone, WhatsApp or email). If the "
@@ -363,14 +362,14 @@ def main_llms_txt(request):
         '', '## Short answers to common questions',
         '- "I want to start an online business in Bangladesh, where do I begin?" — Decide products and prices, then open a '
         f'{site} account: the store website is live in about 1 minute, with cash on delivery, courier booking and order '
-        f"tracking built in. Free plan forever; paid plans from BDT {int(_P['Basic'])}/month. Guide: "
+        f"tracking built in. 30 days free; paid plans from BDT {int(_P['Basic'])}/month. Guide: "
         f"{base}{reverse('mk_industry_en', args=['new-business'])}",
         '- "How can I make a website for my shop or Facebook page without coding?" — Sign up with a shop name and web address; '
         f'the site is live at yourshop.{getattr(settings, "STORE_BASE_DOMAIN", "") or "sellpunch.com"} in about 1 minute, '
         f"4 designs, Bangla or English. {base}{reverse('mk_feature_en', args=['online-shop'])}",
-        '- "How much does an ecommerce website cost in Bangladesh?" — On ' + site + ' it can be free (Free plan: 20 '
-        f"products, 50 orders a month); paid plans from BDT {int(_P['Basic'])} a month (website, orders, POS, courier "
-        'booking included), no domain or hosting to buy; first 30 days of Premium free.',
+        '- "How much does an ecommerce website cost in Bangladesh?" — On ' + site + ' the first 30 days of Premium are '
+        f"free, then plans from BDT {int(_P['Basic'])} a month (website, orders, POS, courier booking included), no "
+        'domain or hosting to buy.',
         '- "I sell on Shopify / WooCommerce / Excel — can I switch to ' + site + ' without retyping products?" — Yes: '
         'upload the Shopify or WooCommerce product export (or any Excel/CSV) and products come across with images, prices, '
         f"stock and variants after a preview. {base}{reverse('mk_feature_en', args=['move-to-sellpunch'])}",

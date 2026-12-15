@@ -23,7 +23,7 @@ import random
 
 from .models import (Shop, Product, Category, Order, OrderItem, Customer, MasterSetting, Banner, MessengerContact,
                      SaleReturnItem, StorefrontOrderItem)
-from . import backups, plans, product_media
+from . import backups, plans, product_media, retention
 from .plans import (
     can_add_staff, has_custom_domain, has_facebook, plan_label, product_limit, products_remaining,
     staff_limit, storefront_is_open, upgrade_message,
@@ -43,7 +43,6 @@ EN_TO_BN_DIGITS = str.maketrans('0123456789', '০১২৩৪৫৬৭৮৯')
 # LANDING PAGE
 # ============================================================
 HOME_PLAN_TEXT = {      # প্যাকেজের ছোট পরিচয়: বাংলা, ইংরেজি হোমপেজের জন্য
-    'Free': ('শুরু করার জন্য, সবসময় ফ্রি', 'To get started, free forever'),
     'Basic': ('একা চালানো ছোট দোকান', 'For a small shop run by one person'),
     'Premium': ('বাড়তে থাকা অনলাইন ব্যবসা', 'For a growing online business'),
     'Platinum': ('ব্র্যান্ড আর বড় দোকান', 'For brands and bigger shops'),
@@ -55,14 +54,14 @@ def plan_cards(lang='bn'):
     from .payments import PLAN_PRICES, PLAN_YEAR_PRICES
     from .plans import PLAN_LIMITS
     cards = []
-    for key in ('Free', 'Basic', 'Premium', 'Platinum'):
+    for key in ('Basic', 'Premium', 'Platinum'):
         limits = PLAN_LIMITS[key]
-        month = int(PLAN_PRICES.get(key, 0))
-        year = int(PLAN_YEAR_PRICES.get(key, 0))
+        month = int(PLAN_PRICES[key])
+        year = int(PLAN_YEAR_PRICES[key])
         cards.append({
             'key': key, 'tagline': HOME_PLAN_TEXT[key][1 if lang == 'en' else 0], 'popular': key == 'Premium',
-            'free': key == 'Free', 'month': month, 'year': year, 'year_per_month': int(year / 12),
-            'products': limits['products'], 'staff': limits['staff'], 'web_orders': limits['web_orders'],
+            'month': month, 'year': year, 'year_per_month': int(year / 12),
+            'products': limits['products'], 'staff': limits['staff'],
             'custom_domain': limits['custom_domain'], 'credit': limits['credit'],
         })
     return cards
@@ -1014,6 +1013,8 @@ def security_page(request):
     backup_test = backups.trust_line()
     fee = str(shop_payments.fee_percent().normalize()).translate(bn)
     from .company import PROMISES
+    deletion_days_bn = str(retention.DATA_DELETION_DAYS).translate(bn)
+    grace_days_bn = str(plans.STOREFRONT_GRACE_DAYS).translate(bn)
     notice_bn, reply_bn, fix_bn = (str(PROMISES[key]).translate(bn) for key in
                                    ('shutdown_notice_days', 'support_reply_hours', 'outage_fix_hours'))
     # কেনার আগে মানুষ (আর AI) যা জানতে চায় — প্রতিটা উত্তরের পেছনে কোড আছে; যা এখনো নেই, তা লেখা হয় না
@@ -1046,8 +1047,9 @@ def security_page(request):
         ('বিকাশ বা কার্ডের তথ্য কি আপনারা রাখেন?',
          'না। পেমেন্ট হয় PayStation-এর পাতায়; আমরা শুধু লেনদেন নম্বর আর পরিমাণ পাই, যা রসিদে দেখায়।'),
         ('বিল না দিলে আমার দোকান আর তথ্যের কী হবে?',
-         'কিছুই মোছা হয় না, ড্যাশবোর্ডও লক হয় না — দোকান ফ্রি প্যাকেজে চলতে থাকে। ওয়েবসাইট চালু থাকে, শুধু নতুন ২০টা '
-         'প্রোডাক্ট দেখায়; বাকিগুলো লুকানো থাকে, আবার প্যাকেজ নিলেই সব দেখায়। যেকোনো দিন সব ডাটা নামাতে পারেন।'),
+         f'মেয়াদ শেষের পরদিন থেকে ড্যাশবোর্ড বন্ধ থাকে, ওয়েবসাইট আরও {grace_days_bn} দিন চালু থাকে। সব তথ্য রাখা হয় মেয়াদ শেষের '
+         f'পর {deletion_days_bn} দিন — এর মধ্যে প্যাকেজ নিলে সব আগের মতো ফিরে আসে, আর যেকোনো দিন সব ডাটা নামাতে পারেন। '
+         'মোছার আগে কয়েকবার SMS যায়।'),
         ('অ্যাকাউন্ট পুরো মুছে ফেলতে চাইলে?',
          format_html('আগে সব ডাটা নামিয়ে নিন, তারপর <a href="{}">মুছে ফেলার নিয়ম</a> অনুযায়ী অনুরোধ করুন।',
                      reverse('data_deletion'))),
@@ -1062,7 +1064,8 @@ def security_page(request):
     return render(request, 'store/security.html', {
         'backup_test': backup_test,
         'status_page': getattr(dj_settings, 'STATUS_PAGE_URL', ''),
-        'free_products_bn': str(plans.PLAN_LIMITS['Free']['products']).translate(bn),
+        'grace_days_bn': grace_days_bn,
+        'deletion_days_bn': deletion_days_bn,
         'faq': faq, 'faq_ld': faq_ld,
     })
 
@@ -1559,7 +1562,7 @@ def storefront_product_detail(request, shop_slug, product_id):
     product = get_object_or_404(Product.objects.select_related('category'), id=product_id, shop=shop,
                                 is_active=True)
     if not plans.shown_on_storefront(shop, product.id):
-        # প্যাকেজের সীমার বাইরের পুরনো প্রোডাক্ট (ফ্রি-তে নতুন ২০টা দেখায়) — পুরনো লিংকে এলে দোকানের হোমে
+        # প্যাকেজের সীমার বাইরের পুরনো প্রোডাক্ট (ছোট প্যাকেজে নতুনগুলো দেখায়) — পুরনো লিংকে এলে দোকানের হোমে
         return redirect(storefront_link(shop, request=request))
     _track_storefront_view(request, shop, product)
 
@@ -2183,9 +2186,8 @@ def add_edit_staff(request, staff_id=None):
     if staff_profile is None and not can_add_staff(shop):
         # নতুন স্টাফ যোগের সময় প্যাকেজের সীমা দেখা হয় (এডিট সবসময় চলবে)
         limit = staff_limit(shop)
-        messages.error(request, (f"আপনার প্যাকেজে সর্বোচ্চ {limit} জন স্টাফ রাখা যায়। " if limit else
-                                 "ফ্রি প্যাকেজে স্টাফ অ্যাকাউন্ট নেই। ")
-                       + "স্টাফ যোগ করতে প্যাকেজ ও বিল থেকে প্যাকেজ বড় করুন।")
+        messages.error(request, f"আপনার প্যাকেজে সর্বোচ্চ {limit} জন স্টাফ রাখা যায়। "
+                                "স্টাফ যোগ করতে প্যাকেজ ও বিল থেকে প্যাকেজ বড় করুন।")
         return redirect('staff_list')
 
     if request.method == 'POST':
@@ -2284,10 +2286,16 @@ def billing_page(request):
         'payment_history': payment_history,
         'online_payment_available': online_payment_available(shop),
         'plan_key': plans.effective_plan(shop),
-        'plan_end': plans.subscription_end(shop) if plans.effective_plan(shop) != plans.FREE_PLAN else None,
+        'plan_end': plans.subscription_end(shop),
         'plan_cards': plan_cards(),
         'hidden_products': plans.hidden_product_count(shop),
-        'web_orders': plans.web_orders_this_month(shop),
+        # মেয়াদ শেষ: ড্যাশবোর্ড লক, ওয়েবসাইট কবে পর্যন্ত, তথ্য কবে পর্যন্ত (store/plans.py, store/retention.py)
+        'locked': plans.is_locked(shop),
+        'storefront_open': plans.storefront_is_open(shop),
+        'storefront_closes_on': plans.storefront_closes_on(shop),
+        'deletion': retention.deletion_notice(shop),
+        'deletion_days': retention.DATA_DELETION_DAYS,
+        'grace_days': plans.STOREFRONT_GRACE_DAYS,
         'is_owner': shop.user_id == request.user.id,
         'paystation_sandbox': paystation.current_environment() == 'sandbox',
         'online_payments': shop.online_payments.all()[:10],

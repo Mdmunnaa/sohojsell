@@ -6,7 +6,7 @@
 লেখা সাদা .md ফাইলে: store/blog_content/<slug>.md (বাংলা, সবসময়) আর store/blog_content/en/<slug>.md (ইংরেজি, থাকলে)।
   - শুরুতে `<!-- meta title: … description: … -->` — Google-এর <title> আর meta description।
   - প্রথম `# ` লাইন পাতার H1।
-  - একা এক লাইনে `[[cta]]` — সেখানে "ফ্রিতে দোকান খুলুন" বাক্স বসে।
+  - একা এক লাইনে `[[cta]]` — সেখানে "৩০ দিন ফ্রি শুরু করুন" বাক্স বসে।
   - `> **খেয়াল রাখুন:**` / `> **টিপস:**` (ইংরেজিতে `> **Note:**` / `> **Tip:**`) — রঙিন বাক্স (গাইডের মতো)।
   - "## প্রশ্ন ও উত্তর" (ইংরেজিতে "## Frequently asked questions")-এর নিচের "### প্রশ্ন" — Google-এর FAQPage।
 
@@ -26,19 +26,19 @@ FAQ_HEADING = {'bn': 'প্রশ্ন ও উত্তর', 'en': 'Frequently
 
 # ক্রমটাই ব্লগের তালিকার ক্রম। features = যে ফিচার বা ব্যবসার ধরনের পাতায় (slug) এই লেখার লিংক দেখাবে।
 POSTS = [
-    {'slug': 'ecommerce-website-price-bangladesh', 'icon': 'bi-cash-stack', 'date': '2026-12-02', 'updated': '2026-12-02',
+    {'slug': 'ecommerce-website-price-bangladesh', 'icon': 'bi-cash-stack', 'date': '2026-12-02', 'updated': '2026-12-15',
      'features': ['online-shop', 'facebook-page-website', 'new-business']},
-    {'slug': 'free-ecommerce-website', 'icon': 'bi-gift', 'date': '2026-12-02', 'updated': '2026-12-02',
+    {'slug': 'free-ecommerce-website', 'icon': 'bi-gift', 'date': '2026-12-02', 'updated': '2026-12-15',
      'features': ['online-shop', 'facebook-page-website', 'new-business', 'home-business', 'clothing', 'cosmetics']},
-    {'slug': 'online-business-shuru', 'icon': 'bi-rocket-takeoff', 'date': '2026-12-02', 'updated': '2026-12-02',
+    {'slug': 'online-business-shuru', 'icon': 'bi-rocket-takeoff', 'date': '2026-12-02', 'updated': '2026-12-15',
      'features': ['online-shop', 'facebook-page-website', 'courier-integration', 'new-business', 'home-business']},
-    {'slug': 'pos-software-price-bangladesh', 'icon': 'bi-upc-scan', 'date': '2026-12-02', 'updated': '2026-12-02',
+    {'slug': 'pos-software-price-bangladesh', 'icon': 'bi-upc-scan', 'date': '2026-12-02', 'updated': '2026-12-15',
      'features': ['pos-software', 'inventory', 'due-book', 'grocery', 'gadgets', 'books']},
-    {'slug': 'courier-booking-steadfast-pathao-redx', 'icon': 'bi-truck', 'date': '2026-12-02', 'updated': '2026-12-02',
+    {'slug': 'courier-booking-steadfast-pathao-redx', 'icon': 'bi-truck', 'date': '2026-12-02', 'updated': '2026-12-15',
      'features': ['courier-integration', 'online-shop', 'clothing', 'gadgets']},
     {'slug': 'fake-order-komanor-upay', 'icon': 'bi-shield-check', 'date': '2026-12-02', 'updated': '2026-12-02',
      'features': ['courier-integration', 'facebook-page-website', 'landing-page', 'clothing', 'cosmetics']},
-    {'slug': 'shopify-alternative-bangladesh', 'icon': 'bi-arrow-left-right', 'date': '2026-12-02', 'updated': '2026-12-02',
+    {'slug': 'shopify-alternative-bangladesh', 'icon': 'bi-arrow-left-right', 'date': '2026-12-02', 'updated': '2026-12-15',
      'features': ['online-shop', 'move-to-sellpunch']},
 ]
 
@@ -49,14 +49,14 @@ _CTA_RE = re.compile(r'^\[\[cta\]\]\s*$', re.M)
 _TITLE_SUFFIX_RE = re.compile(r'\s*\|\s*SellPunch\s*$')
 
 CTA = {
-    'bn': {'title': 'ফ্রিতে নিজের অনলাইন দোকান খুলুন',
+    'bn': {'title': 'আজই নিজের অনলাইন দোকান খুলুন',
            'text': '১ মিনিটে ওয়েবসাইট চালু — ক্যাশ অন ডেলিভারি, কুরিয়ার বুকিং, POS আর হিসাব সহ। ৩০ দিন Premium-এর সব সুবিধা '
-                   'ফ্রি, তারপরও ফ্রি প্যাকেজে চলতে থাকে। কার্ড লাগে না।',
-           'button': 'ফ্রিতে দোকান খুলুন', 'demo': 'আগে ডেমো দেখি'},
-    'en': {'title': 'Open your online shop for free',
+                   'ফ্রি, তারপর মাসে ৪৯৯ টাকা থেকে। কার্ড লাগে না।',
+           'button': '৩০ দিন ফ্রি শুরু করুন', 'demo': 'আগে ডেমো দেখি'},
+    'en': {'title': 'Open your online shop today',
            'text': 'Your website is live in 1 minute — with cash on delivery, courier booking, POS and accounts. Every Premium '
-                   'feature free for 30 days, then it carries on on the Free plan. No card needed.',
-           'button': 'Open your shop free', 'demo': 'See the demo first'},
+                   'feature free for 30 days, then from BDT 499 a month. No card needed.',
+           'button': 'Try it free for 30 days', 'demo': 'See the demo first'},
 }
 
 

@@ -24,7 +24,7 @@ from .models import OnlinePayment, Shop
 logger = logging.getLogger('store.payments')
 
 # দাম শুধু সার্ভারে — billing পেইজের বাটন শুধু প্যাকেজের নাম পাঠায়, টাকার অঙ্ক নয়
-# ফ্রি প্যাকেজ কেনার কিছু নেই (store/plans.py)। ডিসেম্বর ২০২৬-এর আগের Standard এখন Premium, আগের Premium এখন Platinum — দাম একই।
+# ডিসেম্বর ২০২৬-এর আগের Standard এখন Premium, আগের Premium এখন Platinum — দাম একই।
 PLAN_PRICES = {
     'Basic': Decimal('499'),
     'Premium': Decimal('999'),

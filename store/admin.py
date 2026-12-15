@@ -63,11 +63,11 @@ class PaymentRequestAdmin(admin.ModelAdmin):
                     shop.subscription_plan = obj.plan_name
                     shop.save(update_fields=['subscription_plan'])
 
-            # Approved → Rejected: plan Free-তে ফেরত (যদি SMS Recharge না হয়)
+            # Approved → Rejected: আগের ট্রায়ালে ফেরত (তার মেয়াদ পার হলে লক) — যদি SMS Recharge না হয়
             elif old_status == 'Approved' and obj.status == 'Rejected':
                 if obj.plan_name != 'SMS Recharge':
                     shop = obj.shop
-                    shop.subscription_plan = 'Free'
+                    shop.subscription_plan = 'Trial'
                     shop.save(update_fields=['subscription_plan'])
 
         super().save_model(request, obj, form, change)

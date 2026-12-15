@@ -19,12 +19,12 @@ UI = {
     'bn': {
         'home': 'হোম', 'features': 'ফিচার', 'industries': 'যে ব্যবসার জন্য', 'all_features': 'সব ফিচার',
         'start': '৩০ দিন ফ্রি শুরু করুন', 'demo': 'লাইভ ডেমো দেখুন', 'login': 'লগইন', 'pricing': 'দাম',
-        'free_start': 'ফ্রি শুরু করুন', 'menu': 'মেনু', 'other_lang': 'English', 'other_lang_code': 'en',
+        'free_start': '৩০ দিন ফ্রি শুরু করুন', 'menu': 'মেনু', 'other_lang': 'English', 'other_lang_code': 'en',
         'what_you_get': 'যা যা পাচ্ছেন', 'how': 'কীভাবে শুরু', 'how_title': '১ মিনিটে শুরু, আজই প্রথম অর্ডার',
         'faq': 'প্রশ্নোত্তর', 'faq_title': 'যা জানতে চান', 'related': 'আরও দেখুন', 'related_title': 'এর সাথে যা কাজে লাগে',
-        'price_from': 'মাসে', 'price_tail': 'টাকা থেকে · ফ্রি প্যাকেজও আছে · কার্ড লাগে না',
+        'price_from': 'মাসে', 'price_tail': 'টাকা থেকে · ৩০ দিন ফ্রি · কার্ড লাগে না',
         'see_prices': 'সব প্যাকেজের দাম', 'final_title': 'আজই নিজের দোকান খুলুন',
-        'final_text': '১ মিনিটে ওয়েবসাইট চালু। ৩০ দিন Premium-এর সব সুবিধা ফ্রি, তারপরও ফ্রি প্যাকেজে চালাতে পারেন — কার্ড লাগে না।',
+        'final_text': '১ মিনিটে ওয়েবসাইট চালু। ৩০ দিন Premium-এর সব সুবিধা ফ্রি, তারপর মাসে ৪৯৯ টাকা থেকে — কার্ড লাগে না।',
         'final_demo': 'আগে ডেমো দেখি',
         'notes': ['কার্ড লাগে না', '১ মিনিটে ওয়েবসাইট চালু', 'মোবাইল থেকেই চালানো যায়'],
         'steps': [
@@ -49,12 +49,12 @@ UI = {
     'en': {
         'home': 'Home', 'features': 'Features', 'industries': 'Who it is for', 'all_features': 'All features',
         'start': 'Start free for 30 days', 'demo': 'See the live demo', 'login': 'Log in', 'pricing': 'Pricing',
-        'free_start': 'Start free', 'menu': 'Menu', 'other_lang': 'বাংলা', 'other_lang_code': 'bn',
+        'free_start': 'Start free for 30 days', 'menu': 'Menu', 'other_lang': 'বাংলা', 'other_lang_code': 'bn',
         'what_you_get': 'What you get', 'how': 'How to start', 'how_title': 'Start in 1 minute, take your first order today',
         'faq': 'FAQ', 'faq_title': 'Questions people ask', 'related': 'See also', 'related_title': 'Works well with',
-        'price_from': 'From BDT', 'price_tail': 'a month · free plan available · no card needed',
+        'price_from': 'From BDT', 'price_tail': 'a month · free for 30 days · no card needed',
         'see_prices': 'All plan prices', 'final_title': 'Open your shop today',
-        'final_text': 'Your website is live in 1 minute. Every Premium feature free for 30 days, then keep going on the Free plan — no card needed.',
+        'final_text': 'Your website is live in 1 minute. Every Premium feature free for 30 days, then from BDT 499 a month — no card needed.',
         'final_demo': 'See the demo first',
         'notes': ['No card needed', 'Website live in 1 minute', 'Runs on your phone'],
         'steps': [

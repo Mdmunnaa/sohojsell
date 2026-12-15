@@ -28,7 +28,7 @@ def tjs(context, text, **values):
 
 @register.simple_tag
 def sf_credit(shop):
-    """{% sf_credit shop as credit %} → 'banner' (ফ্রি), 'link' (ছোট লিংক) বা None (Platinum) — store/plans.py"""
+    """{% sf_credit shop as credit %} → 'link' (ছোট লিংক) বা None (Platinum) — store/plans.py"""
     from store.plans import credit_style
     return credit_style(shop)
 

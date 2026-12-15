@@ -1,6 +1,6 @@
 <!-- meta
 title: POS Software Price in Bangladesh (2026) — What You Should Pay
-description: POS software prices in Bangladesh: from BDT 12,000 outright, or free to BDT 499/month in the cloud — plus printer and scanner costs and 10 questions to ask.
+description: POS software prices in Bangladesh: from BDT 12,000 outright, or from BDT 499/month in the cloud (30 days free) — plus printer and scanner costs and 10 questions to ask.
 -->
 # POS Software Price in Bangladesh (2026) — What You Should Pay
 
@@ -10,7 +10,7 @@ POS software replaces the notebook and calculator at your counter: billing, rece
 
 | | Buy once (desktop) | Monthly (cloud) |
 |---|---|---|
-| Price | bdstall: small-shop POS from BDT 12,000; BDT 50,000+ for large businesses | Varies; SellPunch has a Free plan and plans from BDT 499 a month |
+| Price | bdstall: small-shop POS from BDT 12,000; BDT 50,000+ for large businesses | Varies; SellPunch is free for 30 days, then from BDT 499 a month |
 | Where it runs | Usually one computer | Computer, tablet or phone — anywhere |
 | Checking sales | At the shop computer | From home on your phone |
 | If the computer dies | Data at risk without backups | Data is online |
@@ -48,7 +48,6 @@ From Bangladeshi online stores in 2026:
 |---|---|---|
 | Buy-once POS | BDT 12,000 + yearly service charge (if any) | BDT 12,000+ |
 | SellPunch Basic | BDT 499 × 36 (or BDT 5,000 × 3 yearly) | BDT 17,964 (BDT 15,000 yearly) |
-| SellPunch Free | Up to 20 products | BDT 0 |
 
 On numbers alone a one-time POS can look cheaper, but the monthly plan also includes an online store website, orders, courier booking and a due book — which you would buy separately with a desktop POS.
 
@@ -70,7 +69,7 @@ Details: [POS software](/en/features/pos-software/).
 
 ### What is the price of POS software in Bangladesh?
 
-According to bdstall, small-shop POS software starts around BDT 12,000 and large-business systems at BDT 50,000 or more — usually bought outright, often with a yearly service charge. In the cloud, SellPunch's Free plan covers up to 20 products, and plans start at BDT 499 a month, with the first 30 days free.
+According to bdstall, small-shop POS software starts around BDT 12,000 and large-business systems at BDT 50,000 or more — usually bought outright, often with a yearly service charge. In the cloud, SellPunch plans start at BDT 499 a month (BDT 5,000 a year), with the first 30 days free.
 
 ### Do I need a computer?
 

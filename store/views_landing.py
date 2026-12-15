@@ -138,8 +138,9 @@ def storefront_landing(request, shop_slug, slug):
     if page is None:
         raise Http404
     product = page.product
-    from .plans import shown_on_storefront
-    if not page.is_active or not product.is_active or not shown_on_storefront(shop, product.id):
+    from .plans import shown_on_storefront, storefront_is_open
+    if (not page.is_active or not product.is_active or not shown_on_storefront(shop, product.id)
+            or not storefront_is_open(shop)):          # মেয়াদ শেষের ৭ দিন পর বন্ধ — দোকানের হোমে "সাময়িক বন্ধ" দেখায়
         return redirect(storefront_link(shop, request=request))
     LandingPage.objects.filter(pk=page.pk).update(views=F('views') + 1)
     reviews.attach([product])

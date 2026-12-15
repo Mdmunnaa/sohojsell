@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>স্টাফ অ্যাকাউন্ট এখন বন্ধ — {{ site.name }}</title>
+<title>দোকানের প্যাকেজের মেয়াদ শেষ — {{ site.name }}</title>
 {% include 'store/partials/brand_head.html' %}
 {% include 'store/partials/fonts.html' with hind=1 %}
 <style>
@@ -16,8 +16,8 @@ h1{font-size:22px;margin:16px 0 8px}p{color:#3B3F55;line-height:1.7;margin:0 0 2
 <body>
 <div class="box">
   <img src="{% static 'brand/sellpunch-logo.svg' %}" alt="{{ site.name }}" style="height:30px">
-  <h1>স্টাফ অ্যাকাউন্ট এখন বন্ধ</h1>
-  <p>"{{ shop.name }}" এখন ফ্রি প্যাকেজে চলছে, আর ফ্রি প্যাকেজে স্টাফ অ্যাকাউন্ট নেই। দোকানের মালিক প্যাকেজ নিলে আপনি আগের মতোই এই নম্বর আর পাসওয়ার্ডে ঢুকতে পারবেন — আপনার অ্যাকাউন্ট মোছা হয়নি।</p>
+  <h1>দোকানের প্যাকেজের মেয়াদ শেষ</h1>
+  <p>"{{ shop.name }}"-এর প্যাকেজের মেয়াদ শেষ, তাই ড্যাশবোর্ড এখন বন্ধ। দোকানের মালিক বিল দিলেই আপনি আগের মতো এই নম্বর আর পাসওয়ার্ডে ঢুকতে পারবেন — আপনার অ্যাকাউন্ট মোছা হয়নি।</p>
   <form method="post" action="{% url 'logout' %}">{% csrf_token %}
     <button type="submit" class="btn">লগআউট</button>
   </form>
