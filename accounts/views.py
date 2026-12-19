@@ -44,6 +44,14 @@ def signup(request):
         if _rate_limited('signup', request, limit=20, window_seconds=3600):
             messages.error(request, 'অনেকবার চেষ্টা হয়েছে। এক ঘণ্টা পর আবার চেষ্টা করুন।')
             return render(request, 'accounts/signup.html', {'form': form}, status=429)
+        just_made = _just_signed_up(request.POST)
+        if just_made is not None:
+            # আগের চাপে অ্যাকাউন্ট তৈরি হয়েছিল, কিন্তু উত্তরটা পথে হারিয়ে গেছে (নেট বা সার্ভার এক মুহূর্ত কেটে গেলে)।
+            # একই নম্বর-পাসওয়ার্ড-সাবডোমেইনে আবার চাপলে "নম্বর আগে থেকেই আছে" না দেখিয়ে সোজা ড্যাশবোর্ডে।
+            login(request, just_made, backend='django.contrib.auth.backends.ModelBackend')
+            messages.success(request, f"স্বাগতম! {just_made.shop.name}-এর অ্যাকাউন্ট তৈরি হয়েছে, "
+                                      "৩০ দিন Premium-এর সব সুবিধা ফ্রি।")
+            return redirect('dashboard')
         if form.is_valid():
             data = form.cleaned_data
             try:
@@ -63,6 +71,30 @@ def signup(request):
                 return redirect('dashboard')
 
     return render(request, 'accounts/signup.html', {'form': form})
+
+
+JUST_SIGNED_UP_MINUTES = 30
+
+
+def _just_signed_up(data):
+    """
+    এইমাত্র (৩০ মিনিটের মধ্যে) একই নম্বর, পাসওয়ার্ড আর সাবডোমেইনে খোলা দোকানের মালিক — নাহলে None।
+    পাসওয়ার্ড মিললে তবেই, তাই অন্যের নম্বর দিয়ে কেউ ঢুকতে পারে না; পুরনো অ্যাকাউন্টের জন্য লগইন পাতাই।
+    """
+    import datetime
+    from django.utils import timezone
+    from .forms import normalize_bd_mobile
+    phone = normalize_bd_mobile(data.get('phone', '') or '')
+    password = data.get('password', '')
+    subdomain = normalize(data.get('subdomain', '') or '')
+    if not phone or not password or not subdomain:
+        return None
+    user = User.objects.filter(phone_number=phone, is_active=True,
+                               date_joined__gte=timezone.now() - datetime.timedelta(minutes=JUST_SIGNED_UP_MINUTES)).first()
+    if user is None or not user.check_password(password):
+        return None
+    shop = Shop.objects.filter(user=user, slug=subdomain).first()
+    return user if shop is not None else None
 
 
 @require_GET

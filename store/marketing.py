@@ -547,6 +547,9 @@ FEATURES = [
                  'যে নম্বর আগে পার্সেল ফেরত দিয়েছে, পাঠানোর আগেই অর্ডারের পাশে দেখবেন।'),
             ],
             'faq': [
+                ('Steadfast বুকিং কী, কীভাবে করে?',
+                 'পার্সেলের তথ্য — কাস্টমারের নাম, নম্বর, ঠিকানা আর কত টাকা তুলবে — কুরিয়ারকে দেওয়াই বুকিং। Steadfast-এর মার্চেন্ট '
+                 'প্যানেলে হাতে লিখে করা যায়, বা SellPunch-এ API Key বসিয়ে অর্ডার থেকে এক ক্লিকে — রাইডার এসে পার্সেল নিয়ে যায়।'),
                 ('কোন কোন কুরিয়ারের সাথে কাজ করে?',
                  'Steadfast, Pathao আর RedX। তিনটাই আসল মার্চেন্ট অ্যাকাউন্টে পার্সেল বুক করে পরীক্ষা করা।'),
                 ('কুরিয়ারের চার্জ কি SellPunch নেয়?',
@@ -580,6 +583,10 @@ FEATURES = [
                  'Numbers that returned parcels before are flagged next to the order before you ship.'),
             ],
             'faq': [
+                ('What is Steadfast booking?',
+                 'Booking means giving the courier one parcel\'s details — the customer\'s name, phone, address and the cash to '
+                 'collect — so a rider picks it up. You can type it into the Steadfast merchant panel, or add your API key to '
+                 'SellPunch and book with one click from the order.'),
                 ('Which couriers does it work with?',
                  'Steadfast, Pathao and RedX — all three tested by booking parcels on live merchant accounts.'),
                 ('Does SellPunch take a courier fee?',
@@ -783,7 +790,7 @@ FEATURES = [
         },
         'en': {
             'nav': 'Landing pages',
-            'title': 'Landing Page Builder for Facebook Ads — One-Product Sales Pages',
+            'title': 'Facebook Landing Page Creator — Sales Pages for Facebook Ads',
             'description': 'A sales page for one product: headline, benefits, offer and an order form on the same page. Use it in '
                            'Facebook ads and see views and orders. 30 days free.',
             'h1': '<em>Landing pages</em> for Facebook ads — no developer, in minutes',
