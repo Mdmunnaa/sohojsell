@@ -36,6 +36,7 @@ def demo_start(request):
     if not demo.is_demo_user(request.user):
         # স্বাগত বার্তা আলাদা নোটিফিকেশনে না — ড্যাশবোর্ডের উপরের হলুদ "লাইভ ডেমো" ফিতায় একই কথা সবসময় লেখা থাকে
         login(request, shop.user, backend='django.contrib.auth.backends.ModelBackend')
+        demo.start_session(request)      # ১ ঘণ্টা পর নিজে থেকে লগআউট (store/demo.py)
     return redirect(destination)
 
 

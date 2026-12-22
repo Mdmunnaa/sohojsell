@@ -35,6 +35,9 @@ RESET_AFTER = timedelta(hours=24)
 HISTORY_DAYS = 90
 PHOTO_DIR = Path(__file__).resolve().parent / 'demo' / 'photos'
 BLOCKED_MESSAGE = 'ডেমোতে এটা বদলানো যায় না। নিজের দোকান খুললে সবকিছু করতে পারবেন।'
+SESSION_LENGTH = timedelta(hours=1)      # ডেমোতে ঢোকার ১ ঘণ্টা পর নিজে থেকে লগআউট, লগআউট না চাপলেও
+SESSION_KEY = 'demo_until'                # সেশনে: কখন শেষ (Unix সেকেন্ড)
+ENDED_MESSAGE = 'ডেমোর ১ ঘণ্টা শেষ হয়েছে, তাই লগআউট করা হয়েছে। আবার দেখতে চাইলে "লাইভ ডেমো" চাপুন।'
 ZERO = Decimal('0')
 LAST_ERROR = ''          # শেষবার ডেমো বানাতে গিয়ে কী ভুল হয়েছিল (মাস্টারকে দেখানোর জন্য)
 
@@ -953,14 +956,60 @@ def is_blocked(request):
     return request.POST.get('action') == 'delete'
 
 
+# ============================================================
+# ডেমোর সেশন — ১ ঘণ্টা
+# ============================================================
+def start_session(request):
+    """
+    ডেমোতে ঢোকার সময় ডাকা হয়: সেশন ঠিক ১ ঘণ্টা পর শেষ। ব্রাউজারের কুকিও তখন মুছে যায়, আর সার্ভারও
+    DemoGuardMiddleware-এ মিলিয়ে দেখে — তাই ট্যাব খোলা রেখে গেলেও, অন্য ডিভাইসে কুকি নিয়ে গেলেও ১ ঘণ্টার বেশি চলে না।
+    """
+    until = timezone.now() + SESSION_LENGTH
+    request.session[SESSION_KEY] = int(until.timestamp())
+    request.session.set_expiry(until)      # নির্দিষ্ট সময় — পরে সেশন বদলালেও মেয়াদ বাড়ে না
+
+
+def seconds_left(request):
+    """ডেমো সেশনের আর কত সেকেন্ড বাকি। এই নিয়মের আগে ঢোকা সেশনে সময় বসানো ছিল না — তাদের ১ ঘণ্টা এখন থেকে।"""
+    until = request.session.get(SESSION_KEY)
+    if not isinstance(until, int):
+        start_session(request)
+        until = request.session[SESSION_KEY]
+    return until - int(timezone.now().timestamp())
+
+
+def _impersonating(request):
+    from .hq import impersonation
+    return impersonation(request) is not None
+
+
 class DemoGuardMiddleware:
-    """ডেমো সেলার হিসেবে ঢুকে থাকলে ক্ষতিকর বা ডেমো-ভাঙা কাজগুলো আটকে দেয়।"""
+    """
+    ডেমো সেলার হিসেবে ঢুকে থাকলে: ১ ঘণ্টা পার হলে লগআউট, আর ক্ষতিকর বা ডেমো-ভাঙা কাজগুলো আটকে দেয়।
+    Master HQ থেকে ডেমো দোকানে ঢুকলে (impersonation) ঘণ্টার হিসাব নেই — মাস্টারের নিজের সেশন ভাঙবে না।
+    """
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        if is_demo_user(getattr(request, 'user', None)) and is_blocked(request):
+        user = getattr(request, 'user', None)
+        if not is_demo_user(user):
+            return self.get_response(request)
+        if not _impersonating(request):
+            left = seconds_left(request)
+            if left <= 0:
+                from django.contrib.auth import logout
+                logout(request)
+                if request.path == demo_login_url():
+                    return self.get_response(request)      # "লাইভ ডেমো" আবার চাপলে নতুন করে ১ ঘণ্টা
+                if _wants_json(request):
+                    return JsonResponse({'success': False, 'ok': False, 'error': ENDED_MESSAGE, 'logged_out': True},
+                                        status=401)
+                messages.info(request, ENDED_MESSAGE)
+                return redirect('landing_page')
+            request.demo_seconds_left = left
+        if is_blocked(request):
             if _wants_json(request):
                 return JsonResponse({'success': False, 'ok': False, 'error': BLOCKED_MESSAGE}, status=403)
             messages.warning(request, BLOCKED_MESSAGE)

@@ -2860,6 +2860,9 @@ class OrderFlowTests(ShopTestMixin, TestCase):
         self.shirt.refresh_from_db()
         self.assertEqual(self.shirt.stock_quantity, 5)                                # POS-এর স্টক এখান থেকে বদলায় না
 
+    # আসল সাইটের মতো সাবডোমেইন লিংক (flowshop.sellpunch.com/t/…)। ডোমেইন ছাড়া লিংক হয় sellpunch.com/shop/flowshop/t/… —
+    # সেটা লম্বা, আর অন্য টেস্টে অর্ডার বেশি বানালে অর্ডার নম্বর ৫ অঙ্কে গিয়ে লিংকসহ লেখা ১ SMS-এ ধরত না
+    @override_settings(STORE_BASE_DOMAIN='sellpunch.com')
     @mock.patch('store.sms.gateway_send', return_value=(True, 'ok'))
     def test_auto_sms_follows_switches(self, gateway):
         from . import order_flow
@@ -3432,6 +3435,64 @@ class DemoShopTests(TestCase):
         self.assertEqual(self.client.get(reverse('due_list')).status_code, 200)
         self.assertEqual(self.client.get(reverse('demo_store')).url, self.shop.storefront_url)
         self.assertEqual(self.client.get(self.shop.storefront_url).status_code, 200)
+
+    def _expire_demo_session(self):
+        from store import demo
+        session = self.client.session
+        session[demo.SESSION_KEY] = int(timezone.now().timestamp()) - 5
+        session.save()
+
+    def test_demo_logs_out_by_itself_after_one_hour(self):
+        from store import demo
+        self.client.get(reverse('demo_start'))
+        session = self.client.session
+        left = session[demo.SESSION_KEY] - int(timezone.now().timestamp())
+        self.assertTrue(3590 <= left <= 3600)
+        self.assertTrue(3500 <= session.get_expiry_age() <= 3600)     # ব্রাউজারের কুকিও ১ ঘণ্টায় মোছে
+        html = self.client.get(reverse('dashboard')).content.decode()
+        self.assertIn('১ ঘণ্টা পর নিজে থেকে লগআউট হবে', html)
+        self.assertIn('location.reload()', html)
+        # আবার "লাইভ ডেমো" চাপলে সময় বাড়ে না
+        self.client.get(reverse('demo_start'))
+        self.assertEqual(self.client.session[demo.SESSION_KEY], session[demo.SESSION_KEY])
+        # ১ ঘণ্টা পার — পরের পাতাতেই লগআউট, হোমপেজে বার্তা
+        self._expire_demo_session()
+        response = self.client.get('/orders/')
+        self.assertRedirects(response, reverse('landing_page'), fetch_redirect_response=False)
+        self.assertNotIn('_auth_user_id', self.client.session)
+        self.assertIn('ডেমোর ১ ঘণ্টা শেষ হয়েছে', self.client.get(reverse('landing_page')).content.decode())
+        self.assertRedirects(self.client.get(reverse('dashboard')), reverse('login') + '?next=/dashboard/',
+                             fetch_redirect_response=False)
+
+    def test_expired_demo_json_and_fresh_restart(self):
+        from store import demo
+        self.client.get(reverse('demo_start'))
+        self._expire_demo_session()
+        response = self.client.get(reverse('dashboard'), HTTP_ACCEPT='application/json')
+        self.assertEqual(response.status_code, 401)
+        self.assertTrue(response.json()['logged_out'])
+        # শেষ হওয়ার পর সরাসরি "লাইভ ডেমো" চাপলে নতুন করে ১ ঘণ্টা
+        self.client.get(reverse('demo_start'))
+        self._expire_demo_session()
+        response = self.client.get(reverse('demo_start') + '?to=pos')
+        self.assertEqual(response.url, '/pos/')
+        left = self.client.session[demo.SESSION_KEY] - int(timezone.now().timestamp())
+        self.assertGreater(left, 3500)
+        self.assertEqual(self.client.get('/pos/').status_code, 200)
+
+    def test_old_demo_sessions_get_one_hour_and_real_sellers_are_untouched(self):
+        from store import demo
+        self.client.force_login(self.shop.user)              # এই নিয়মের আগে ঢোকা সেশন — সময় বসানো নেই
+        self.assertEqual(self.client.get(reverse('dashboard')).status_code, 200)
+        left = self.client.session[demo.SESSION_KEY] - int(timezone.now().timestamp())
+        self.assertTrue(3590 <= left <= 3600)
+        self.client.logout()
+        seller = User.objects.create_user(phone_number='01811112222', password='pass12345', name='আসল')
+        Shop.objects.create(user=seller, name='আসল দোকান', slug='asol')
+        self.client.force_login(seller)
+        self.assertEqual(self.client.get(reverse('dashboard')).status_code, 200)
+        self.assertNotIn(demo.SESSION_KEY, self.client.session)
+        self.assertGreater(self.client.session.get_expiry_age(), 86400)
 
     def test_logged_in_seller_is_asked_before_switching(self):
         user = User.objects.create_user(phone_number='01755555555', password='Test-pass-123')
