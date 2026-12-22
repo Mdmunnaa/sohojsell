@@ -49,6 +49,12 @@ def cron_daily(request):
         logger.exception('daily cron: facebook refresh failed')
         result['facebook_pages'] = str(exc)[:200]
     try:
+        from . import domains
+        result['domains'] = domains.refresh_all()   # নিজের ডোমেইন: নতুন চালু হলে, বা DNS সরে গেলে সেলারকে SMS
+    except Exception as exc:    # noqa: BLE001
+        logger.exception('daily cron: custom domain refresh failed')
+        result['domains'] = str(exc)[:200]
+    try:
         from . import views_import
         result['imports'] = views_import.daily_cleanup()      # থেমে যাওয়া ছবি আবার, পুরনো কাজ মোছা
     except Exception as exc:    # noqa: BLE001

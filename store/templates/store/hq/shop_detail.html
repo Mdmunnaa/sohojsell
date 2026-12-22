@@ -186,11 +186,11 @@
       <div class="panel-body">
         <dl class="kv">
           <dt>ঠিকানা</dt><dd><a href="{{ shop.storefront_url }}" target="_blank" rel="noopener">{{ shop.storefront_host_preview|default:shop.slug }}</a></dd>
-          <dt>নিজের ডোমেইন</dt><dd>{% if shop.custom_domain %}<code>{{ shop.custom_domain }}</code> <span class="st st-{{ shop.custom_domain_status|default:'pending' }}">{% if shop.custom_domain_status == 'live' %}চালু{% elif shop.custom_domain_status == 'dns_ok' %}DNS মিলেছে{% else %}অপেক্ষায়{% endif %}</span>{% else %}<span class="faint">নেই</span>{% endif %}</dd>
+          <dt>নিজের ডোমেইন</dt><dd>{% if shop.custom_domain %}<code>{{ shop.custom_domain }}</code> <span class="st st-{{ shop.custom_domain_status|default:'pending' }}">{% if shop.custom_domain_status == 'live' %}চালু{% elif shop.custom_domain_status == 'dns_ok' %}DNS মিলেছে{% else %}অপেক্ষায়{% endif %}</span>{% if shop.custom_domain_note %} <span class="faint">{{ shop.custom_domain_note }}</span>{% endif %}{% else %}<span class="faint">নেই</span>{% endif %}</dd>
           <dt>ভাষা</dt><dd>{% if shop.storefront_language == 'en' %}English{% else %}বাংলা{% endif %}</dd>
           <dt>ডিজাইন</dt><dd>{{ shop.get_storefront_design_display }} · {{ shop.get_storefront_theme_display }}</dd>
         </dl>
-        {% if shop.custom_domain and shop.custom_domain_status == 'dns_ok' %}
+        {% if shop.custom_domain and shop.custom_domain_status == 'dns_ok' and not domain_auto %}
         <form method="post" action="{% url 'master_domain_live' shop.pk %}" style="margin-top: 12px">{% csrf_token %}<input type="hidden" name="next" value="{% url 'hq_shop' shop.pk %}"><button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-check2"></i>ডোমেইন চালু করুন</button></form>
         {% endif %}
       </div>

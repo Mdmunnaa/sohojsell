@@ -3,6 +3,7 @@
 "ওয়েবসাইট" পেইজ: দোকানের ওয়েবসাইটের সব সেটিং এক জায়গায়, ট্যাবে ভাগ করা (Edumi-র মতো)।
 প্রতিটা ট্যাব নিজের ফর্ম পাঠায় (section=...), সেভের পর একই ট্যাবে ফিরে আসে।
 """
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
@@ -67,8 +68,7 @@ def website_settings(request):
             if not has_custom_domain(shop):
                 messages.error(request, 'নিজের ডোমেইন Premium প্যাকেজে পাবেন।')
             elif action == 'remove':
-                Shop.objects.filter(pk=shop.pk).update(custom_domain=None, custom_domain_status=Shop.DOMAIN_PENDING,
-                                                       custom_domain_note='')
+                domains.change(shop, None)     # Cloudflare থেকেও মোছে
                 messages.success(request, 'নিজের ডোমেইন সরানো হয়েছে; দোকান আগের মতো সাবডোমেইনে চলবে।')
             elif action == 'verify':
                 ok, text = domains.verify(shop)
@@ -80,12 +80,14 @@ def website_settings(request):
                                         instance=shop)
                 if form.is_valid():            # (is_valid ইনস্ট্যান্সে নতুন মান বসিয়ে দেয়, তাই আগেরটা আগে রাখা)
                     new_domain = form.cleaned_data.get('custom_domain')
+                    shop.custom_domain = old_domain
                     if new_domain != old_domain:
-                        Shop.objects.filter(pk=shop.pk).update(custom_domain=new_domain, custom_domain_note='',
-                                                               custom_domain_status=Shop.DOMAIN_PENDING,
-                                                               custom_domain_checked_at=None)
-                    messages.success(request, 'ডোমেইন সেভ হয়েছে। এবার DNS দিয়ে নিচের "যাচাই করুন" চাপুন।'
-                                     if new_domain else 'ডোমেইন সরানো হয়েছে।')
+                        domains.change(shop, new_domain)    # পুরনোটা Cloudflare থেকে মোছা, নতুনটা যোগ
+                    if new_domain and shop.custom_domain_status == Shop.DOMAIN_LIVE:
+                        messages.success(request, f'{new_domain} চালু আছে।')
+                    else:
+                        messages.success(request, 'ডোমেইন সেভ হয়েছে। এবার নিচের রেকর্ডটা DNS-এ দিয়ে "যাচাই করুন" চাপুন।'
+                                         if new_domain else 'ডোমেইন সরানো হয়েছে।')
                 else:
                     messages.error(request, form.errors.get('custom_domain', ['ডোমেইন ঠিকমতো লিখুন।'])[0])
             return _back('domain')
@@ -158,6 +160,15 @@ def website_settings(request):
             return _back(tab)
 
     delivery.zones_for(shop)   # নতুন দোকানে সাধারণ দুটো এলাকা বানিয়ে রাখে
+    from . import domains
+    if (tab == 'domain' and shop.custom_domain and shop.custom_domain_status != Shop.DOMAIN_LIVE
+            and has_custom_domain(shop) and domains.cloudflare_ready()):
+        # SSL বসতে কয়েক মিনিট লাগে — পাতা খুললেই Cloudflare থেকে অবস্থা নতুন করে পড়া (মিনিটে একবারের বেশি না)
+        from datetime import timedelta
+        from django.utils import timezone
+        checked = shop.custom_domain_checked_at
+        if checked is None or timezone.now() - checked > timedelta(minutes=1):
+            domains.verify(shop, poke=False)
     context = {
         **forms,
         'shop': shop,
@@ -166,8 +177,10 @@ def website_settings(request):
         'theme_options': list(THEMES.items()),
         'design_options': list(DESIGNS.items()),
         'custom_domain_allowed': has_custom_domain(shop),
-        'cname_target': __import__('store.domains', fromlist=['cname_target']).cname_target(),
-        'domain_auto': __import__('store.domains', fromlist=['cloudflare_ready']).cloudflare_ready(),
+        'cname_target': domains.cname_target(),
+        'domain_auto': domains.cloudflare_ready(),
+        'subdomain_host': f"{shop.slug}.{getattr(settings, 'STORE_BASE_DOMAIN', '') or 'sellpunch.com'}",
+        'dns_name': domains.dns_name(shop.custom_domain) if shop.custom_domain else 'www',
         'banners': Banner.objects.filter(shop=shop).order_by('-id'),
         'max_banners': MAX_BANNERS,
         'categories': Category.objects.filter(shop=shop).annotate(product_count=Count('product')).order_by('name'),

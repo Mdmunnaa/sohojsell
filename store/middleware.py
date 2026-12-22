@@ -16,6 +16,7 @@ from django.contrib import messages
 from django.http import HttpResponsePermanentRedirect, HttpResponseRedirect
 from django.shortcuts import redirect, render
 
+from .links import live_domain
 from .models import Shop
 
 # দোকানের সাইটেও এগুলো মূল অ্যাপ থেকে আসবে
@@ -47,19 +48,27 @@ class ShopSubdomainMiddleware:
         if base and host.endswith('.' + base) and host != getattr(settings, 'PRIMARY_HOST', None):
             sub = host[:-(len(base) + 1)]
             if sub not in MAIN_SUBDOMAINS and '.' not in sub:
-                shop = Shop.objects.filter(slug=sub).only('id', 'slug').first()
+                shop = Shop.objects.filter(slug=sub).only('id', 'slug', 'custom_domain', 'custom_domain_status',
+                                                          'subscription_plan').first()
                 if shop is None:
                     return render(request, 'store/storefront/not_found.html',
                                   {'subdomain': sub, 'main_url': f'https://{base}/'}, status=404)
+                own = live_domain(shop)
+                if own and request.method in ('GET', 'HEAD') and not request.path_info.startswith(PASSTHROUGH_PREFIXES):
+                    # নিজের ডোমেইন চালু: পাতাগুলো একটাই ঠিকানায় (Google-এ দুই কপি না), পুরনো লিংকও কাজ করে
+                    return HttpResponsePermanentRedirect(f'https://{own}' + _with_query(request, request.path))
                 return self._serve_shop(request, shop)
         elif self._may_be_custom_domain(host, base):
             bare = host[4:] if host.startswith('www.') else host
             shop = Shop.objects.filter(custom_domain__in=[bare, f'www.{bare}']).first()
             if shop is not None:
-                from .plans import has_custom_domain
-                if has_custom_domain(shop):
+                own = live_domain(shop)
+                if own and own != host and request.method in ('GET', 'HEAD'):
+                    # www ছাড়া/সহ অন্য রূপে এলে সেলার যেটা লাগিয়েছেন সেখানে
+                    return HttpResponsePermanentRedirect(f'https://{own}' + _with_query(request, request.path))
+                if own:
                     return self._serve_shop(request, shop)
-                # Premium শেষ হলে নিজের ডোমেইনের কাস্টমারদের সাবডোমেইনে পাঠানো
+                # এখনো চালু হয়নি, বা প্যাকেজে নিজের ডোমেইন নেই → সাবডোমেইনে
                 return HttpResponseRedirect(shop.storefront_url)
             # অজানা ডোমেইন (ALLOWED_HOSTS='*' বলে এখানে আসে) — মূল সাইট দেখানো যাবে না
             return render(request, 'store/storefront/not_found.html',

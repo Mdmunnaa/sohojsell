@@ -516,12 +516,12 @@ class PlanLimitsTests(ShopTestMixin, TestCase):
         shop.refresh_from_db()
         self.assertEqual(shop.custom_domain_status, 'live')
         self.assertIn('www.example.com চালু', notify.call_args[0][1])
-        # Cloudflare টোকেন থাকলে যাচাইতেই live
+        # Cloudflare টোকেন থাকলে যাচাইতেই live (বিস্তারিত: CustomDomainCloudflareTests)
         self.client.force_login(_user)
         Shop.objects.filter(pk=shop.pk).update(custom_domain_status='pending')
+        active = {'id': 'h1', 'hostname': 'www.example.com', 'status': 'active', 'ssl': {'status': 'active'}}
         with self.settings(CLOUDFLARE_API_TOKEN='t', CLOUDFLARE_ZONE_ID='z'), \
-                mock.patch('store.domains.dns_points_here', return_value=True), \
-                mock.patch('store.domains.cloudflare_add_hostname', return_value=(True, 'ok')):
+                mock.patch('store.domains.cf_find', return_value=active):
             self.client.post(reverse('website_settings'), {'section': 'domain', 'action': 'verify'})
         shop.refresh_from_db()
         self.assertEqual(shop.custom_domain_status, 'live')
@@ -533,8 +533,13 @@ class PlanLimitsTests(ShopTestMixin, TestCase):
         _user, shop = self.make_shop(**self._paid('Premium'))
         Shop.objects.filter(pk=shop.pk).update(custom_domain='www.rahim.com', slug='rahim')
         with self.settings(STORE_BASE_DOMAIN='sellpunch.com', ALLOWED_HOSTS=['*']):
+            # চালু হওয়ার আগে নিজের ডোমেইনে এলে সাবডোমেইনে
+            self.assertEqual(self.client.get('/', HTTP_HOST='www.rahim.com')['Location'], 'https://rahim.sellpunch.com/')
+            Shop.objects.filter(pk=shop.pk).update(custom_domain_status='live')
             self.assertEqual(self.client.get('/', HTTP_HOST='www.rahim.com').status_code, 200)
-            self.assertEqual(self.client.get('/', HTTP_HOST='rahim.com').status_code, 200)
+            # www ছাড়া রূপে এলে সেলার যেটা লাগিয়েছেন সেখানে
+            twin = self.client.get('/p/?x=1', HTTP_HOST='rahim.com')
+            self.assertEqual((twin.status_code, twin['Location']), (301, 'https://www.rahim.com/p/?x=1'))
             missing = self.client.get('/', HTTP_HOST='www.nobody.com')
             self.assertEqual(missing.status_code, 404)
             self.assertIn('এই ঠিকানায় কোনো দোকান নেই', missing.content.decode())
@@ -614,6 +619,7 @@ class StorefrontDomainTests(ShopTestMixin, TestCase):
     @override_settings(ALLOWED_HOSTS=['.sellpunch.com', 'www.munnashop.com', 'munnashop.com'])
     def test_custom_domain_only_for_premium(self):
         self.shop.custom_domain = 'www.munnashop.com'
+        self.shop.custom_domain_status = 'live'
         self.shop.subscription_plan = 'Basic'
         self.shop.valid_until = timezone.localdate() + timedelta(days=10)
         self.shop.save()
@@ -8114,3 +8120,168 @@ class ProductTourTests(TestCase):
         part = re.sub(r'<script>.*?</script>', '', html[start:end], flags=re.S)
         part = re.sub(r'<style>.*?</style>', '', part, flags=re.S)
         self.assertIsNone(re.search(r'[ঀ-৲৴-৿]', part))
+
+
+class FakeCloudflare:
+    """store.domains._cf-এর জায়গায়: Cloudflare for SaaS-এর custom_hostnames API-র ছোট নকল।"""
+
+    def __init__(self):
+        self.hosts, self.calls, self.down = {}, [], False
+
+    def __call__(self, method, path='', **kwargs):
+        from store.domains import CloudflareError
+        self.calls.append((method, path))
+        if self.down:
+            raise CloudflareError('Cloudflare-এর সাথে যোগাযোগ করা যায়নি, একটু পরে আবার চেষ্টা করুন।')
+        if method == 'GET':
+            name = kwargs['params']['hostname']
+            return {'success': True, 'result': [h for h in self.hosts.values() if name in h['hostname']]}
+        if method == 'POST':
+            name = kwargs['json']['hostname']
+            if name in self.hosts:
+                return {'success': False, 'errors': [{'code': 1406, 'message': 'Duplicate custom hostname found.'}]}
+            self.hosts[name] = {'id': f'id-{len(self.calls)}', 'hostname': name, 'status': 'pending',
+                                'ssl': {'status': 'initializing'}, 'verification_errors': ['custom hostname does not CNAME to this zone.']}
+            return {'success': True, 'result': self.hosts[name]}
+        if method == 'DELETE':
+            for name, item in list(self.hosts.items()):
+                if path == f"/{item['id']}":
+                    del self.hosts[name]
+            return {'success': True, 'result': {}}
+        raise AssertionError(method)
+
+    def set(self, name, status, ssl):
+        self.hosts[name].update({'status': status, 'ssl': {'status': ssl}, 'verification_errors': []})
+
+
+@override_settings(STORE_BASE_DOMAIN='sellpunch.com', ALLOWED_HOSTS=['*'], CLOUDFLARE_API_TOKEN='tok',
+                   CLOUDFLARE_ZONE_ID='zone')
+class CustomDomainCloudflareTests(ShopTestMixin, TestCase):
+    """নিজের ডোমেইন, Cloudflare for SaaS দিয়ে: সেভেই যোগ, অবস্থা পড়া, সরালে মোছা, চালু হলে সব লিংক সেখানে, রোজ মিলিয়ে দেখা।"""
+
+    def setUp(self):
+        self.cf = FakeCloudflare()
+        patches = [mock.patch('store.domains._cf', self.cf), mock.patch('store.domains._poke')]
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        self.user, self.shop = self.make_shop(slug='rahim', subscription_plan='Premium',
+                                              valid_until=timezone.localdate() + timedelta(days=20))
+
+    def _save(self, domain):
+        return self.client.post(reverse('website_settings'), {'section': 'domain', 'custom_domain': domain}, follow=True)
+
+    def _tab(self):
+        Shop.objects.filter(pk=self.shop.pk).update(custom_domain_checked_at=timezone.now() - timedelta(minutes=5))
+        return self.client.get(reverse('website_settings') + '?tab=domain').content.decode()
+
+    def test_save_check_and_go_live(self):
+        page = self._save('www.rahimfashion.com').content.decode()
+        self.assertIn('www.rahimfashion.com', self.cf.hosts)                  # সেভেই Cloudflare-এ যোগ
+        self.shop.refresh_from_db()
+        self.assertEqual(self.shop.custom_domain_status, 'pending')
+        for text in ['DNS এখনো মেলেনি', 'shops.sellpunch.com', '<code>www</code>', 'Redirect / Forwarding',
+                     'does not CNAME to this zone', 'rahim.sellpunch.com ঠিকানায় চলবে']:
+            self.assertIn(text, page)
+        self.assertEqual(self.shop.storefront_url, 'https://rahim.sellpunch.com/')   # চালুর আগে সাবডোমেইনেই
+        # CNAME মিলেছে, SSL বসছে
+        self.cf.set('www.rahimfashion.com', 'active', 'pending_validation')
+        response = self.client.post(reverse('website_settings'), {'section': 'domain', 'action': 'verify'}, follow=True)
+        self.assertIn('DNS মিলেছে', response.content.decode())
+        self.shop.refresh_from_db()
+        self.assertEqual(self.shop.custom_domain_status, 'dns_ok')
+        self.assertIn('SSL বসছে', self._tab())
+        # SSL তৈরি — ট্যাব খুললেই নতুন অবস্থা (মিনিটে একবার)
+        self.cf.set('www.rahimfashion.com', 'active', 'active')
+        page = self._tab()
+        self.assertIn('www.rahimfashion.com চালু আছে', page)
+        self.shop.refresh_from_db()
+        self.assertEqual(self.shop.custom_domain_status, 'live')
+        self.assertEqual(self.shop.storefront_url, 'https://www.rahimfashion.com/')
+        self.assertEqual(self.shop.storefront_host_preview, 'www.rahimfashion.com')
+        from . import order_flow
+        from types import SimpleNamespace
+        link = order_flow.track_link(self.shop, SimpleNamespace(id=5), short=True)
+        self.assertTrue(link.startswith('www.rahimfashion.com/t/5-'), link)
+        # HQ-তে হাতে চালুর কিছু নেই
+        from . import domains
+        self.assertFalse(domains.pending_for_master().exists())
+
+    def test_change_and_remove_clean_up_cloudflare(self):
+        self._save('www.rahimfashion.com')
+        self._save('shop.rahim.com.bd')
+        self.assertEqual(set(self.cf.hosts), {'shop.rahim.com.bd'})          # পুরনোটা মোছা, নতুনটা যোগ
+        self.assertIn('<code>shop</code>', self._tab())                     # DNS-এর Name ঘরে কী লিখবেন
+        self.client.post(reverse('website_settings'), {'section': 'domain', 'action': 'remove'})
+        self.assertEqual(self.cf.hosts, {})
+        self.shop.refresh_from_db()
+        self.assertIsNone(self.shop.custom_domain)
+        # দোকান মুছে ফেললেও Cloudflare থেকে মোছে
+        self._save('www.rahimfashion.com')
+        self.assertIn('www.rahimfashion.com', self.cf.hosts)
+        Shop.objects.filter(pk=self.shop.pk).delete()
+        self.assertEqual(self.cf.hosts, {})
+
+    def test_same_domain_with_or_without_www_only_once(self):
+        _other_user, other = self.make_shop(phone='01722222222', slug='karim', subscription_plan='Premium',
+                                            valid_until=timezone.localdate() + timedelta(days=20))
+        Shop.objects.filter(pk=other.pk).update(custom_domain='rahimfashion.com')
+        self.client.force_login(self.user)
+        page = self._save('www.rahimfashion.com').content.decode()
+        self.assertIn('এই ডোমেইন আরেকটা দোকানে লাগানো আছে', page)
+        self.shop.refresh_from_db()
+        self.assertIsNone(self.shop.custom_domain)
+        self.assertNotIn('www.rahimfashion.com', self.cf.hosts)
+
+    def test_live_domain_takes_over_the_subdomain(self):
+        Shop.objects.filter(pk=self.shop.pk).update(custom_domain='www.rahimfashion.com', custom_domain_status='live')
+        moved = self.client.get('/product/5/?ref=fb', HTTP_HOST='rahim.sellpunch.com')
+        self.assertEqual((moved.status_code, moved['Location']), (301, 'https://www.rahimfashion.com/product/5/?ref=fb'))
+        self.assertEqual(self.client.get('/', HTTP_HOST='www.rahimfashion.com').status_code, 200)
+        home = self.client.get('/', HTTP_HOST='www.rahimfashion.com').content.decode()
+        self.assertIn('<link rel="canonical" href="http://www.rahimfashion.com/">', home)
+        self.assertIn('Sitemap: http://www.rahimfashion.com/sitemap.xml',
+                      self.client.get('/robots.txt', HTTP_HOST='www.rahimfashion.com').content.decode())
+        # ছবি/স্ট্যাটিক আর POST সাবডোমেইনেই থাকে (খোলা চেকআউট ভাঙে না)
+        self.assertNotEqual(self.client.get('/static/x.css', HTTP_HOST='rahim.sellpunch.com').status_code, 301)
+        self.assertNotEqual(self.client.post('/place-order/', {}, HTTP_HOST='rahim.sellpunch.com').status_code, 301)
+        # প্যাকেজ Basic হলে নিজের ডোমেইন বন্ধ, সাবডোমেইন আবার নিজেই চলে
+        Shop.objects.filter(pk=self.shop.pk).update(subscription_plan='Basic')
+        self.assertEqual(self.client.get('/', HTTP_HOST='rahim.sellpunch.com').status_code, 200)
+        self.assertEqual(self.client.get('/', HTTP_HOST='www.rahimfashion.com')['Location'], 'https://rahim.sellpunch.com/')
+
+    def test_daily_check_tells_the_seller(self):
+        from . import domains
+        self._save('www.rahimfashion.com')
+        with mock.patch('store.sms.notify') as notify:
+            self.cf.set('www.rahimfashion.com', 'active', 'active')
+            self.assertEqual(domains.refresh_all()['live'], 1)
+            self.assertIn('www.rahimfashion.com চালু হয়ে গেছে', notify.call_args[0][1])
+            # SSL নবায়নের সময় pending হলেও চালু থাকে
+            self.cf.set('www.rahimfashion.com', 'active', 'pending_validation')
+            domains.refresh_all()
+            self.shop.refresh_from_db()
+            self.assertEqual(self.shop.custom_domain_status, 'live')
+            # CNAME সরে গেছে → সাবডোমেইনে ফেরা + SMS
+            self.cf.set('www.rahimfashion.com', 'moved', 'active')
+            self.assertEqual(domains.refresh_all()['down'], 1)
+            self.assertIn('rahim.sellpunch.com', notify.call_args[0][1])
+            self.shop.refresh_from_db()
+            self.assertEqual(self.shop.custom_domain_status, 'pending')
+            self.assertEqual(self.shop.storefront_url, 'https://rahim.sellpunch.com/')
+            # Cloudflare থেকে হাতে মুছে ফেললে আবার যোগ হয়; Cloudflare নিজে বন্ধ থাকলে কিছু বদলায় না
+            self.cf.hosts.clear()
+            domains.refresh_all()
+            self.assertIn('www.rahimfashion.com', self.cf.hosts)
+            self.cf.down = True
+            self.assertIn('error', domains.refresh_all())
+            self.assertEqual(notify.call_count, 2)
+        # সেলারের "যাচাই" Cloudflare বন্ধ থাকলে বাংলায় বলে, অবস্থা বদলায় না
+        response = self.client.post(reverse('website_settings'), {'section': 'domain', 'action': 'verify'}, follow=True)
+        self.assertIn('Cloudflare-এর সাথে যোগাযোগ করা যায়নি', response.content.decode())
+
+    def test_dns_name_for_common_domains(self):
+        from .domains import dns_name, twin
+        self.assertEqual([dns_name(d) for d in ('www.rahim.com', 'rahim.com', 'rahim.com.bd', 'shop.rahim.com.bd')],
+                         ['www', '@', '@', 'shop'])
+        self.assertEqual((twin('www.rahim.com'), twin('rahim.com')), ('rahim.com', 'www.rahim.com'))

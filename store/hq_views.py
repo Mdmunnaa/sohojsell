@@ -22,7 +22,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from . import hq
+from . import domains, hq
 from .hq import superuser_required
 from .models import (HQAuditLog, MasterSetting, OnlinePayment, Order, PaymentRequest, PlatformNotice, Product,
                      Shop, SmsLog, StaffProfile)
@@ -178,6 +178,7 @@ def shop_detail(request, shop_id):
         v=Sum('amount'))['v'] or Decimal('0')
     return render(request, 'store/hq/shop_detail.html', {
         'active': 'shops', 'shop': shop, 'owner': shop.user, 'status': hq.shop_status(shop, day),
+        'domain_auto': domains.cloudflare_ready(),
         'end': end, 'days_left': (end - day).days if end else None,
         'days_over': (day - end).days if end and end < day else 0,
         'plan_now': plan_label(shop), 'is_locked': is_expired(shop, day),

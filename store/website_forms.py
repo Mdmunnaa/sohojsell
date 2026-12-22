@@ -66,6 +66,13 @@ class StoreProfileForm(forms.ModelForm):
         base = getattr(settings, 'STORE_BASE_DOMAIN', '') or 'sellpunch.com'
         if value == base or value.endswith('.' + base):
             raise forms.ValidationError('এটা নিজের ডোমেইন না; আপনার সাবডোমেইন উপরে আলাদা করে দেওয়া আছে।')
+        # www সহ আর www ছাড়া একই ডোমেইন — দুই দোকানে লাগলে কোনটা খুলবে বোঝা যেত না
+        from .domains import twin
+        others = Shop.objects.filter(custom_domain__in=[value, twin(value)])
+        if self.instance and self.instance.pk:
+            others = others.exclude(pk=self.instance.pk)
+        if others.exists():
+            raise forms.ValidationError('এই ডোমেইন আরেকটা দোকানে লাগানো আছে। ডোমেইনটা আপনার হলে সাপোর্টে যোগাযোগ করুন।')
         return value
 
     def save(self, commit=True):

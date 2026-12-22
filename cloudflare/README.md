@@ -99,10 +99,10 @@ Facebook কানেক্ট আর PayStation পেমেন্টও ধা
 
 **কিছু গোলমাল হলে (১ মিনিটে Render-এ ফেরা):**
 - রেকর্ডগুলো আগে ধূসর (DNS only) ছিল → আবার **DNS only** করে দিন।
-- আগে থেকেই কমলা ছিল → Worker sellpunch → Settings → **Domains & Routes** থেকে `sellpunch.com/*`, `www…`, `*.sellpunch.com/*` মুছুন।
+- আগে থেকেই কমলা ছিল → Worker sellpunch → Settings → **Domains & Routes** থেকে `sellpunch.com/*`, `www…`, `*.sellpunch.com/*` আর `*/*` মুছুন।
 
 **৭ দিন পর** সব ঠিক থাকলে Render → sohojsell → Settings → **Suspend**। তার আগে Master HQ-তে দেখুন কোনো দোকান
-নিজের ডোমেইন (www.yourshop.com) চালাচ্ছে কিনা — চালালে নিচের "পরে: Premium-এর নিজের ডোমেইন" আগে করতে হবে।
+নিজের ডোমেইন (www.yourshop.com) চালাচ্ছে কিনা — চালালে নিচের "Premium-এর নিজের ডোমেইন" আগে করতে হবে।
 
 Render-এর build.sh যা করত, Cloudflare-এ কোথায় হয়:
 - ডেমো দোকান আবার সাজানো (`seed_demo`) → কেউ `/demo/` খুললে পুরনো হলে নিজে থেকে সাজায়
@@ -147,11 +147,38 @@ Render-এর build.sh যা করত, Cloudflare-এ কোথায় হ�
 কন্টেইনার চলে `APAC`-এ। Neon-এর DATABASE_URL-এর হোস্টে `ap-southeast-1` (সিঙ্গাপুর) থাকলে ঠিক আছে।
 অন্য অঞ্চল হলে প্রতিটা পেইজ ধীর হবে — তখন Neon প্রজেক্ট সিঙ্গাপুরে নেওয়ার কথা ভাবতে হবে।
 
-## পরে: Premium-এর নিজের ডোমেইন (www.yourshop.com)
+## Premium-এর নিজের ডোমেইন (www.yourshop.com) — Cloudflare for SaaS
 
-Cloudflare for SaaS (Custom Hostnames) লাগবে — Startup Program-এ ইমেইল করে চালু করাতে হয়। তারপর Secrets-এ
-`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ZONE_ID`, `CUSTOM_DOMAIN_TARGET` আর routes-এ সব হোস্টের জন্য একটা route।
-এখন কোনো দোকান নিজের ডোমেইন Render-এ চালালে Render বন্ধের আগে সেটা সরাতে হবে।
+সেলার ওয়েবসাইট → **নিজের ডোমেইন** ট্যাবে ডোমেইন লিখলেই Django সেটা Cloudflare-এ "custom hostname" হিসেবে যোগ করে
+(`store/domains.py`)। সেলার নিজের DNS-এ `CNAME www → shops.sellpunch.com` দিলে Cloudflare মিলিয়ে নেয় আর SSL বসায়,
+সাধারণত কয়েক মিনিটে চালু। ডোমেইন সরালে/বদলালে/দোকান মুছলে Cloudflare থেকেও মোছে। রোজ সকাল ১০টায় সব ডোমেইন
+আবার মিলিয়ে দেখে — নতুন চালু হলে বা DNS সরে গেলে সেলার SMS পান। ১০০টা ডোমেইন পর্যন্ত ফ্রি, তারপর প্রতিটা মাসে $0.10।
+Free প্ল্যানের zone-এও চলে, আলাদা করে চালু করাতে হয় না।
+
+**একবারের সেটআপ (আপনি, Cloudflare ড্যাশবোর্ডে, ১০ মিনিট):**
+
+1. **CNAME-এর ঠিকানা:** sellpunch.com → **DNS → Records → Add record** —
+   Type `AAAA`, Name `shops`, IPv6 `100::`, Proxy **Proxied (কমলা)**। (কোনো সার্ভার লাগে না; Worker-ই উত্তর দেয়।)
+2. **Fallback origin:** sellpunch.com → **SSL/TLS → Custom Hostnames** → Fallback Origin-এ `shops.sellpunch.com` →
+   **Add Fallback Origin**। কয়েক মিনিটে Status **Active** হবে। (প্রথমবার পাতাটা খুললে Cloudflare for SaaS চালু করতে
+   বলতে পারে — চালু করুন। বিলিং-এ কার্ড চাইলে দিন; ১০০টা পর্যন্ত টাকা কাটে না।)
+3. **API টোকেন:** ডানদিকে উপরে প্রোফাইল → **My Profile → API Tokens → Create Token → Create Custom Token** —
+   - Permissions: `Zone` → `SSL and Certificates` → `Edit`
+   - Zone Resources: `Include` → `Specific zone` → `sellpunch.com`
+   - তৈরি করে টোকেনটা কপি করুন (একবারই দেখায়)।
+4. **Zone ID:** sellpunch.com → **Overview** পাতার ডানদিকে নিচে **Zone ID** কপি করুন।
+5. **Secrets:** Workers & Pages → sellpunch → Settings → **Variables and Secrets** —
+   `CLOUDFLARE_API_TOKEN` = ধাপ ৩-এর টোকেন (Secret), `CLOUDFLARE_ZONE_ID` = ধাপ ৪-এর আইডি।
+   (`CUSTOM_DOMAIN_TARGET` না দিলে `shops.sellpunch.com` ধরে নেয়।)
+6. **Route:** `wrangler.jsonc`-এ `*/*` route আছে, পরের deploy-এ নিজে বসে। Worker → Settings → Domains & Routes-এ
+   `*/*` দেখা গেলে ঠিক আছে।
+
+**যাচাই:** নিজের একটা ডোমেইনে (বা সাবডোমেইনে, যেমন `test.আপনারডোমেইন.com`) `CNAME → shops.sellpunch.com` দিন,
+একটা Premium/ট্রায়াল দোকানে সেটা লিখে সেভ করুন, কয়েক মিনিট পর "যাচাই করুন"। চালু হলে সেই ঠিকানায় দোকান খুলবে,
+আর `দোকান.sellpunch.com` খুললে নিজে থেকে নতুন ঠিকানায় চলে যাবে। Cloudflare → SSL/TLS → Custom Hostnames-এ
+হোস্টনেমটা Active দেখাবে।
+
+টোকেন না দিলে (লোকাল/Render) পুরনো নিয়মে চলে: DNS মিললে HQ-তে "চালুর অপেক্ষায়" দেখায়, মালিক হাতে SSL বসিয়ে "চালু" চাপেন।
 
 ## লোকালি পরীক্ষা
 

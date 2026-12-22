@@ -197,8 +197,12 @@ class Shop(models.Model):
 
     @property
     def storefront_host_preview(self):
-        """দেখানোর মতো ছোট ঠিকানা (https:// ছাড়া)। ডোমেইন বসানোর আগে আসল কাজ করা লিংকটাই দেখায়।"""
+        """দেখানোর মতো ছোট ঠিকানা (https:// ছাড়া)। নিজের ডোমেইন চালু থাকলে সেটা; ডোমেইন বসানোর আগে আসল কাজ করা লিংকটাই।"""
         from django.conf import settings
+        from .links import live_domain
+        own = live_domain(self)
+        if own:
+            return own
         base = getattr(settings, 'STORE_BASE_DOMAIN', '')
         if base:
             return f'{self.slug}.{base}'

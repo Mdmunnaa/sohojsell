@@ -28,8 +28,23 @@ def storefront_path(shop, name='storefront_home', *args):
     return full
 
 
+def live_domain(shop):
+    """
+    দোকানের নিজের ডোমেইন, যদি চালু (live) আর প্যাকেজে থাকে — নইলে None। চালু হলে সব লিংক এই ডোমেইনের,
+    আর সাবডোমেইনে এলে কাস্টমার এখানে চলে আসে (store/middleware.py, store/domains.py)।
+    """
+    domain = getattr(shop, 'custom_domain', None)
+    if not domain or getattr(shop, 'custom_domain_status', '') != 'live':
+        return None
+    from .plans import has_custom_domain
+    return domain if has_custom_domain(shop) else None
+
+
 def shop_origin(shop):
-    """https://<সাবডোমেইন>.<ডোমেইন> — ডোমেইন বসানো না থাকলে None।"""
+    """https://www.নিজেরডোমেইন.com (চালু থাকলে) বা https://<সাবডোমেইন>.<ডোমেইন> — কোনোটাই না থাকলে None।"""
+    domain = live_domain(shop)
+    if domain:
+        return f'https://{domain}'
     base = base_domain()
     return f'https://{shop.slug}.{base}' if base else None
 

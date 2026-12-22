@@ -12,13 +12,16 @@
 	"observability": { "enabled": true },
 
 	// sellpunch.com, www আর সব দোকানের সাবডোমেইন এই Worker-এ (DNS-এ তিনটা রেকর্ড Proxied/কমলা হলে)।
-	// Render-এ ফিরতে: Settings → Domains & Routes থেকে শেষ তিনটা route মুছুন (README দেখুন)
+	// "*/*": সেলারদের নিজের ডোমেইন (www.rahimfashion.com — Cloudflare for SaaS-এর custom hostname)। এগুলো
+	// sellpunch.com-এর নিচে না, তাই আলাদা route লাগে; Cloudflare-এর নিয়মেই এই একটা route সব custom hostname ধরে।
+	// Render-এ ফিরতে: Settings → Domains & Routes থেকে শেষ চারটা route মুছুন (README দেখুন)
 	"workers_dev": false,
 	"routes": [
 		{ "pattern": "cf.sellpunch.com", "custom_domain": true },
 		{ "pattern": "sellpunch.com/*", "zone_name": "sellpunch.com" },
 		{ "pattern": "www.sellpunch.com/*", "zone_name": "sellpunch.com" },
-		{ "pattern": "*.sellpunch.com/*", "zone_name": "sellpunch.com" }
+		{ "pattern": "*.sellpunch.com/*", "zone_name": "sellpunch.com" },
+		{ "pattern": "*/*", "zone_name": "sellpunch.com" }
 	],
 
 	"containers": [

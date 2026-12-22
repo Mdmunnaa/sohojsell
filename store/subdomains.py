@@ -21,6 +21,7 @@ RESERVED_SUBDOMAINS = frozenset({
     'partner', 'partners', 'affiliate', 'affiliates', 'news', 'shop', 'store', 'ns1', 'ns2', 'mx',
     'domains', 'domain', 'localhost', 'saas-master', 'webhook', 'webhooks', 'privacy', 'terms', 'contact',
     'cf', 'cloudflare', 'origin', 'server', 'healthz',
+    'shops', 'fallback', 'customers', 'custom', 'proxy-fallback',     # নিজের ডোমেইনের CNAME-এর ঠিকানা (store/domains.py)
 })
 
 BENGALI_DIGITS = str.maketrans('০১২৩৪৫৬৭৮৯', '0123456789')

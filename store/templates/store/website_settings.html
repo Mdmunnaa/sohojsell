@@ -24,6 +24,7 @@
   .dm-live { border-color: #86EFAC; background: #F0FDF4; } .dm-live .dm-status-ic { background: #DCFCE7; color: #15803D; }
   .dm-dns_ok .dm-status-ic { background: #DBEAFE; color: #1D4ED8; }
   .dm-table code { font-size: 13px; }
+  .dm-why { color: #B45309; }
   .design-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   @media (max-width: 640px) { .design-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .lang-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 10px; }
@@ -221,33 +222,36 @@
     </form>
 
     {% if shop.custom_domain %}
-    <div class="dm-status dm-{{ shop.custom_domain_status }}">
-      <div class="dm-status-ic"><i class="bi {% if shop.custom_domain_status == 'live' %}bi-check-circle-fill{% elif shop.custom_domain_status == 'dns_ok' %}bi-hourglass-split{% else %}bi-exclamation-circle-fill{% endif %}"></i></div>
+    {% with st=shop.custom_domain_status d=shop.custom_domain %}
+    <div class="dm-status dm-{{ st }}">
+      <div class="dm-status-ic"><i class="bi {% if st == 'live' %}bi-check-circle-fill{% elif st == 'dns_ok' %}bi-hourglass-split{% else %}bi-exclamation-circle-fill{% endif %}"></i></div>
       <div class="flex-grow-1">
-        <b>{% if shop.custom_domain_status == 'live' %}{{ shop.custom_domain }} চালু আছে{% elif shop.custom_domain_status == 'dns_ok' %}DNS ঠিক আছে, চালু হওয়ার অপেক্ষায়{% else %}DNS এখনো মেলেনি{% endif %}</b>
-        <small>{% if shop.custom_domain_status == 'live' %}কাস্টমাররা <a href="https://{{ shop.custom_domain }}/" target="_blank" rel="noopener">https://{{ shop.custom_domain }}/</a> ঠিকানায় আপনার দোকান পাবে।{% elif shop.custom_domain_status == 'dns_ok' %}আমরা SSL বসিয়ে চালু করে দিচ্ছি, সাধারণত ২৪ ঘণ্টার মধ্যে। হয়ে গেলে SMS পাবেন।{% else %}নিচের ধাপ অনুযায়ী DNS দিয়ে "যাচাই করুন" চাপুন।{% endif %}{% if shop.custom_domain_note %} {{ shop.custom_domain_note }}{% endif %}{% if shop.custom_domain_checked_at %} · শেষ যাচাই {{ shop.custom_domain_checked_at|date:"j M, g:i A" }}{% endif %}</small>
+        <b>{% if st == 'live' %}{{ d }} চালু আছে{% elif st == 'dns_ok' %}{% if domain_auto %}DNS মিলেছে, SSL বসছে{% else %}DNS ঠিক আছে, চালু হওয়ার অপেক্ষায়{% endif %}{% else %}DNS এখনো মেলেনি{% endif %}</b>
+        <small>{% if st == 'live' %}কাস্টমাররা <a href="https://{{ d }}/" target="_blank" rel="noopener">https://{{ d }}/</a> ঠিকানায় আপনার দোকান পাবে। আগের {{ subdomain_host }} লিংকে এলেও নিজে থেকে এখানে চলে আসবে।{% elif st == 'dns_ok' %}{% if domain_auto %}https-এর তালা (SSL) তৈরি হচ্ছে, সাধারণত কয়েক মিনিট লাগে। একটু পর এই পাতা আবার খুললেই নতুন অবস্থা দেখাবে।{% else %}আমরা SSL বসিয়ে চালু করে দিচ্ছি, সাধারণত ২৪ ঘণ্টার মধ্যে। হয়ে গেলে SMS পাবেন।{% endif %}{% else %}নিচের রেকর্ডটা DNS-এ দিয়ে "যাচাই করুন" চাপুন। চালু না হওয়া পর্যন্ত দোকান {{ subdomain_host }} ঠিকানায় চলবে।{% endif %}{% if shop.custom_domain_note %} <span class="dm-why">কারণ: {{ shop.custom_domain_note }}</span>{% endif %}{% if shop.custom_domain_checked_at %} · শেষ যাচাই {{ shop.custom_domain_checked_at|date:"j M, g:i A" }}{% endif %}</small>
       </div>
       <form method="post" class="d-flex gap-2">{% csrf_token %}<input type="hidden" name="section" value="domain">
-        {% if shop.custom_domain_status != 'live' %}<button type="submit" name="action" value="verify" class="ws-save"><i class="bi bi-arrow-repeat me-1"></i> যাচাই করুন</button>{% endif %}
+        {% if st != 'live' %}<button type="submit" name="action" value="verify" class="ws-save"><i class="bi bi-arrow-repeat me-1"></i> যাচাই করুন</button>{% endif %}
         <button type="submit" name="action" value="remove" class="btn btn-outline-danger rounded-pill fw-bold" onclick="return confirm('নিজের ডোমেইন সরিয়ে দেবেন? দোকান সাবডোমেইনে চলবে।');">সরান</button>
       </form>
     </div>
 
     <h6 class="fw-bold mt-4 mb-2">DNS কীভাবে দেবেন</h6>
-    <p class="ws-help mb-3">যেখান থেকে ডোমেইন কিনেছেন, সেখানে DNS সেটিংসে গিয়ে এই রেকর্ডটা যোগ করুন:</p>
+    <p class="ws-help mb-3">যেখান থেকে ডোমেইন কিনেছেন (Namecheap, GoDaddy, Cloudflare বা দেশি কোম্পানি), সেখানে ডোমেইনের DNS সেটিংসে গিয়ে এই রেকর্ডটা যোগ করুন:</p>
     <div class="table-responsive"><table class="ws-table dm-table">
       <thead><tr><th>Type</th><th>Name / Host</th><th>Target / Value</th><th>TTL</th></tr></thead>
       <tbody>
-        <tr><td><code>CNAME</code></td><td><code>{% if shop.custom_domain|slice:":4" == 'www.' %}www{% else %}@{% endif %}</code></td><td><code>{{ cname_target }}</code> <button type="button" class="btn btn-sm btn-light border rounded-pill py-0" data-copy="{{ cname_target }}"><i class="bi bi-clipboard"></i> কপি</button></td><td>Auto</td></tr>
-        {% if shop.custom_domain|slice:":4" == 'www.' %}<tr><td><code>CNAME</code> বা Redirect</td><td><code>@</code></td><td><code>{{ cname_target }}</code> (অথবা <code>www.</code>-তে redirect)</td><td>Auto</td></tr>{% endif %}
+        <tr><td><code>CNAME</code></td><td><code>{{ dns_name }}</code></td><td><code>{{ cname_target }}</code> <button type="button" class="btn btn-sm btn-light border rounded-pill py-0" data-copy="{{ cname_target }}"><i class="bi bi-clipboard"></i> কপি</button></td><td>Auto</td></tr>
       </tbody>
     </table></div>
     <ol class="ws-help mt-3" style="padding-left: 18px; line-height: 1.9;">
+      {% if dns_name == '@' %}<li>অনেক কোম্পানি <code>@</code>-এ CNAME দিতে দেয় না (Cloudflare দেয়)। না দিলে উপরে <code>www.{{ d }}</code> লিখে সেভ করুন, তারপর Name-এ <code>www</code> দিন।</li>
+      {% elif dns_name == 'www' %}<li><code>www</code> ছাড়া ঠিকানায় (<code>{{ d|slice:"4:" }}</code>) এলেও যেন দোকান খোলে, ডোমেইনের সেটিংসে সেটা থেকে <code>https://{{ d }}</code>-এ <b>Redirect / Forwarding</b> দিন।</li>{% endif %}
       <li>Cloudflare-এ ডোমেইন থাকলে CNAME-এর পাশে proxy (কমলা মেঘ) <b>বন্ধ</b> রাখুন (DNS only)।</li>
       <li>DNS বদলাতে কখনো ১–২ ঘণ্টা লাগে। তারপর উপরে <b>"যাচাই করুন"</b> চাপুন।</li>
-      <li>{% if domain_auto %}DNS মিললেই ডোমেইন চালু হয়ে যায়, SSL নিজে বসে।{% else %}DNS মিললে আমরা SSL বসিয়ে চালু করে দিই, সাধারণত ২৪ ঘণ্টার মধ্যে। চালু হলে SMS পাবেন।{% endif %}</li>
-      <li>চালু হওয়ার পরেও আগের <code>{{ shop.storefront_url }}</code> লিংক কাজ করবে।</li>
+      <li>{% if domain_auto %}DNS মিললে SSL (https) নিজে বসে, সাধারণত কয়েক মিনিটে ডোমেইন চালু হয়ে যায়। আলাদা কিছু কিনতে হয় না।{% else %}DNS মিললে আমরা SSL বসিয়ে চালু করে দিই, সাধারণত ২৪ ঘণ্টার মধ্যে। চালু হলে SMS পাবেন।{% endif %}</li>
+      <li>চালু হওয়ার পর আগের <code>{{ subdomain_host }}</code> লিংকে এলে কাস্টমার নিজে থেকে নতুন ঠিকানায় চলে যায়, তাই আগে শেয়ার করা লিংক নষ্ট হয় না।</li>
     </ol>
+    {% endwith %}
     {% else %}
     <div class="ws-note">ডোমেইন লিখে সেভ করলে এখানে DNS-এর ধাপগুলো দেখাবে।</div>
     {% endif %}
