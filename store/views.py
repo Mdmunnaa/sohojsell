@@ -93,7 +93,8 @@ def _home(request, lang):
     home_seo['canonical'] = home_seo['url_en'] if lang == 'en' else home_seo['url_bn']
     template = 'store/landing_en.html' if lang == 'en' else 'store/landing.html'
     from . import marketing, views_marketing
-    from . import shop_payments
+    from . import shop_payments, tour
+    from django.conf import settings as dj_settings
     return render(request, template, {
         'plans': plan_cards(lang), 'sms_rate': rate, 'trial_days': plans.TRIAL_DAYS, 'home_seo': home_seo,
         'online_fee': shop_payments.fee_percent().normalize(), 'settle_min': int(shop_payments.SETTLEMENT_MIN),
@@ -102,6 +103,7 @@ def _home(request, lang):
         'industry_links': views_marketing._cards(marketing.INDUSTRIES, 'industry', lang),
         'features_url': views_marketing._index_url(lang),
         'blog_links': _home_blog_links(lang),
+        'tour': tour.text(lang, dj_settings.STORE_BASE_DOMAIN or 'sellpunch.com', plans.TRIAL_DAYS),
     })
 
 

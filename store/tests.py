@@ -8011,3 +8011,45 @@ class AppInstallTests(ShopTestMixin, TestCase):
         self.client.force_login(self.user)
         self.assertContains(self.client.get(reverse('privacy_policy')),
                             f'<a href="{reverse("dashboard")}" class="ss-btn-brand">')
+
+
+class ProductTourTests(TestCase):
+    """হোমপেজের অ্যানিমেটেড প্রোডাক্ট ট্যুর (store/tour.py, partials/landing_tour*.html) — বাংলা আর ইংরেজি।"""
+
+    def _html(self, name):
+        response = self.client.get(reverse(name))
+        self.assertEqual(response.status_code, 200)
+        return response.content.decode()
+
+    def test_both_homepages_show_six_steps_and_six_scenes(self):
+        for name, first, cta in [('landing_page', '১ মিনিটে ওয়েবসাইট', '৩০ দিন ফ্রি শুরু করুন'),
+                                 ('landing_page_en', 'Website in 1 minute', 'Try it free for 30 days')]:
+            html = self._html(name)
+            self.assertIn('<section id="tour"', html)
+            self.assertEqual(html.count('class="tr-step"'), 6)
+            self.assertEqual(html.count('class="tr-sc '), 6)
+            self.assertIn(first, html)
+            self.assertIn(cta, html)
+            # ট্যুর বসেছে ইন্টিগ্রেশনের সারির পরে, "কাদের জন্য"-র আগে
+            self.assertLess(html.index('class="wrap strip-in"'), html.index('id="tour"'))
+            self.assertLess(html.index('id="tour"'), html.index('<section id="who"'))
+            # ছোট ড্যাশবোর্ডটা ছবি, স্ক্রিন রিডার পড়বে ধাপের লেখা
+            self.assertIn('class="tr-cv no-side" aria-hidden="true"', html)
+
+    def test_text_matches_the_shop_domain_and_trial(self):
+        from . import tour
+        bn = tour.text('bn', 'sellpunch.com', 30)
+        en = tour.text('en', 'sellpunch.com', 30)
+        self.assertEqual([s['n'] for s in bn['steps']], ['১', '২', '৩', '৪', '৫', '৬'])
+        self.assertIn('yourshop.sellpunch.com', bn['steps'][0]['body'])
+        self.assertEqual(bn['start'], '৩০ দিন ফ্রি শুরু করুন')
+        self.assertEqual(en['start'], 'Try it free for 30 days')
+        self.assertEqual(set(tour.UI['bn']), set(tour.UI['en']))
+        self.assertEqual(len(bn['week']), 7)
+
+    def test_english_tour_has_no_bangla_text(self):
+        html = self._html('landing_page_en')
+        start, end = html.index('<section id="tour"'), html.index('<section id="who"')
+        part = re.sub(r'<script>.*?</script>', '', html[start:end], flags=re.S)
+        part = re.sub(r'<style>.*?</style>', '', part, flags=re.S)
+        self.assertIsNone(re.search(r'[ঀ-৲৴-৿]', part))

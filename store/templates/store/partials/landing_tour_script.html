@@ -1,0 +1,130 @@
+<script>
+{# প্রোডাক্ট ট্যুর চালানোর ছোট ইঞ্জিন — কোনো লাইব্রেরি নেই। ঘড়ি চলে শুধু ট্যুর পর্দায় থাকলে, ট্যাব খোলা থাকলে, মাউস ড্যাশবোর্ডের ওপর না থাকলে আর কেউ থামিয়ে না রাখলে। প্রতিটা দৃশ্যে ঢুকলে তার HTML শুরুর অবস্থায় ফেরে, তাই আবার দেখালেও একই রকম চলে। prefers-reduced-motion থাকলে নিজে চলে না, প্রতিটা ধাপের শেষ অবস্থা দেখায়। #}
+(function(){
+  var root=document.querySelector('[data-tour]');if(!root)return;
+  var cv=root.querySelector('.tr-cv'),body=root.querySelector('.tr-body'),urlEl=root.querySelector('.tr-url'),
+      cur=root.querySelector('.tr-cur'),capEl=root.querySelector('.tr-now'),list=root.querySelector('.tr-steps'),
+      panel=root.querySelector('.tr-win'),pp=root.querySelector('.tr-pp');
+  var tabs=[].slice.call(root.querySelectorAll('.tr-step')),scenes=[].slice.call(root.querySelectorAll('.tr-sc')),
+      navs=[].slice.call(root.querySelectorAll('.tr-nav'));
+  var dg=root.getAttribute('data-digits'),bn=!!dg;
+  var fresh=scenes.map(function(s){return s.innerHTML}),base=scenes.map(function(s){return s.className.replace(/\s*\bon\b/,'')});
+  var still=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var idx=0,t=0,D=1,todo=[],tweens=[],k=1,narrow=null,seen=false,hover=false,stopped=false,last=0,raf=0,curX=0,curY=0;
+  var seg=(window.Intl&&Intl.Segmenter)?new Intl.Segmenter(bn?'bn':'en',{granularity:'grapheme'}):null;
+  function chars(s){return seg?Array.from(seg.segment(s),function(x){return x.segment}):Array.from(s)}
+  function digits(n){var s=Math.round(n).toLocaleString('en-US');return dg?s.replace(/\d/g,function(d){return dg[d]}):s}
+  function q(key){return key?scenes[idx].querySelector('[data-k="'+key+'"]'):scenes[idx]}
+  function each(sel,fn){[].forEach.call(scenes[idx].querySelectorAll(sel),fn)}
+  function place(x,y,jump){curX=x;curY=y;cur.style.transition=jump?'none':'';cur.style.transform='translate('+(x-4)+'px,'+(y-3)+'px)'}
+  function tween(ms,fn){tweens.push({a:t,d:ms,fn:fn});fn(0)}
+
+  {# কাজগুলো — প্রতিটা একটা ফাংশন দেয়; skip=true মানে শেষ অবস্থাটা সাথে সাথে বসাও (কার্সর ছাড়া) #}
+  function move(key,dx,dy){return function(skip){var el=q(key);if(skip||!el)return;
+    var a=cv.getBoundingClientRect(),r=el.getBoundingClientRect();if(!r.width)return;
+    place((r.left-a.left+r.width/2)/k+(dx||0),(r.top-a.top+r.height/2)/k+(dy||0))}}
+  function click(key){return function(skip){var el=q(key);if(skip||!el)return;
+    cur.classList.add('down');el.classList.add('press');
+    var rp=document.createElement('span');rp.className='tr-rip';rp.style.left=curX+'px';rp.style.top=curY+'px';cv.appendChild(rp);
+    setTimeout(function(){cur.classList.remove('down');el.classList.remove('press')},170);
+    setTimeout(function(){if(rp.parentNode)rp.parentNode.removeChild(rp)},600)}}
+  function focus(key){return function(){each('.focus',function(e){e.classList.remove('focus')});if(key){var el=q(key);if(el)el.classList.add('focus')}}}
+  function type(key,ms){return function(skip){var f=q(key);if(!f)return;
+    var sp=f.querySelector('[data-text]'),cs=chars(sp.getAttribute('data-text'));
+    function set(n){var s=cs.slice(0,n).join('');sp.textContent=s;each('[data-mirror="'+key+'"]',function(m){m.textContent=s})}
+    if(skip)set(cs.length);else tween(ms,function(p){set(Math.round(p*cs.length))})}}
+  function on(key,c){return function(){var el=q(key);if(el)el.classList.add(c||'on')}}
+  function off(key,c){return function(){var el=q(key);if(el)el.classList.remove(c||'on')}}
+  function swap(key){return function(){var el=q(key);if(el)el.textContent=el.getAttribute('data-after')}}
+  function url2(){return function(){urlEl.textContent=scenes[idx].getAttribute('data-url2')}}
+  function count(key,ms,step){return function(skip){var el=q(key);if(!el)return;
+    var steps=(el.getAttribute('data-steps')||'').split(',').map(Number),to=step!=null?steps[step]:+el.getAttribute('data-to'),
+        from=step?steps[step-1]:0;
+    if(skip){el.textContent=digits(to);return}
+    tween(ms,function(p){el.textContent=digits(from+(to-from)*(1-Math.pow(1-p,3)))})}}
+
+  {# দৃশ্যের সময়সূচি (মিলিসেকেন্ড) — ক্রম template-এর .tr-sc-এর মতো #}
+  var S=[
+    {d:7800,a:[[250,move('name')],[750,click('name')],[800,focus('name')],[900,type('name',900)],
+      [1950,move('sub')],[2400,click('sub')],[2450,focus('sub')],[2550,type('sub',1000)],
+      [3750,move('phone')],[4200,click('phone')],[4250,focus('phone')],[4350,type('phone',900)],
+      [5400,focus()],[5400,move('go')],[5850,click('go')],[5900,on('go','busy')],[6400,on(null,'live')],[6400,url2()]]},
+    {d:8200,a:[[650,move('photo')],[1100,click('photo')],[1200,on('photo')],[1200,on(null,'photo')],
+      [1800,move('pname')],[2200,click('pname')],[2250,focus('pname')],[2350,type('pname',900)],
+      [3350,move('price')],[3750,click('price')],[3800,focus('price')],[3900,type('price',500)],
+      [4500,move('stock')],[4900,click('stock')],[4950,focus('stock')],[5050,type('stock',300)],
+      [5500,focus()],[5500,move('save')],[5950,click('save')],[6050,on(null,'saved')],[6050,on('toast')]]},
+    {d:7200,a:[[700,on('toast')],[900,on('row')],[900,swap('badge')],[1500,on('row','open')],
+      [2100,move('risk')],[2600,on('risk')],[4000,off('risk')],[4000,on('toast2')]]},
+    {d:8400,a:[[400,move('confirm')],[900,click('confirm')],[1000,on('row','conf')],
+      [1700,move('truck')],[2150,click('truck')],[2250,on('pop')],
+      [2900,move('sf')],[3350,click('sf')],[3400,on('sf','sel')],[3450,on('pop','wait')],
+      [4400,off('pop')],[4450,on('row','booked')],[5000,on('toast')]]},
+    {d:7600,a:[[400,move('t1')],[850,click('t1')],[900,on('t1','hit')],[950,on('l1')],[950,count('total',400,0)],
+      [1800,move('t2')],[2250,click('t2')],[2300,on('t2','hit')],[2350,on('l2')],[2350,count('total',400,1)],
+      [3300,move('cash')],[3750,click('cash')],[3850,on('toast')]]},
+    {d:8000,a:[[300,count('s1',1400)],[300,count('s2',1400)],[300,count('s3',1000)],[400,on(null,'grow')],
+      [2700,move('due')],[3250,click('due')],[3350,on('toast')]]}
+  ];
+
+  function bar(){var p=tabs[idx]&&tabs[idx].querySelector('.tr-prog i');if(p)p.style.transform='scaleX('+Math.min(1,t/D)+')'}
+  function go(i){
+    var old=tabs[idx];if(old){var op=old.querySelector('.tr-prog i');if(op)op.style.transform=''}
+    idx=i;t=0;tweens=[];var s=scenes[i];
+    s.className=base[i];s.innerHTML=fresh[i];
+    scenes.forEach(function(x,j){x.classList.toggle('on',j===i)});
+    tabs.forEach(function(b,j){b.setAttribute('aria-selected',j===i?'true':'false');b.tabIndex=j===i?0:-1});
+    panel.setAttribute('aria-labelledby',tabs[i].id);
+    cv.classList.toggle('no-side',s.getAttribute('data-side')==='0');
+    var nav=s.getAttribute('data-nav');navs.forEach(function(n){n.classList.toggle('on',n.getAttribute('data-nav')===nav)});
+    urlEl.textContent=s.getAttribute('data-url');
+    if(capEl)capEl.textContent=tabs[i].querySelector('.tr-txt').textContent;
+    D=S[i].d;todo=S[i].a.slice().sort(function(a,b){return a[0]-b[0]});
+    if(still){todo.forEach(function(a){a[1](true)});todo=[];t=D}
+    bar();
+    if(list.scrollWidth>list.clientWidth+4){
+      var x=tabs[i].offsetLeft-(list.clientWidth-tabs[i].offsetWidth)/2;
+      try{list.scrollTo({left:Math.max(0,x),behavior:still?'auto':'smooth'})}catch(e){list.scrollLeft=x}}
+  }
+  function step(dt){
+    t+=dt;
+    while(todo.length&&todo[0][0]<=t)todo.shift()[1](false);
+    tweens=tweens.filter(function(w){var p=Math.min(1,(t-w.a)/w.d);w.fn(p);return p<1});
+    bar();
+    if(t>=D)go((idx+1)%scenes.length);
+  }
+  function playing(){return seen&&!hover&&!stopped&&!still&&!document.hidden}
+  function frame(ts){var dt=last?Math.min(ts-last,100):0;last=ts;step(dt);
+    if(playing())raf=requestAnimationFrame(frame);else{raf=0;last=0}}
+  function wake(){if(!raf&&playing()){last=0;raf=requestAnimationFrame(frame)}}
+
+  function fit(){
+    var w=body.clientWidth;if(!w)return;
+    var n=w<560,W=n?400:760,H=n?560:470;k=w/W;
+    cv.style.width=W+'px';cv.style.height=H+'px';cv.style.transform='scale('+k+')';
+    body.style.aspectRatio='auto';body.style.height=Math.round(H*k)+'px';
+    if(n!==narrow){var first=narrow===null;narrow=n;root.classList.toggle('tr-narrow',n);
+      if(first)place(W*.62,H*.86,true);else go(idx)}
+  }
+
+  tabs.forEach(function(b,i){
+    b.addEventListener('click',function(){go(i);if(!still){stopped=false;syncPP();wake()}});
+    b.addEventListener('keydown',function(e){var j=null,n=tabs.length;
+      if(e.key==='ArrowRight'||e.key==='ArrowDown')j=(i+1)%n;else if(e.key==='ArrowLeft'||e.key==='ArrowUp')j=(i-1+n)%n;
+      else if(e.key==='Home')j=0;else if(e.key==='End')j=n-1;
+      if(j!==null){e.preventDefault();tabs[j].focus();tabs[j].click()}});
+  });
+  function syncPP(){if(!pp)return;pp.classList.toggle('paused',stopped);pp.setAttribute('aria-label',pp.getAttribute(stopped?'data-play':'data-pause'))}
+  if(pp&&!still){pp.hidden=false;pp.addEventListener('click',function(){stopped=!stopped;syncPP();wake()})}
+  panel.addEventListener('mouseenter',function(){hover=true});
+  panel.addEventListener('mouseleave',function(){hover=false;wake()});
+  document.addEventListener('visibilitychange',wake);
+
+  root.classList.toggle('tr-still',still);
+  fit();go(0);
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(body);else window.addEventListener('resize',fit);
+  if(window.IntersectionObserver){
+    new IntersectionObserver(function(es){seen=es[es.length-1].isIntersecting;wake()},{threshold:.3}).observe(panel);
+  }else{seen=true;wake()}
+})();
+</script>

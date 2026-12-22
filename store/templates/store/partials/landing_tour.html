@@ -1,0 +1,206 @@
+{% load static %}{# হোমপেজের অ্যানিমেটেড প্রোডাক্ট ট্যুর — লেখা store/tour.py-তে, চলা landing_tour_script.html-এ। বাংলা আর ইংরেজি হোমপেজ দুটোতেই। #}
+{% with t=tour %}
+{% include 'store/partials/landing_tour_style.html' %}
+<section id="tour" class="bg tr-sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">{{ t.kicker }}</span>
+      <h2>{{ t.h2 }}</h2>
+      <p>{{ t.lead }}</p>
+    </div>
+    <div class="tr" data-tour{% if t.lang != 'en' %} data-digits="০১২৩৪৫৬৭৮৯"{% endif %}>
+      <div class="tr-steps" role="tablist" aria-label="{{ t.kicker }}">
+        {% for s in t.steps %}
+        <button type="button" class="tr-step" role="tab" id="tr-tab-{{ forloop.counter0 }}" aria-controls="tr-panel" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"{% if not forloop.first %} tabindex="-1"{% endif %}>
+          <span class="tr-n">{{ s.n }}</span>
+          <b>{{ s.title }}</b>
+          <span class="tr-txt">{{ s.body }}</span>
+          <span class="tr-prog"><i></i></span>
+        </button>
+        {% endfor %}
+      </div>
+
+      <div class="tr-win frame" id="tr-panel" role="tabpanel" aria-labelledby="tr-tab-0">
+        <div class="frame-bar"><span></span><span></span><span></span><i class="tr-url">{{ site.store_domain }}/accounts/signup</i>
+          <button type="button" class="tr-pp" data-pause="{{ t.pause }}" data-play="{{ t.play }}" aria-label="{{ t.pause }}" hidden><b></b><i class="bi bi-play-fill"></i></button>
+        </div>
+        <div class="tr-body">
+          <div class="tr-cv no-side" aria-hidden="true">
+            <svg width="0" height="0" style="position:absolute">
+              <symbol id="tr-pj" viewBox="0 0 24 24"><path fill="currentColor" d="M9 2 5.2 3.6 2.6 9.6l2.8 1.1 1.3-2.9V22h10.6V7.8l1.3 2.9 2.8-1.1-2.6-6L15 2l-3 3.4z"/><path fill="#fff" opacity=".55" d="M11.4 6.4h1.2v6.4h-1.2z"/></symbol>
+              <symbol id="tr-tee" viewBox="0 0 24 24"><path fill="currentColor" d="M8.2 3 3.8 5.2 1.6 10l3.2 1.4 1.4-1.6V21h11.6V9.8l1.4 1.6 3.2-1.4-2.2-4.8L15.8 3c-.7 1.4-2.1 2.3-3.8 2.3S8.9 4.4 8.2 3z"/></symbol>
+              <symbol id="tr-jn" viewBox="0 0 24 24"><path fill="currentColor" d="M6.2 2h11.6l1.7 20h-5.3L12 9.4 9.8 22H4.5z"/><path fill="#fff" opacity=".45" d="M6.2 4.4h11.6v1H6.2z"/></symbol>
+              <symbol id="tr-cap" viewBox="0 0 24 24"><path fill="currentColor" d="M3.4 15C3.4 9.4 7.1 5.6 12 5.6s8.4 3.6 8.6 8.2h2v2.2H3.4z"/></symbol>
+            </svg>
+
+            <aside class="tr-side">
+              <img class="tr-logo" src="{% static 'brand/sellpunch-logo-white.svg' %}" alt="SellPunch" width="106" height="24">
+              {% for key, label, icon in t.nav_items %}<span class="tr-nav" data-nav="{{ key }}"><i class="bi {{ icon }}"></i>{{ label }}</span>{% endfor %}
+            </aside>
+
+            <div class="tr-main">
+              {# ১. সাইনআপ — ঠিকানা টাইপ হলে পাশের ওয়েবসাইটের ঠিকানাও সাথে সাথে বদলায় #}
+              <div class="tr-sc tr-su on" data-side="0" data-url="{{ site.store_domain }}/accounts/signup" data-url2="{{ t.shop_sub }}.{{ site.store_domain }}">
+                <div class="tr-card tr-su-card">
+                  <div class="tr-su-h">{{ t.su_title }}</div>
+                  <div class="tr-lb">{{ t.su_name }}</div>
+                  <div class="tr-fld" data-k="name"><span data-text="{{ t.shop_name }}"></span></div>
+                  <div class="tr-lb">{{ t.su_sub }}</div>
+                  <div class="tr-fld" data-k="sub"><span data-text="{{ t.shop_sub }}"></span><em>.{{ site.store_domain }}</em></div>
+                  <div class="tr-lb">{{ t.su_phone }}</div>
+                  <div class="tr-fld" data-k="phone"><span data-text="{{ t.shop_phone }}"></span></div>
+                  <div class="tr-btn red" data-k="go">{{ t.su_btn }}</div>
+                </div>
+                <div class="tr-card tr-shop">
+                  <div class="tr-shop-bar"><span></span><span></span><span></span><i><b data-mirror="sub"></b>.{{ site.store_domain }}</i></div>
+                  <div class="tr-skel"><i></i><i></i><i></i><i></i><i></i></div>
+                  <div class="tr-shop-in">
+                    <div class="tr-shop-h"><b data-mirror="name"></b><span><i class="bi bi-search"></i> {{ t.search }}</span></div>
+                    <div class="tr-banner"><b>{{ t.banner }}</b><span>{{ t.banner_sub }}</span></div>
+                    <div class="tr-grid">
+                      <div><svg style="color:#0F9F8E"><use href="#tr-pj"/></svg></div>
+                      <div><svg style="color:#E0901B"><use href="#tr-tee"/></svg></div>
+                      <div><svg style="color:#2F5FD0"><use href="#tr-jn"/></svg></div>
+                      <div><svg style="color:#C93A7A"><use href="#tr-cap"/></svg></div>
+                    </div>
+                  </div>
+                  <div class="tr-ok"><i class="bi bi-check-circle-fill"></i>{{ t.su_live }}</div>
+                </div>
+              </div>
+
+              {# ২. প্রোডাক্ট যোগ — পাশের কার্ডে ওয়েবসাইটে যেমন দেখাবে, টাইপের সাথে সাথে #}
+              <div class="tr-sc tr-pa" data-nav="products" data-url="{{ site.store_domain }}/products/add">
+                <div class="tr-card tr-pa-form">
+                  <div class="tr-h">{{ t.pa_title }}</div>
+                  <div class="tr-photo" data-k="photo"><span><i class="bi bi-camera"></i> {{ t.pa_photo }}</span><svg style="color:#0F9F8E"><use href="#tr-pj"/></svg></div>
+                  <div class="tr-lb">{{ t.pa_name }}</div>
+                  <div class="tr-fld" data-k="pname"><span data-text="{{ t.p_name }}"></span></div>
+                  <div class="tr-2">
+                    <div><div class="tr-lb">{{ t.pa_price }}</div><div class="tr-fld" data-k="price"><span data-text="{{ t.p_price }}"></span></div></div>
+                    <div><div class="tr-lb">{{ t.pa_stock }}</div><div class="tr-fld" data-k="stock"><span data-text="{{ t.p_stock }}"></span></div></div>
+                  </div>
+                  <div class="tr-btn" data-k="save">{{ t.pa_save }}</div>
+                </div>
+                <div class="tr-pa-web">
+                  <div class="tr-lb">{{ t.pa_web }}</div>
+                  <div class="tr-card tr-pcard">
+                    <div class="tr-pimg"><svg style="color:#0F9F8E"><use href="#tr-pj"/></svg></div>
+                    <div class="tr-pbody"><b data-mirror="pname"></b><span class="tr-price">৳<span data-mirror="price"></span></span><span class="tr-btn sm">{{ t.order_btn }}</span></div>
+                  </div>
+                </div>
+                <div class="tr-toast" data-k="toast"><i class="bi bi-check-circle-fill"></i>{{ t.pa_toast }}</div>
+              </div>
+
+              {# ৩. নতুন অর্ডার আসে #}
+              <div class="tr-sc tr-or" data-nav="orders" data-url="{{ site.store_domain }}/orders">
+                <div class="tr-h">{{ t.or_title }} <span class="tr-pill" data-k="badge" data-after="{{ t.or_new2 }}">{{ t.or_new }}</span></div>
+                <div class="tr-card tr-list">
+                  <div class="tr-row tr-new" data-k="row">
+                    <b class="tr-id">#1043</b>
+                    <span class="tr-who"><b>{{ t.c1 }}</b><small>{{ t.c1_phone }}, {{ t.c1_area }}</small><em class="tr-risk" data-k="risk"><i class="bi bi-shield-check"></i>{{ t.risk }}<span class="tr-tip">{{ t.risk_tip }}</span></em></span>
+                    <span class="tr-item">{{ t.item1 }}</span>
+                    <span class="tr-amt">৳{{ t.c1_amount }}<small><i class="bi bi-globe2"></i>{{ t.from_web }}</small></span>
+                    <span class="tr-st blue">{{ t.st_new }}</span>
+                  </div>
+                  <div class="tr-row">
+                    <b class="tr-id">#1042</b>
+                    <span class="tr-who"><b>{{ t.c2 }}</b><small>{{ t.from_web }}</small></span>
+                    <span class="tr-item">{{ t.c2_item }}</span>
+                    <span class="tr-amt">৳{{ t.c2_amount }}</span>
+                    <span class="tr-st amber">{{ t.st_courier }}</span>
+                  </div>
+                  <div class="tr-row">
+                    <b class="tr-id">#1041</b>
+                    <span class="tr-who"><b>{{ t.c3 }}</b><small>{{ t.from_web }}</small></span>
+                    <span class="tr-item">{{ t.c3_item }}</span>
+                    <span class="tr-amt">৳{{ t.c3_amount }}</span>
+                    <span class="tr-st green">{{ t.st_done }}</span>
+                  </div>
+                </div>
+                <div class="tr-toast up" data-k="toast"><i class="bi bi-bag-check-fill"></i>{{ t.or_toast }}</div>
+                <div class="tr-toast" data-k="toast2"><i class="bi bi-chat-dots"></i>{{ t.sms_toast }}</div>
+              </div>
+
+              {# ৪. কনফার্ম, তারপর এক ক্লিকে কুরিয়ার #}
+              <div class="tr-sc tr-or tr-cr" data-nav="orders" data-url="{{ site.store_domain }}/orders">
+                <div class="tr-h">{{ t.or_title }} <span class="tr-pill">{{ t.or_new2 }}</span></div>
+                <div class="tr-card tr-list">
+                  <div class="tr-row tr-focus" data-k="row">
+                    <b class="tr-id">#1043</b>
+                    <span class="tr-who"><b>{{ t.c1 }}</b><small>{{ t.c1_phone }}, {{ t.c1_area }}</small><em class="tr-risk"><i class="bi bi-shield-check"></i>{{ t.risk }}</em></span>
+                    <span class="tr-amt">৳{{ t.c1_amount }}</span>
+                    <span class="tr-stw"><span class="tr-st blue tr-st1">{{ t.st_new }}</span><span class="tr-st green tr-st2">{{ t.st_conf }}</span><span class="tr-st amber tr-st3">{{ t.booked }}<small>{{ t.track }}: SF-82KQ4</small></span></span>
+                    <span class="tr-acts">
+                      <span class="tr-ab conf" data-k="confirm"><i class="bi bi-check-lg"></i>{{ t.confirm }}</span>
+                      <span class="tr-ab truck" data-k="truck"><i class="bi bi-truck"></i></span>
+                    </span>
+                    <div class="tr-pop" data-k="pop">
+                      <div class="tr-pop-h">{{ t.pick }}</div>
+                      <span class="tr-cour" data-k="sf"><i class="bi bi-truck"></i>Steadfast</span>
+                      <span class="tr-cour"><i class="bi bi-bicycle"></i>Pathao</span>
+                      <span class="tr-cour"><i class="bi bi-box-seam"></i>RedX</span>
+                      <div class="tr-wait">{{ t.booking }}</div>
+                    </div>
+                  </div>
+                  <div class="tr-row">
+                    <b class="tr-id">#1042</b>
+                    <span class="tr-who"><b>{{ t.c2 }}</b><small>{{ t.from_web }}</small></span>
+                    <span class="tr-amt">৳{{ t.c2_amount }}</span>
+                    <span class="tr-stw"><span class="tr-st amber">{{ t.st_courier }}</span></span>
+                  </div>
+                </div>
+                <div class="tr-toast" data-k="toast"><i class="bi bi-send-fill"></i>{{ t.cr_toast }}</div>
+              </div>
+
+              {# ৫. দোকানে POS #}
+              <div class="tr-sc tr-pos" data-nav="pos" data-url="{{ site.store_domain }}/pos">
+                <div class="tr-pos-l">
+                  <div class="tr-fld tr-search"><i class="bi bi-upc-scan"></i><span>{{ t.pos_search }}</span></div>
+                  <div class="tr-tiles">
+                    <div class="tr-tile" data-k="t1"><span class="tr-ti" style="color:#0F9F8E"><svg><use href="#tr-pj"/></svg></span><b>{{ t.p_name }}</b><span>৳{{ t.p_price }}</span></div>
+                    <div class="tr-tile" data-k="t2"><span class="tr-ti" style="color:#E0901B"><svg><use href="#tr-tee"/></svg></span><b>{{ t.tee }}</b><span>৳{{ t.tee_price }}</span></div>
+                    <div class="tr-tile"><span class="tr-ti" style="color:#2F5FD0"><svg><use href="#tr-jn"/></svg></span><b>{{ t.jeans }}</b><span>৳{{ t.jeans_price }}</span></div>
+                    <div class="tr-tile"><span class="tr-ti" style="color:#C93A7A"><svg><use href="#tr-cap"/></svg></span><b>{{ t.cap }}</b><span>৳{{ t.cap_price }}</span></div>
+                  </div>
+                </div>
+                <div class="tr-card tr-bill">
+                  <div class="tr-h">{{ t.pos_bill }}</div>
+                  <div class="tr-line" data-k="l1"><span>{{ t.item1 }}</span><b>৳{{ t.p_price }}</b></div>
+                  <div class="tr-line" data-k="l2"><span>{{ t.tee }} ×{% if t.lang == 'en' %}1{% else %}১{% endif %}</span><b>৳{{ t.tee_price }}</b></div>
+                  <div class="tr-tot"><span>{{ t.pos_total }}</span><b>৳<span data-k="total" data-steps="1250,1700">{% if t.lang == 'en' %}0{% else %}০{% endif %}</span></b></div>
+                  <div class="tr-btn green" data-k="cash"><i class="bi bi-cash-coin"></i>{{ t.pos_cash }}</div>
+                </div>
+                <div class="tr-toast" data-k="toast"><i class="bi bi-printer"></i>{{ t.pos_toast }}</div>
+              </div>
+
+              {# ৬. আজকের হিসাব #}
+              <div class="tr-sc tr-rp" data-nav="dash" data-url="{{ site.store_domain }}/dashboard">
+                <div class="tr-h">{{ t.rp_title }}</div>
+                <div class="tr-stats">
+                  <div class="tr-card"><small>{{ t.rp_sale }}</small><b>৳<span data-k="s1" data-to="18450">{% if t.lang == 'en' %}0{% else %}০{% endif %}</span></b></div>
+                  <div class="tr-card"><small>{{ t.rp_profit }}</small><b class="g">৳<span data-k="s2" data-to="4210">{% if t.lang == 'en' %}0{% else %}০{% endif %}</span></b></div>
+                  <div class="tr-card"><small>{{ t.rp_orders }}</small><b><span data-k="s3" data-to="23">{% if t.lang == 'en' %}0{% else %}০{% endif %}</span>{% if t.rp_unit %} <small class="u">{{ t.rp_unit }}</small>{% endif %}</b></div>
+                </div>
+                <div class="tr-card tr-chart">
+                  <small>{{ t.rp_week }}</small>
+                  <div class="tr-bars">{% for d in t.week %}<span style="--h:{{ d.h }}%"><i></i><em>{{ d.day }}</em></span>{% endfor %}</div>
+                </div>
+                <div class="tr-card tr-due"><span><b>{{ t.due }}</b><small>{{ t.due_text }}</small></span><span class="tr-btn sm" data-k="due"><i class="bi bi-chat-dots"></i>{{ t.due_btn }}</span></div>
+                <div class="tr-toast" data-k="toast"><i class="bi bi-check-circle-fill"></i>{{ t.rp_toast }}</div>
+              </div>
+            </div>
+            <div class="tr-cur"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 2.5v17.2l4.6-4.4 2.9 6.7 3-1.3-2.9-6.6h6.4z" fill="#0F1222" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+          </div>
+        </div>
+      </div>
+      <p class="tr-now">{{ t.steps.0.body }}</p>
+    </div>
+    <div class="tr-cta">
+      <span>{{ t.try }}</span>
+      <a href="{% url 'signup' %}" class="btn btn-brand"><i class="bi bi-rocket-takeoff-fill"></i> {{ t.start }}</a>
+      <a rel="nofollow" href="{% url 'demo_start' %}" class="btn btn-out"><i class="bi bi-play-circle-fill" style="color:var(--brand)"></i> {{ t.demo }}</a>
+    </div>
+  </div>
+</section>
+{% include 'store/partials/landing_tour_script.html' %}
+{% endwith %}
