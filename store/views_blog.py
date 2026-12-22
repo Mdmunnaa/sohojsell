@@ -108,11 +108,12 @@ def _post(request, slug, lang):
                        crumbs=[(UI[lang]['home'], _home_url(lang)), (t['blog'], index_url(lang)), (post['title'], path)],
                        graph=graph)
     pages = [marketing.get('feature', s) for s in post.get('features', [])]
+    topics = [marketing.get('topic', s) for s in post.get('features', [])]      # ৫০০ টাকায় ওয়েবসাইট ইত্যাদি
     others = _with_urls([p for p in blog.all_posts(lang) if p['slug'] != slug], lang)
     context.update({
         'post': post, 'content_html': blog.render_html(post), 'post_toc': blog.toc(post),
         'updated_date': date.fromisoformat(post['updated']),
-        'feature_cards': _cards([p for p in pages if p], 'feature', lang),
+        'feature_cards': _cards([p for p in topics if p], 'topic', lang) + _cards([p for p in pages if p], 'feature', lang),
         'related_posts': others[:3],
     })
     return render(request, 'store/blog/detail.html', context)

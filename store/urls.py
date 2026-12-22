@@ -63,6 +63,14 @@ urlpatterns = [
     # খোঁজার পাতা: sellpunch.com/website-500-taka/ ইত্যাদি (store/marketing_topics.py) — শুধু তালিকার নামগুলো ধরে
     re_path(rf'^(?P<slug>{TOPIC_SLUG_RE})/$', views_marketing.topic, name='mk_topic'),
     re_path(rf'^en/(?P<slug>{TOPIC_SLUG_RE})/$', views_marketing.topic_en, name='mk_topic_en'),
+    # ২২ ডিসেম্বর ২০২৬-এ কয়েক ঘণ্টা ছিল, একই খোঁজার ব্লগের লেখা আগে থেকেই Google-এ — সেখানে পাঠানো
+    path('ecommerce-website-price/', RedirectView.as_view(url='/blog/ecommerce-website-price-bangladesh/', permanent=True)),
+    path('en/ecommerce-website-price/', RedirectView.as_view(url='/en/blog/ecommerce-website-price-bangladesh/',
+                                                             permanent=True)),
+    path('free-ecommerce-website/', RedirectView.as_view(url='/blog/free-ecommerce-website/', permanent=True)),
+    path('en/free-ecommerce-website/', RedirectView.as_view(url='/en/features/online-shop/', permanent=True)),
+    path('shopify-alternative/', RedirectView.as_view(url='/blog/shopify-alternative-bangladesh/', permanent=True)),
+    path('en/shopify-alternative/', RedirectView.as_view(url='/en/blog/shopify-alternative-bangladesh/', permanent=True)),
     path('security/', views.security_page, name='security'),
     # গাইড সেন্টার — প্রতিটা অপশনের ছবিসহ নিয়ম (লেখা store/guide_content/*.md)
     path('blog/', views_blog.blog_index, name='blog_index'),

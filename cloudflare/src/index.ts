@@ -97,8 +97,15 @@ export default {
 		// ছবির ডোমেইন ইত্যাদি: Worker থেকে একই zone-এর ঠিকানায় fetch সরাসরি আসল জায়গায় যায় (এই Worker-এ ফেরে না)
 		if (passThroughHosts(vars).has(host)) return fetch(request);
 
-		// www.sellpunch.com আর (পুরোপুরি সরানোর পর) cf.sellpunch.com → sellpunch.com
+		// http:// → https:// (একই ঠিকানা)। নইলে Google http আর https দুটোকে আলাদা পাতা ধরে "Duplicate" দেখায়
 		const primary = typeof vars.PRIMARY_HOST === 'string' ? hostOf(vars.PRIMARY_HOST) : '';
+		if (url.protocol === 'http:' && host !== 'localhost' && host !== '127.0.0.1') {
+			const toHost = primary && host === `www.${primary}` ? primary : url.host;
+			const target = `https://${toHost}${url.pathname}${url.search}`;
+			return Response.redirect(target, request.method === 'GET' || request.method === 'HEAD' ? 301 : 308);
+		}
+
+		// www.sellpunch.com আর (পুরোপুরি সরানোর পর) cf.sellpunch.com → sellpunch.com
 		if (primary && host !== primary && (host === `www.${primary}` || host === DIRECT_HOST)) {
 			const target = `https://${primary}${url.pathname}${url.search}`;
 			return Response.redirect(target, request.method === 'GET' || request.method === 'HEAD' ? 301 : 308);

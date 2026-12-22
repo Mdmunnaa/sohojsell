@@ -24,12 +24,13 @@ from markdown.extensions.toc import slugify_unicode
 CONTENT_DIR = Path(__file__).resolve().parent / 'blog_content'
 FAQ_HEADING = {'bn': 'প্রশ্ন ও উত্তর', 'en': 'Frequently asked questions'}
 
-# ক্রমটাই ব্লগের তালিকার ক্রম। features = যে ফিচার বা ব্যবসার ধরনের পাতায় (slug) এই লেখার লিংক দেখাবে।
+# ক্রমটাই ব্লগের তালিকার ক্রম। features = যে ফিচার, ব্যবসার ধরন বা খোঁজার পাতায় (slug, store/marketing.py) এই লেখার লিংক দেখাবে।
 POSTS = [
     {'slug': 'ecommerce-website-price-bangladesh', 'icon': 'bi-cash-stack', 'date': '2026-12-02', 'updated': '2026-12-15',
-     'features': ['online-shop', 'facebook-page-website', 'new-business']},
+     'features': ['online-shop', 'facebook-page-website', 'new-business', 'website-500-taka']},
     {'slug': 'free-ecommerce-website', 'icon': 'bi-gift', 'date': '2026-12-02', 'updated': '2026-12-15',
-     'features': ['online-shop', 'facebook-page-website', 'new-business', 'home-business', 'clothing', 'cosmetics']},
+     'features': ['online-shop', 'facebook-page-website', 'new-business', 'home-business', 'clothing', 'cosmetics',
+                  'website-500-taka', 'readymade-ecommerce-website']},
     {'slug': 'online-business-shuru', 'icon': 'bi-rocket-takeoff', 'date': '2026-12-02', 'updated': '2026-12-15',
      'features': ['online-shop', 'facebook-page-website', 'courier-integration', 'new-business', 'home-business']},
     {'slug': 'pos-software-price-bangladesh', 'icon': 'bi-upc-scan', 'date': '2026-12-02', 'updated': '2026-12-15',
@@ -39,7 +40,7 @@ POSTS = [
     {'slug': 'fake-order-komanor-upay', 'icon': 'bi-shield-check', 'date': '2026-12-02', 'updated': '2026-12-02',
      'features': ['courier-integration', 'facebook-page-website', 'landing-page', 'clothing', 'cosmetics']},
     {'slug': 'shopify-alternative-bangladesh', 'icon': 'bi-arrow-left-right', 'date': '2026-12-02', 'updated': '2026-12-15',
-     'features': ['online-shop', 'move-to-sellpunch']},
+     'features': ['online-shop', 'move-to-sellpunch', 'readymade-ecommerce-website']},
 ]
 
 _META_RE = re.compile(r'\A\s*<!--\s*meta\s*(.*?)-->\s*', re.S)

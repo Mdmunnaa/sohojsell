@@ -5294,17 +5294,35 @@ class TopicPagesTests(TestCase):
         self.assertNotIn('/features/', crumbs)                    # হোম → পাতা, ফিচারের তালিকা মাঝে নেই
         self.assertEqual(self.client.get('/no-such-topic/').status_code, 404)
 
-    def test_linked_from_homepage_footer_sitemap_and_llms(self):
+    def test_linked_from_homepage_footer_sitemap_llms_and_blog(self):
         home = self.client.get('/').content.decode()
         self.assertIn('href="/website-500-taka/"', home)
-        self.assertIn('href="/ecommerce-website-price/"', home)
-        self.assertIn('href="/en/shopify-alternative/"', self.client.get(reverse('landing_page_en')).content.decode())
-        self.assertIn('href="/free-ecommerce-website/"', self.client.get('/features/online-shop/').content.decode())
+        self.assertIn('href="/readymade-ecommerce-website/"', home)
+        self.assertIn('href="/en/website-500-taka/"', self.client.get(reverse('landing_page_en')).content.decode())
+        self.assertIn('href="/readymade-ecommerce-website/"', self.client.get('/features/online-shop/').content.decode())
         sitemap = self.client.get('/sitemap.xml').content.decode()
         self.assertIn('<loc>http://testserver/website-500-taka/</loc>', sitemap)
-        self.assertIn('<loc>http://testserver/en/ecommerce-website-price/</loc>', sitemap)
-        llms = self.client.get('/llms.txt').content.decode()
-        self.assertIn('/en/website-500-taka/', llms)
+        self.assertIn('<loc>http://testserver/en/readymade-ecommerce-website/</loc>', sitemap)
+        self.assertIn('/en/website-500-taka/', self.client.get('/llms.txt').content.decode())
+        # খরচের ব্লগ ⇄ ৫০০ টাকার পাতা
+        self.assertIn('href="/website-500-taka/"',
+                      self.client.get('/blog/ecommerce-website-price-bangladesh/').content.decode())
+        self.assertIn('href="/blog/ecommerce-website-price-bangladesh/"',
+                      self.client.get('/website-500-taka/').content.decode())
+
+    def test_no_second_page_for_searches_the_blog_already_answers(self):
+        # খরচ, ফ্রি আর Shopify-এর বিকল্প — ব্লগের লেখা আগে থেকেই Google-এ; সেই পুরনো ঠিকানাগুলো সেখানে যায়
+        from . import blog, marketing
+        topic_slugs = {p['slug'] for p in marketing.TOPICS}
+        self.assertFalse(topic_slugs & {p['slug'] for p in blog.POSTS})
+        for old, new in [('/ecommerce-website-price/', '/blog/ecommerce-website-price-bangladesh/'),
+                         ('/en/ecommerce-website-price/', '/en/blog/ecommerce-website-price-bangladesh/'),
+                         ('/free-ecommerce-website/', '/blog/free-ecommerce-website/'),
+                         ('/shopify-alternative/', '/blog/shopify-alternative-bangladesh/'),
+                         ('/en/shopify-alternative/', '/en/blog/shopify-alternative-bangladesh/')]:
+            response = self.client.get(old)
+            self.assertEqual((response.status_code, response['Location']), (301, new))
+            self.assertEqual(self.client.get(new).status_code, 200, new)
 
 
 class BlogTests(TestCase):
