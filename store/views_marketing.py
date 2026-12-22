@@ -19,7 +19,7 @@ UI = {
     'bn': {
         'home': 'হোম', 'features': 'ফিচার', 'industries': 'যে ব্যবসার জন্য', 'all_features': 'সব ফিচার',
         'start': '৩০ দিন ফ্রি শুরু করুন', 'demo': 'লাইভ ডেমো দেখুন', 'login': 'লগইন', 'pricing': 'দাম',
-        'free_start': '৩০ দিন ফ্রি শুরু করুন', 'menu': 'মেনু', 'other_lang': 'English', 'other_lang_code': 'en',
+        'free_start': '৩০ দিন ফ্রি শুরু করুন', 'free_start_short': '৩০ দিন ফ্রি', 'menu': 'মেনু', 'other_lang': 'English', 'other_lang_code': 'en',
         'what_you_get': 'যা যা পাচ্ছেন', 'how': 'কীভাবে শুরু', 'how_title': '১ মিনিটে শুরু, আজই প্রথম অর্ডার',
         'faq': 'প্রশ্নোত্তর', 'faq_title': 'যা জানতে চান', 'related': 'আরও দেখুন', 'related_title': 'এর সাথে যা কাজে লাগে',
         'price_from': 'মাসে', 'price_tail': 'টাকা থেকে · ৩০ দিন ফ্রি · কার্ড লাগে না',
@@ -49,7 +49,7 @@ UI = {
     'en': {
         'home': 'Home', 'features': 'Features', 'industries': 'Who it is for', 'all_features': 'All features',
         'start': 'Start free for 30 days', 'demo': 'See the live demo', 'login': 'Log in', 'pricing': 'Pricing',
-        'free_start': 'Start free for 30 days', 'menu': 'Menu', 'other_lang': 'বাংলা', 'other_lang_code': 'bn',
+        'free_start': 'Start free for 30 days', 'free_start_short': 'Start free', 'menu': 'Menu', 'other_lang': 'বাংলা', 'other_lang_code': 'bn',
         'what_you_get': 'What you get', 'how': 'How to start', 'how_title': 'Start in 1 minute, take your first order today',
         'faq': 'FAQ', 'faq_title': 'Questions people ask', 'related': 'See also', 'related_title': 'Works well with',
         'price_from': 'From BDT', 'price_tail': 'a month · free for 30 days · no card needed',

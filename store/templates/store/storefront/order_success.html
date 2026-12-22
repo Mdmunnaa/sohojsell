@@ -334,8 +334,8 @@ body { background: var(--bg); font-family: 'Plus Jakarta Sans', 'Hind Siliguri',
     <!-- Bottom Area (Barcode & Totals) -->
     <div class="pdf-bottom-area">
       <div class="pdf-barcode">
-        <!-- Dynamic Barcode from tec-it API -->
-        <img src="https://barcode.tec-it.com/barcode.ashx?data={{ order_no }}&code=Code128&translate-esc=on" alt="Barcode" style="height: 50px; opacity: 0.8;">
+        {# বারকোড নিজেদের JsBarcode দিয়ে, PDF বানানোর সময় — আগে বাইরের সাইট (tec-it) থেকে আসত: অর্ডার নম্বর বাইরে যেত, PDF-এ প্রায়ই ফাঁকা #}
+        <svg id="pdf-barcode" style="height: 50px; opacity: 0.8;" aria-label="Barcode"></svg>
       </div>
 
       <div class="pdf-totals">
@@ -390,6 +390,8 @@ async function downloadPDF(){
   try {
     if (!window.jspdf) await loadScript("{% static 'vendor/jspdf/jspdf.umd.min.js' %}");
     if (!window.html2canvas) await loadScript("{% static 'vendor/html2canvas/html2canvas.min.js' %}");
+    if (!window.JsBarcode) await loadScript("{% static 'vendor/jsbarcode/JsBarcode.all.min.js' %}");
+    try { JsBarcode('#pdf-barcode', '{{ order_no|escapejs }}', { format: 'CODE128', height: 50, width: 1.6, displayValue: false, margin: 0, lineColor: '#0F172A' }); } catch (e) {}
     const {jsPDF} = window.jspdf;
     const el = document.getElementById('pdf-tpl');
 

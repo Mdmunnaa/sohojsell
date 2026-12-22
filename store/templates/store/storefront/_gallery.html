@@ -76,7 +76,7 @@
   function mark(i) {
     current = Math.max(0, Math.min(slides.length - 1, i));
     dots.forEach((d, k) => d.classList.toggle('on', k === current));
-    document.querySelectorAll('.pg-thumb').forEach((t, k) => t.classList.toggle('on', k === current));
+    document.querySelectorAll('.pg-thumb').forEach((t, k) => { t.classList.toggle('on', k === current); t.setAttribute('aria-current', k === current ? 'true' : 'false'); });
     if (prev) prev.disabled = current === 0;
     if (next) next.disabled = current === slides.length - 1;
     box.classList.toggle('on-video', slides[current] && slides[current].classList.contains('pg-video-slide'));
@@ -90,7 +90,13 @@
   let timer;
   track.addEventListener('scroll', () => { clearTimeout(timer); timer = setTimeout(() => { if (index() !== current) mark(index()); }, 60); }, { passive: true });
   box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(current + Number(b.dataset.go))));
-  document.querySelectorAll('.pg-thumb').forEach((t, k) => t.addEventListener('click', () => go(k)));
+  // নিচের ছোট ছবিগুলো (prod-thumbs) এই স্ক্রিপ্টের পরে পাতায় আসে — তাই document-এ একটাই লিসেনার
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('.pg-thumb');
+    if (!t) return;
+    const k = [...document.querySelectorAll('.pg-thumb')].indexOf(t);
+    if (k > -1) go(k);
+  });
   window.addEventListener('resize', () => go(current, false));
 
   // ভিডিও: চাপলে তবেই YouTube (privacy-enhanced) লোড

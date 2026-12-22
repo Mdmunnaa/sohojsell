@@ -602,6 +602,9 @@ class StorefrontDomainTests(ShopTestMixin, TestCase):
         success = self.client.get(f"/order/{data['order_id']}/success/", HTTP_HOST=self.HOST)
         self.assertEqual(success.status_code, 200)
         self.assertIn('Rahim', success.content.decode())
+        # PDF-এর বারকোড নিজেদের JsBarcode দিয়ে — অর্ডার নম্বর বাইরের সাইটে যায় না
+        self.assertNotIn('tec-it', success.content.decode())
+        self.assertIn('vendor/jsbarcode/JsBarcode.all.min.js', success.content.decode())
         # অন্য ব্রাউজার নম্বর বসিয়ে দেখতে পারবে না
         from django.test import Client
         other = Client().get(f"/order/{data['order_id']}/success/", HTTP_HOST=self.HOST)
@@ -1065,6 +1068,9 @@ class ProductGalleryTests(ShopTestMixin, TestCase):
         self.assertNotIn('<iframe', html)                                   # চাপার আগে YouTube লোড হয় না
         self.assertIn('vendor/photoswipe/photoswipe.esm.min.js', html)
         self.assertIn('চাপ দিয়ে বড় করে দেখুন', html)
+        # নিচের ছোট ছবিগুলো গ্যালারির স্ক্রিপ্টের পরে আসে — চাপ ধরা হয় document থেকে, নইলে ছবি বদলায় না
+        self.assertLess(html.index("e.target.closest('.pg-thumb')"), html.index('<button type="button" class="pg-thumb'))
+        self.assertNotIn("querySelectorAll('.pg-thumb').forEach((t, k) => t.addEventListener", html)
         import re
         blocks = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)]
         ld = next(b for b in blocks if b.get('@type') == 'Product')
@@ -8078,6 +8084,17 @@ class AppInstallTests(ShopTestMixin, TestCase):
         self.client.force_login(self.user)
         self.assertContains(self.client.get(reverse('privacy_policy')),
                             f'<a href="{reverse("dashboard")}" class="ss-btn-brand">')
+
+
+class PublicNavTests(TestCase):
+    def test_small_phones_get_a_short_signup_button(self):
+        # ৩৬০–৪২০px ফোনে লম্বা "Try free for 30 days" মেনুর বোতামকে পর্দার বাইরে ঠেলে দিত
+        for name, short in [('landing_page_en', 'Try free'), ('landing_page', None)]:
+            html = self.client.get(reverse(name)).content.decode()
+            if short:
+                self.assertIn(f'<span class="cta-short">{short}</span>', html)
+        self.assertIn('<span class="cta-short">Start free</span>', self.client.get(reverse('blog_index_en')).content.decode())
+        self.assertIn('.cta-long{display:none}', self.client.get(reverse('landing_page_en')).content.decode())
 
 
 class ProductTourTests(TestCase):

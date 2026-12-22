@@ -401,7 +401,7 @@ body { background: var(--bg); font-family: 'Plus Jakarta Sans', 'Hind Siliguri',
     {% endif %}
   </div>
   {% if media_count > 1 %}
-  <div class="pg-thumbs prod-thumbs" role="tablist">
+  <div class="pg-thumbs prod-thumbs">
     {% for img in gallery %}<button type="button" class="pg-thumb{% if forloop.first %} on{% endif %}" aria-label="{% t "ছবি {n}" n=forloop.counter %}"><img src="{{ img.thumb }}" alt="" loading="lazy" decoding="async"></button>{% endfor %}
     {% if youtube_id %}<button type="button" class="pg-thumb{% if not gallery %} on{% endif %}" aria-label="{% t "ভিডিও" %}"><img src="https://i.ytimg.com/vi/{{ youtube_id }}/default.jpg" alt="" loading="lazy" decoding="async"><i class="bi bi-play-fill"></i></button>{% endif %}
   </div>

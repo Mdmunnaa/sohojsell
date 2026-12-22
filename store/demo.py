@@ -818,7 +818,8 @@ def _facebook(shop, rng, products, state):
     FacebookAutoReply.objects.filter(shop=shop).delete()
     FacebookAutoReply.objects.bulk_create([FacebookAutoReply(shop=shop, keywords=k, answer=a, hits=h) for k, a, h in FB_FAQ])
 
-    FacebookCommentReply.objects.filter(shop=shop).delete()
+    # FB_PAGE_ID বানানো পেজ — অন্য কোনো দোকানে (যেমন ডেমো থেকে বানানো পরীক্ষার দোকান) থাকলেও মুছে ফেলা, নইলে unique-এ আটকায়
+    FacebookCommentReply.objects.filter(Q(shop=shop) | Q(page_id=FB_PAGE_ID)).delete()
     posts = [f'{FB_PAGE_ID}_{n}' for n in (101, 102, 103)]
     rows = []
     for i, (message, status, hidden) in enumerate(FB_COMMENTS):
@@ -831,7 +832,7 @@ def _facebook(shop, rng, products, state):
         row.created_at = now - timedelta(minutes=7 + i * 41)
     FacebookCommentReply.objects.bulk_update(rows, ['created_at'])
 
-    MessengerContact.objects.filter(shop=shop).delete()
+    MessengerContact.objects.filter(Q(shop=shop) | Q(page_id=FB_PAGE_ID)).delete()
     contacts = []
     for i, (text, minutes, waiting, paused) in enumerate(FB_CHATS):
         at = now - timedelta(minutes=minutes)
