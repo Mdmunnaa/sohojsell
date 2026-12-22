@@ -562,10 +562,10 @@ FEATURES = [
         },
         'en': {
             'nav': 'Courier booking',
-            'title': 'Steadfast, Pathao & RedX Courier Booking — One Click',
-            'description': 'Book parcels with Steadfast, Pathao or RedX straight from the order, tracking code saved, customer gets '
-                           'an SMS. All three tested on live merchant accounts. 30 days free.',
-            'h1': '<em>Steadfast, Pathao, RedX</em> — from order to courier in one click',
+            'title': 'Steadfast, Pathao & RedX Integration for Your Online Shop',
+            'description': 'Connect your Steadfast, Pathao or RedX merchant account once, then book every order in one click: '
+                           'tracking code saved, customer gets an SMS. Tested on live accounts. 30 days free.',
+            'h1': '<em>Steadfast, Pathao, RedX</em> connected to your orders',
             'lead': 'Stop retyping every name and address on the courier website. Confirm the order and pick a courier — the parcel '
                     'is booked, the tracking code is saved and the customer gets an SMS and a tracking link.',
             'points': [
@@ -583,10 +583,10 @@ FEATURES = [
                  'Numbers that returned parcels before are flagged next to the order before you ship.'),
             ],
             'faq': [
-                ('What is Steadfast booking?',
-                 'Booking means giving the courier one parcel\'s details — the customer\'s name, phone, address and the cash to '
-                 'collect — so a rider picks it up. You can type it into the Steadfast merchant panel, or add your API key to '
-                 'SellPunch and book with one click from the order.'),
+                ('How is this different from booking in the Steadfast panel?',
+                 'In the merchant panel you type every parcel by hand. Here the order\'s name, phone, address and cash to collect '
+                 'go to Steadfast through its API with one click, and the tracking code comes back into the order. What booking '
+                 'is and how the charges work is explained step by step in our Steadfast booking guide on the blog.'),
                 ('Which couriers does it work with?',
                  'Steadfast, Pathao and RedX — all three tested by booking parcels on live merchant accounts.'),
                 ('Does SellPunch take a courier fee?',

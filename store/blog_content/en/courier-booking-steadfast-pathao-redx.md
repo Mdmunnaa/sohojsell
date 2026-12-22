@@ -1,6 +1,6 @@
 <!-- meta
-title: Steadfast Courier Booking — How to Book a Parcel (Pathao, RedX Too)
-description: What Steadfast booking is and how to do it: open a merchant account, book a parcel, delivery and COD charges, getting paid, and one-click booking from your orders.
+title: Steadfast Booking: How to Send a Parcel (Pathao, RedX Too)
+description: What Steadfast booking is and how to send a parcel: merchant account, booking, delivery and COD charges, getting paid, and one-click booking from orders.
 -->
 # Steadfast Courier Booking — How to Book a Parcel, Step by Step
 
