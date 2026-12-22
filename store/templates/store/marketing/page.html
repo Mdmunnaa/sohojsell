@@ -43,6 +43,37 @@
   </div>
 </section>
 
+{% if text.compare %}
+<section id="compare">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">{% if lang == 'en' %}Side by side{% else %}পাশাপাশি তুলনা{% endif %}</span>
+      <h2>{{ text.compare.title }}</h2>
+    </div>
+    <div class="mk-cmp-wrap">
+      <table class="mk-cmp">
+        <thead><tr><th scope="col"><span class="sr">{% if lang == 'en' %}What{% else %}বিষয়{% endif %}</span></th>{% for col in text.compare.cols %}<th scope="col"{% if forloop.last %} class="us"{% endif %}>{{ col }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for label, them, us in text.compare.rows %}
+          <tr><th scope="row">{{ label }}</th><td data-col="{{ text.compare.cols.0 }}">{{ them }}</td><td class="us" data-col="{{ text.compare.cols.1 }}">{{ us }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if text.compare.note %}<p class="mk-cmp-note">{{ text.compare.note }}</p>{% endif %}
+  </div>
+</section>
+{% endif %}
+{% if text.guide %}
+<section class="bg" id="guide">
+  <div class="wrap mk-guide">
+    {% for heading, paras in text.guide %}
+    <h2>{{ heading }}</h2>
+    {% for para in paras %}<p>{{ para }}</p>{% endfor %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 <section id="how">
   <div class="wrap">
     <div class="sec-head">

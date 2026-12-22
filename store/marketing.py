@@ -1352,9 +1352,21 @@ INDUSTRIES = [
     },
 ]
 
-KINDS = {'feature': FEATURES, 'industry': INDUSTRIES}
+import re
+from .marketing_topics import TOPICS   # noqa: E402 — "৫০০ টাকায় ওয়েবসাইট"-এর মতো খোঁজার পাতা
+
+KINDS = {'feature': FEATURES, 'industry': INDUSTRIES, 'topic': TOPICS}
 BY_SLUG = {('feature', p['slug']): p for p in FEATURES}
 BY_SLUG.update({('industry', p['slug']): p for p in INDUSTRIES})
+BY_SLUG.update({('topic', p['slug']): p for p in TOPICS})
+# খোঁজার পাতা সরাসরি sellpunch.com/<slug>/ — শুধু এই নামগুলো (store/urls.py)
+TOPIC_SLUG_RE = '|'.join(re.escape(p['slug']) for p in TOPICS)
+URL_NAMES = {'feature': 'mk_feature', 'industry': 'mk_industry', 'topic': 'mk_topic'}
+
+
+def url_name(kind, lang='bn'):
+    """পাতার URL-এর নাম: url_name('topic', 'en') → 'mk_topic_en'।"""
+    return URL_NAMES[kind] + ('_en' if lang == 'en' else '')
 
 
 FACEBOOK_LIVE_CACHE = 'mk:facebook_live'
@@ -1396,4 +1408,5 @@ def get(kind, slug):
 
 def all_pages():
     """(kind, page) — sitemap আর llms.txt-এর জন্য।"""
-    return [('feature', p) for p in features()] + [('industry', p) for p in INDUSTRIES]
+    return ([('feature', p) for p in features()] + [('industry', p) for p in INDUSTRIES]
+            + [('topic', p) for p in TOPICS])

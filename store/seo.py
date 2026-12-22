@@ -139,8 +139,9 @@ def main_sitemap_xml(request):
     rows = pair('/', reverse('landing_page_en'), 'weekly', '1.0')
     rows += pair(reverse('mk_index'), reverse('mk_index_en'), 'weekly', '0.8')
     for kind, page in marketing.all_pages():
-        name = 'mk_feature' if kind == 'feature' else 'mk_industry'
-        rows += pair(reverse(name, args=[page['slug']]), reverse(name + '_en', args=[page['slug']]), 'monthly', '0.8')
+        name = marketing.url_name(kind)
+        priority = '0.9' if kind == 'topic' else '0.8'      # "৫০০ টাকায় ওয়েবসাইট"-এর মতো খোঁজার পাতা
+        rows += pair(reverse(name, args=[page['slug']]), reverse(name + '_en', args=[page['slug']]), 'monthly', priority)
     from . import guides
     rows.append(f'<url><loc>{escape(base + reverse("guide_index"))}</loc><lastmod>{guides.GUIDES_UPDATED}</lastmod>'
                 '<changefreq>weekly</changefreq><priority>0.8</priority></url>')
@@ -380,6 +381,10 @@ def main_llms_txt(request):
     for page in marketing.features():
         lines.append(f"- [{page['en']['nav']}]({base}{reverse('mk_feature_en', args=[page['slug']])}): {page['en']['description']}"
                      f" (Bangla: {base}{reverse('mk_feature', args=[page['slug']])})")
+    lines += ['', '## Prices and choices (cost of an ecommerce website in Bangladesh, cheap and free options)']
+    for page in marketing.TOPICS:
+        lines.append(f"- [{page['en']['nav']}]({base}{reverse('mk_topic_en', args=[page['slug']])}): {page['en']['description']}"
+                     f" (Bangla: {base}{reverse('mk_topic', args=[page['slug']])})")
     lines += ['', '## Who it is for']
     for page in marketing.INDUSTRIES:
         lines.append(f"- [{page['en']['nav']}]({base}{reverse('mk_industry_en', args=[page['slug']])}): {page['en']['description']}")

@@ -101,6 +101,7 @@ def _home(request, lang):
         'settle_days': shop_payments.SETTLEMENT_HOLD_DAYS,
         # SEO পাতার লিংক (store/marketing.py) — হোমপেজ থেকে প্রতিটায় লিংক থাকলে Google দ্রুত খুঁজে পায়
         'industry_links': views_marketing._cards(marketing.INDUSTRIES, 'industry', lang),
+        'topic_links': views_marketing._cards(marketing.TOPICS, 'topic', lang),
         'features_url': views_marketing._index_url(lang),
         'blog_links': _home_blog_links(lang),
         'tour': tour.text(lang, dj_settings.STORE_BASE_DOMAIN or 'sellpunch.com', plans.TRIAL_DAYS),

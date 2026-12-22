@@ -32,6 +32,7 @@ def _context(request, *, path, title, description, crumbs, graph):
         'home_url': '/', 'index_url': reverse('mk_index'), 'min_price': _min_price(),
         'feature_links': _cards(marketing.features(), 'feature', 'bn'),
         'industry_links': _cards(marketing.INDUSTRIES, 'industry', 'bn'),
+        'topic_links': _cards(marketing.TOPICS, 'topic', 'bn'),
         'guide_index_url': reverse('guide_index'),
     }
 

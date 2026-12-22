@@ -56,6 +56,7 @@ def _context(request, lang, *, path_bn, path_en, title, description, crumbs, gra
         'home_url': _home_url(lang), 'index_url': _index_url(lang), 'min_price': _min_price(),
         'feature_links': _cards(marketing.features(), 'feature', lang),
         'industry_links': _cards(marketing.INDUSTRIES, 'industry', lang),
+        'topic_links': _cards(marketing.TOPICS, 'topic', lang),
         'blog_index_url': index_url(lang),
     }
 

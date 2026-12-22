@@ -3,6 +3,7 @@ from django.views.generic import TemplateView
 from django.views.generic import RedirectView
 
 from . import website_views
+from .marketing import TOPIC_SLUG_RE
 from . import views
 from . import views_cron
 from . import views_import
@@ -59,6 +60,9 @@ urlpatterns = [
     path('en/features/', views_marketing.index_en, name='mk_index_en'),
     path('en/features/<slug:slug>/', views_marketing.feature_en, name='mk_feature_en'),
     path('en/for/<slug:slug>/', views_marketing.industry_en, name='mk_industry_en'),
+    # খোঁজার পাতা: sellpunch.com/website-500-taka/ ইত্যাদি (store/marketing_topics.py) — শুধু তালিকার নামগুলো ধরে
+    re_path(rf'^(?P<slug>{TOPIC_SLUG_RE})/$', views_marketing.topic, name='mk_topic'),
+    re_path(rf'^en/(?P<slug>{TOPIC_SLUG_RE})/$', views_marketing.topic_en, name='mk_topic_en'),
     path('security/', views.security_page, name='security'),
     # গাইড সেন্টার — প্রতিটা অপশনের ছবিসহ নিয়ম (লেখা store/guide_content/*.md)
     path('blog/', views_blog.blog_index, name='blog_index'),

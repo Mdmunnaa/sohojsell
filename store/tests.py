@@ -5221,7 +5221,7 @@ class MarketingPagesTests(TestCase):
         from . import marketing
         urls = [reverse('mk_index'), reverse('mk_index_en')]
         for kind, page in marketing.all_pages():
-            name = 'mk_feature' if kind == 'feature' else 'mk_industry'
+            name = marketing.url_name(kind)
             urls += [reverse(name, args=[page['slug']]), reverse(name + '_en', args=[page['slug']])]
         titles = set()
         for url in urls:
@@ -5238,7 +5238,7 @@ class MarketingPagesTests(TestCase):
             data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
             kinds = {item['@type'] for item in data['@graph']}
             self.assertTrue({'WebPage', 'BreadcrumbList'} <= kinds, url)
-            if '/features/' in url and not url.endswith('/features/') or '/for/' in url:
+            if not url.endswith('/features/'):
                 self.assertIn('FAQPage', kinds, url)
             self.assertNotRegex(html, r'[\U0001F300-\U0001FAFF]')     # ইমোজি নেই
         self.assertEqual(self.client.get('/features/no-such-page/').status_code, 404)
@@ -5260,6 +5260,51 @@ class MarketingPagesTests(TestCase):
         home_en = self.client.get(reverse('landing_page_en')).content.decode()
         self.assertIn('href="/en/features/pos-software/"', home_en)
         self.assertIn('href="/en/for/grocery/"', home_en)
+
+
+class TopicPagesTests(TestCase):
+    """খোঁজার পাতা (store/marketing_topics.py): "৫০০ টাকায় ওয়েবসাইট", খরচ, ফ্রি, রেডিমেড, Shopify-এর বিকল্প।"""
+
+    def test_pages_render_with_compare_table_and_say_the_real_prices(self):
+        import re
+        from . import marketing
+        from .payments import PLAN_PRICES, PLAN_YEAR_PRICES
+        self.assertEqual((PLAN_PRICES['Basic'], PLAN_PRICES['Premium'], PLAN_PRICES['Platinum']), (499, 999, 1999))
+        self.assertEqual(PLAN_YEAR_PRICES['Basic'], 5000)      # লেখায় "বছরে ৫,০০০ টাকা" — দাম বদলালে লেখাও বদলান
+        bn_letters = re.compile(r'[ঀ-৲৴-৿]')
+        for page in marketing.TOPICS:
+            for lang in ('bn', 'en'):
+                url = reverse(marketing.url_name('topic', lang), args=[page['slug']])
+                html = self.client.get(url).content.decode()
+                title = re.search(r'<title>(.*?)</title>', html).group(1)
+                self.assertLessEqual(len(title), 70, url)
+                self.assertEqual(html.count('<h1'), 1, url)
+                self.assertIn(f'<link rel="canonical" href="http://testserver{url}">', html)
+                if page[lang].get('compare'):
+                    self.assertIn('class="mk-cmp"', html)
+                    self.assertEqual(html.count('<tr><th scope="row">'), len(page[lang]['compare']['rows']))
+                if lang == 'en':
+                    visible = re.sub(r'<(script|style)\b.*?</\1>', '', html, flags=re.S)
+                    visible = re.sub(r'<!--.*?-->', '', visible, flags=re.S)
+                    self.assertEqual(set(bn_letters.findall(visible)) - set('বাংলা'), set(), url)
+        page = self.client.get('/website-500-taka/').content.decode()
+        for text in ('মাসে ৪৯৯ টাকা', 'বছরে ৫,০০০ টাকা', '২০০টা প্রোডাক্ট', '২.৫%'):
+            self.assertIn(text, page)
+        crumbs = re.search(r'<nav class="crumbs".*?</nav>', page, re.S).group(0)
+        self.assertNotIn('/features/', crumbs)                    # হোম → পাতা, ফিচারের তালিকা মাঝে নেই
+        self.assertEqual(self.client.get('/no-such-topic/').status_code, 404)
+
+    def test_linked_from_homepage_footer_sitemap_and_llms(self):
+        home = self.client.get('/').content.decode()
+        self.assertIn('href="/website-500-taka/"', home)
+        self.assertIn('href="/ecommerce-website-price/"', home)
+        self.assertIn('href="/en/shopify-alternative/"', self.client.get(reverse('landing_page_en')).content.decode())
+        self.assertIn('href="/free-ecommerce-website/"', self.client.get('/features/online-shop/').content.decode())
+        sitemap = self.client.get('/sitemap.xml').content.decode()
+        self.assertIn('<loc>http://testserver/website-500-taka/</loc>', sitemap)
+        self.assertIn('<loc>http://testserver/en/ecommerce-website-price/</loc>', sitemap)
+        llms = self.client.get('/llms.txt').content.decode()
+        self.assertIn('/en/website-500-taka/', llms)
 
 
 class BlogTests(TestCase):

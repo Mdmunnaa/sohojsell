@@ -410,6 +410,7 @@
       <span><i class="bi bi-x-circle"></i> বিক্রিতে কোনো কমিশন নেই</span>
       <span><i class="bi bi-credit-card"></i> ওয়েবসাইটে অনলাইন পেমেন্ট নিলে {{ online_fee|bn }}% ফি (গেটওয়ের চার্জসহ, কাস্টমারকে বাড়তি দিতে হয় না); ক্যাশ অন ডেলিভারিতে ফি নেই</span>
     </div>
+    <p class="plan-more">দাম নিয়ে আরও: {% for item in topic_links %}<a href="{{ item.url }}">{{ item.nav }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
   </div>
 </section>
 
@@ -489,7 +490,7 @@
       </div>
       <div>
         <h3>সফটওয়্যার</h3>
-        <div class="lk"><a href="{{ features_url }}">সব ফিচার</a><a href="{% url 'mk_feature' 'online-shop' %}">ই-কমার্স ওয়েবসাইট</a><a href="{% url 'mk_feature' 'pos-software' %}">POS সফটওয়্যার</a><a href="#pricing">দাম</a><a rel="nofollow" href="{% url 'demo_start' %}">লাইভ ডেমো</a><a href="#app">অ্যাপ ডাউনলোড</a><a href="{% url 'signup' %}">ফ্রি শুরু করুন</a><a href="{% url 'login' %}">লগইন</a></div>
+        <div class="lk"><a href="{{ features_url }}">সব ফিচার</a><a href="{% url 'mk_feature' 'online-shop' %}">ই-কমার্স ওয়েবসাইট</a><a href="{% url 'mk_feature' 'pos-software' %}">POS সফটওয়্যার</a><a href="#pricing">দাম</a>{% for item in topic_links %}<a href="{{ item.url }}">{{ item.nav }}</a>{% endfor %}<a rel="nofollow" href="{% url 'demo_start' %}">লাইভ ডেমো</a><a href="#app">অ্যাপ ডাউনলোড</a><a href="{% url 'signup' %}">ফ্রি শুরু করুন</a><a href="{% url 'login' %}">লগইন</a></div>
       </div>
       <div>
         <h3>যোগাযোগ</h3>

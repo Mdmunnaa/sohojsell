@@ -404,6 +404,7 @@
       <span><i class="bi bi-x-circle"></i> No commission on sales</span>
       <span><i class="bi bi-credit-card"></i> {{ online_fee }}% fee on online payments taken on your website (gateway charge included, customers pay nothing extra); no fee on cash on delivery</span>
     </div>
+    <p class="plan-more">More on prices: {% for item in topic_links %}<a href="{{ item.url }}">{{ item.nav }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
   </div>
 </section>
 
@@ -483,7 +484,7 @@
       </div>
       <div>
         <h3>Product</h3>
-        <div class="lk"><a href="{{ features_url }}">All features</a><a href="{% url 'mk_feature_en' 'online-shop' %}">Ecommerce website</a><a href="{% url 'mk_feature_en' 'pos-software' %}">POS software</a><a href="#pricing">Pricing</a><a rel="nofollow" href="{% url 'demo_start' %}">Live demo</a><a href="#app">Download the app</a><a href="{% url 'signup' %}">Start free</a><a href="{% url 'login' %}">Log in</a></div>
+        <div class="lk"><a href="{{ features_url }}">All features</a><a href="{% url 'mk_feature_en' 'online-shop' %}">Ecommerce website</a><a href="{% url 'mk_feature_en' 'pos-software' %}">POS software</a><a href="#pricing">Pricing</a>{% for item in topic_links %}<a href="{{ item.url }}">{{ item.nav }}</a>{% endfor %}<a rel="nofollow" href="{% url 'demo_start' %}">Live demo</a><a href="#app">Download the app</a><a href="{% url 'signup' %}">Start free</a><a href="{% url 'login' %}">Log in</a></div>
       </div>
       <div>
         <h3>Contact</h3>

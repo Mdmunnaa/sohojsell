@@ -1,7 +1,7 @@
 {% load static %}{# SEO পাতার ফুটার (store/marketing/base.html)। ফিচার আর ব্যবসার ধরনের সব লিংক — Google প্রতিটা পাতা খুঁজে পায়। #}
 <footer>
   <div class="wrap">
-    <div class="ft">
+    <div class="ft{% if topic_links %} ft5{% endif %}">
       <div>
         <img src="{% static 'brand/sellpunch-logo.svg' %}" alt="{{ site.name }}" width="128" height="32" style="height:32px;width:auto" loading="lazy">
         <p>{{ ui.footer_about }}</p>
@@ -19,6 +19,10 @@
         <h3>{{ ui.industries }}</h3>
         <div class="lk">{% for item in industry_links %}<a href="{{ item.url }}">{{ item.nav }}</a>{% endfor %}</div>
       </div>
+      {% if topic_links %}<div>
+        <h3>{% if lang == 'en' %}Prices and choices{% else %}দাম আর বাছাই{% endif %}</h3>
+        <div class="lk">{% for item in topic_links %}<a href="{{ item.url }}">{{ item.nav }}</a>{% endfor %}</div>
+      </div>{% endif %}
       <div>
         <h3>{{ ui.contact }}</h3>
         <div class="lk">

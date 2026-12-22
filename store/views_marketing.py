@@ -13,6 +13,7 @@ from . import marketing, seo
 PATH_NAMES = {
     ('feature', 'bn'): 'mk_feature', ('feature', 'en'): 'mk_feature_en',
     ('industry', 'bn'): 'mk_industry', ('industry', 'en'): 'mk_industry_en',
+    ('topic', 'bn'): 'mk_topic', ('topic', 'en'): 'mk_topic_en',
 }
 
 UI = {
@@ -146,6 +147,7 @@ def _render(request, lang, template, context, *, path_bn, path_en, title, descri
         'home_url': _home_url(lang), 'index_url': _index_url(lang), 'min_price': _min_price(),
         'feature_links': _cards(marketing.features(), 'feature', lang),
         'industry_links': _cards(marketing.INDUSTRIES, 'industry', lang),
+        'topic_links': _cards(marketing.TOPICS, 'topic', lang),
     })
     return render(request, template, context)
 
@@ -164,8 +166,12 @@ def _page(request, kind, slug, lang):
         raise Http404
     text, ui = page[lang], UI[lang]
     related = [marketing.get('feature', s) for s in page.get('related', [])]
-    crumbs = [(ui['home'], _home_url(lang)), (ui['features'] if kind == 'feature' else ui['industries'], _index_url(lang)),
-              (text['nav'], _page_url(kind, slug, lang))]
+    if kind == 'topic':      # খোঁজার পাতা (৫০০ টাকায় ওয়েবসাইট…) — হোমের ঠিক নিচে
+        crumbs = [(ui['home'], _home_url(lang)), (text['nav'], _page_url(kind, slug, lang))]
+    else:
+        crumbs = [(ui['home'], _home_url(lang)),
+                  (ui['features'] if kind == 'feature' else ui['industries'], _index_url(lang)),
+                  (text['nav'], _page_url(kind, slug, lang))]
     pending = text.get('pending', '') if page.get('facebook') and not marketing.facebook_live() else ''
     return _render(request, lang, 'store/marketing/page.html', {
         'page': page, 'text': text, 'kind': kind, 'image': _image(page, lang), 'pending': pending,
@@ -205,3 +211,11 @@ def industry(request, slug):
 
 def industry_en(request, slug):
     return _page(request, 'industry', slug, 'en')
+
+
+def topic(request, slug):
+    return _page(request, 'topic', slug, 'bn')
+
+
+def topic_en(request, slug):
+    return _page(request, 'topic', slug, 'en')
