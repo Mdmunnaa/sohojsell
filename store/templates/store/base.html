@@ -465,6 +465,9 @@
         <a href="{% url 'landing_list' %}" class="sb-link {% if '/landing/' in request.path %}active{% endif %}">
           <i class="bi bi-megaphone"></i> <span class="sb-text-hide">ল্যান্ডিং পেজ</span>
         </a>
+        <a href="{% url 'live_list' %}" class="sb-link {% if '/live-sale/' in request.path %}active{% endif %}">
+          <i class="bi bi-broadcast-pin"></i> <span class="sb-text-hide">লাইভে বিক্রি</span>
+        </a>
         <a href="{% url 'review_list' %}" class="sb-link {% if request.resolver_match.url_name == 'review_list' %}active{% endif %}">
           <i class="bi bi-star"></i> <span class="sb-text-hide">রিভিউ</span>
           {% if pending_reviews %}<span class="badge ms-auto sb-text-hide" style="font-size:10.5px;background:#FEF3C7;color:#92400E;">{{ pending_reviews }}</span>{% endif %}

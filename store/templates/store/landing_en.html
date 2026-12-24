@@ -390,6 +390,7 @@
           <li><i class="bi bi-check-circle-fill"></i>Online payments, SMS, due book, reports</li>
           <li><i class="bi bi-check-circle-fill"></i>{{ plan.staff }} staff account{{ plan.staff|pluralize }}</li>
           <li{% if not plan.custom_domain %} class="no"{% endif %}><i class="bi bi-{% if plan.custom_domain %}check-circle-fill{% else %}dash-circle{% endif %}"></i>{% if plan.custom_domain %}Custom domain (www.yourshop.com){% else %}No custom domain{% endif %}</li>
+          <li{% if not plan.live %} class="no"{% endif %}><i class="bi bi-{% if plan.live %}check-circle-fill{% else %}dash-circle{% endif %}"></i>{% if plan.live %}Live selling (order by code){% else %}No live selling{% endif %}</li>
           <li{% if plan.credit %} class="no"{% endif %}><i class="bi bi-{% if plan.credit %}dash-circle{% else %}check-circle-fill{% endif %}"></i>{% if plan.credit == 'link' %}Small "Made with {{ site.name }}" link{% else %}No {{ site.name }} branding on your website{% endif %}</li>
         </ul>
         <a href="{% url 'signup' %}" class="btn {% if plan.popular %}btn-brand{% else %}btn-dark{% endif %}">Try it free for {{ trial_days }} days</a>

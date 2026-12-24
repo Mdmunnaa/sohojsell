@@ -52,9 +52,13 @@ def checkout_choices(shop):
     চেকআউটে কাস্টমারকে কোন কোন অপশন দেখানো হবে, প্রথমটা আগে থেকে বাছাই।
     গেটওয়ে বন্ধ থাকলে সব নিয়মেই শুধু ক্যাশ অন ডেলিভারি, যাতে অর্ডার আসা বন্ধ না হয়।
     """
+    return choices_for_rule(shop, shop.payment_rule)
+
+
+def choices_for_rule(shop, rule):
+    """checkout_choices, কিন্তু অন্য একটা নিয়মে (যেমন লাইভের নিজের পেমেন্টের নিয়ম, store/live.py)।"""
     if not online_available(shop):
         return [CHOICE_COD]
-    rule = shop.payment_rule
     if rule == Shop.PAYMENT_COD_OR_ONLINE:
         return [CHOICE_COD, CHOICE_FULL]
     if rule == Shop.PAYMENT_ADVANCE_DELIVERY:

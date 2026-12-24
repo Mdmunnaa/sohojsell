@@ -454,6 +454,8 @@ class Order(models.Model):
     fb_post_id = models.CharField(max_length=100, blank=True, default='')
     messenger_contact = models.ForeignKey('MessengerContact', null=True, blank=True, on_delete=models.SET_NULL,
                                           related_name='orders')
+    # Facebook Live-এ বিক্রির কোন লাইভ থেকে এসেছে (store/live.py)
+    live = models.ForeignKey('LiveSession', null=True, blank=True, on_delete=models.SET_NULL, related_name='orders')
     # বাতিল/ফেরত হয়ে মাল স্টকে ফিরে গেছে কিনা (store/order_flow.py) — দুবার ফেরত না যায়
     stock_returned = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -1465,3 +1467,85 @@ class ProductBarcode(models.Model):
 
     def __str__(self):
         return self.code
+
+
+class LiveSession(models.Model):
+    """
+    লাইভে বিক্রি (store/live.py): সেলার Facebook Live-এ পণ্য দেখান, কাস্টমার দোকানের /live/ পাতায় পণ্যের কোড দিয়ে
+    "নিলাম" চাপেন। পণ্যটা কয়েক মিনিট তাঁর জন্য আটকে থাকে, এর মধ্যে অর্ডার করতে হয়; না করলে লাইনের পরের জন পান।
+    Meta-র কোনো অনুমতি লাগে না। একটা দোকানে একসাথে একটাই লাইভ চলে।
+    """
+    DRAFT, LIVE, ENDED = 'draft', 'live', 'ended'
+    STATUS_CHOICES = [(DRAFT, 'শুরু হয়নি'), (LIVE, 'চলছে'), (ENDED, 'শেষ')]
+
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='live_sessions')
+    title = models.CharField(max_length=120)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=DRAFT, db_index=True)
+    # "নিলাম" চাপার পর কত মিনিট পণ্যটা আটকে থাকে
+    hold_minutes = models.PositiveSmallIntegerField(default=10)
+    # খালি = দোকানের ওয়েবসাইটের পেমেন্টের নিয়ম (Shop.payment_rule)
+    payment_rule = models.CharField(max_length=20, blank=True, default='', choices=Shop.PAYMENT_RULE_CHOICES)
+    current_item = models.ForeignKey('LiveItem', null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
+    started_at = models.DateTimeField(null=True, blank=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-id']
+
+    def __str__(self):
+        return f'{self.title} ({self.get_status_display()})'
+
+
+class LiveItem(models.Model):
+    """লাইভের একটা পণ্য আর তার কোড (১, ২, ৩...) — কাস্টমার এই কোড লিখে খোঁজেন।"""
+    session = models.ForeignKey(LiveSession, on_delete=models.CASCADE, related_name='items')
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='+')
+    code = models.PositiveSmallIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['code']
+        constraints = [
+            models.UniqueConstraint(fields=['session', 'code'], name='unique_live_code'),
+            models.UniqueConstraint(fields=['session', 'product'], name='unique_live_product'),
+        ]
+
+    def __str__(self):
+        return f'{self.code}: {self.product.name}'
+
+
+class LiveClaim(models.Model):
+    """
+    একজন কাস্টমারের একটা পিস: লাইনে (waiting) → আটকানো (held, expires_at পর্যন্ত) → অর্ডার হয়েছে (ordered), অথবা
+    অনলাইনে টাকা দেওয়ার অপেক্ষা (paying, expires_at পর্যন্ত)। সময় পার হলে expired, নিজে ছেড়ে দিলে left।
+    key = কোন জিনিস: প্রোডাক্টের id, সাইজ/রং হলে -ভ্যারিয়েন্টের id (store/variants.py-র কার্টের মতো)।
+    token = কাস্টমারের ব্রাউজারের কুকি; secret = SMS-এর লিংকে (অন্য ব্রাউজারে খুললেও নিজের পিসটা পান)।
+    """
+    WAITING, HELD, PAYING, ORDERED, EXPIRED, LEFT = 'waiting', 'held', 'paying', 'ordered', 'expired', 'left'
+    STATUS_CHOICES = [(WAITING, 'লাইনে'), (HELD, 'আটকানো'), (PAYING, 'টাকার অপেক্ষা'), (ORDERED, 'অর্ডার হয়েছে'),
+                      (EXPIRED, 'সময় শেষ'), (LEFT, 'ছেড়ে দিয়েছেন')]
+    ACTIVE = (WAITING, HELD, PAYING)
+
+    session = models.ForeignKey(LiveSession, on_delete=models.CASCADE, related_name='claims')
+    item = models.ForeignKey(LiveItem, on_delete=models.CASCADE, related_name='claims')
+    key = models.IntegerField()
+    token = models.CharField(max_length=32, db_index=True)
+    secret = models.CharField(max_length=32, unique=True)
+    name = models.CharField(max_length=150, blank=True, default='')
+    phone = models.CharField(max_length=15, blank=True, default='')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, db_index=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    order = models.ForeignKey(Order, null=True, blank=True, on_delete=models.SET_NULL, related_name='live_claims')
+    # লাইনে দাঁড়ানোর পর পালা এসেছে (তখন SMS যায়)
+    offered = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['id']
+        indexes = [models.Index(fields=['key', 'status'], name='live_claim_key_status'),
+                   models.Index(fields=['status', 'expires_at'], name='live_claim_status_exp')]
+
+    def __str__(self):
+        return f'{self.item} · {self.get_status_display()}'

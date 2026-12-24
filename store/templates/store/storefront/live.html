@@ -1,0 +1,564 @@
+{% load store_links bangla sf_text %}
+<!DOCTYPE html>
+<html lang="{% sf_lang_code %}">
+<head>
+{% include 'store/storefront/_head.html' %}
+<style>
+:root { --orange: #F57224; --orange-dark: #d85c14; --orange-light: #FFF3EB; --orange-2: #FF8C42; --orange-rgb: 245,114,36;
+  --dark: #0F172A; --ink2: #334155; --muted: #5B6578; --border: #E2E8F0; --bg: #F6F7FB; --live: #DC2626; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink2); -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+.lv-top { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+.lv-top-in { max-width: 760px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 10px; }
+.lv-logo { text-decoration: none; width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, var(--orange), var(--orange-2)); color: #fff; display: grid; place-items: center; font-weight: 800; overflow: hidden; flex-shrink: 0; }
+.lv-logo img { width: 100%; height: 100%; object-fit: cover; }
+.lv-shop { font-weight: 800; color: var(--dark); text-decoration: none; font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-onair { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; background: var(--live); color: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: 12.5px; white-space: nowrap; }
+.lv-onair.off { background: #E2E8F0; color: var(--ink2); }
+.lv-wrap { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
+.lv-title { font-size: 20px; font-weight: 900; color: var(--dark); margin: 4px 0 2px; line-height: 1.3; }
+.lv-hint { font-size: 13.5px; color: var(--muted); margin: 0 0 12px; }
+.lv-card { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 16px; margin-top: 14px; }
+.lv-card h2 { font-size: 16px; font-weight: 900; color: var(--dark); margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+.lv-card h2 i { color: var(--orange); }
+{# আমার পণ্য #}
+.lv-mine { display: grid; gap: 10px; }
+.lv-m { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px 12px; align-items: center; border: 2px solid var(--border); border-radius: 16px; padding: 10px; }
+.lv-m.held { border-color: var(--orange); background: var(--orange-light); }
+.lv-m img, .lv-m .ph { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; background: #F1F5F9; display: grid; place-items: center; color: #94A3B8; }
+.lv-m b { display: block; color: var(--dark); font-size: 14.5px; line-height: 1.35; }
+.lv-m small { display: block; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.lv-m .clock { font-weight: 900; color: var(--orange-dark); font-variant-numeric: tabular-nums; }
+.lv-m .acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.lv-m .ok { color: #166534; } .lv-m .wait { color: #92400E; } .lv-m .gone { color: var(--muted); }
+{# এখন দেখাচ্ছে #}
+.lv-now { border: 2px solid var(--live); position: relative; }
+.lv-now.flash { animation: lvflash 1s ease-out 1; }
+@keyframes lvflash { from { box-shadow: 0 0 0 8px rgba(220,38,38,.25); } to { box-shadow: 0 0 0 0 rgba(220,38,38,0); } }
+@media (prefers-reduced-motion: reduce) { .lv-now.flash { animation: none; } }
+.lv-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--live); color: #fff; border-radius: 999px; padding: 4px 11px; font-weight: 800; font-size: 12.5px; }
+.lv-p { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; margin-top: 12px; }
+.lv-p .img { width: 120px; height: 120px; border-radius: 16px; overflow: hidden; background: #F1F5F9; display: grid; place-items: center; color: #CBD5E1; font-size: 36px; }
+.lv-p .img img { width: 100%; height: 100%; object-fit: cover; }
+.lv-code { display: inline-grid; place-items: center; min-width: 38px; height: 30px; padding: 0 8px; border-radius: 9px; background: var(--dark); color: #fff; font-weight: 900; font-size: 15px; }
+.lv-p h3 { font-size: 17px; font-weight: 900; color: var(--dark); margin: 6px 0 4px; line-height: 1.35; }
+.lv-price { font-size: 22px; font-weight: 900; color: var(--orange); }
+.lv-price s { font-size: 14px; color: var(--muted); font-weight: 600; margin-left: 6px; }
+.lv-left { font-size: 13px; font-weight: 800; margin-top: 4px; }
+.lv-left.few { color: #B45309; } .lv-left.ok { color: #166534; } .lv-left.out { color: #B91C1C; }
+.lv-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lv-chip { border: 2px solid var(--border); background: #fff; border-radius: 12px; padding: 8px 13px; font-weight: 800; font-size: 14px; color: var(--dark); cursor: pointer; font-family: inherit; min-height: 44px; }
+.lv-chip.on { border-color: var(--orange); background: var(--orange-light); color: var(--orange-dark); }
+.lv-chip.out { color: #94A3B8; }
+.lv-chip.out.on { color: var(--orange-dark); }
+.lv-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px; border-radius: 14px; border: 0; background: linear-gradient(135deg, var(--orange), var(--orange-2)); color: #fff; font-weight: 900; font-size: 17px; cursor: pointer; font-family: inherit; text-decoration: none; margin-top: 12px; box-shadow: 0 10px 24px -10px rgba(var(--orange-rgb), .7); }
+.lv-btn:disabled { opacity: .6; cursor: wait; }
+.lv-btn.dark { background: var(--dark); box-shadow: none; }
+.lv-btn.line { background: #fff; color: var(--dark); border: 2px solid var(--border); box-shadow: none; }
+.lv-btn.sm { width: auto; padding: 9px 14px; font-size: 14px; margin-top: 0; border-radius: 11px; }
+.lv-link { background: none; border: 0; color: var(--muted); font-weight: 700; font-size: 13px; text-decoration: underline; cursor: pointer; font-family: inherit; padding: 6px 4px; }
+{# কোড লেখা #}
+.lv-find { display: flex; gap: 8px; }
+.lv-input { width: 100%; border: 1.5px solid var(--border); background: #F8FAFC; border-radius: 12px; padding: 12px 14px; font-size: 16px; font-weight: 700; color: var(--dark); min-height: 48px; font-family: inherit; }
+.lv-input:focus { outline: 0; border-color: var(--orange); background: #fff; box-shadow: 0 0 0 4px rgba(var(--orange-rgb), .12); }
+textarea.lv-input { min-height: 72px; resize: vertical; }
+.lv-find .lv-input { font-size: 20px; text-align: center; letter-spacing: 2px; max-width: 140px; }
+.lv-find .lv-btn { margin: 0; width: auto; flex: 1; font-size: 16px; padding: 12px; }
+{# সব পণ্য #}
+.lv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.lv-g { text-align: left; border: 1.5px solid var(--border); background: #fff; border-radius: 16px; padding: 8px; cursor: pointer; font-family: inherit; color: var(--dark); position: relative; }
+.lv-g .img { aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #F1F5F9; display: grid; place-items: center; color: #CBD5E1; font-size: 28px; }
+.lv-g .img img { width: 100%; height: 100%; object-fit: cover; }
+.lv-g .lv-code { position: absolute; top: 14px; left: 14px; }
+.lv-g b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; margin-top: 7px; line-height: 1.35; min-height: 36px; }
+.lv-g .pr { font-weight: 900; color: var(--orange); font-size: 15px; }
+.lv-g small { display: block; font-size: 12px; font-weight: 700; }
+.lv-g.out .img { opacity: .55; }
+{# নিচের শিট #}
+.lv-sheet { position: fixed; inset: 0; z-index: 60; background: rgba(15,23,42,.55); display: flex; align-items: flex-end; justify-content: center; }
+.lv-panel { background: #fff; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+.lv-panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lv-panel-head h2 { font-size: 18px; font-weight: 900; color: var(--dark); margin: 0; flex: 1; }
+.lv-x { border: 0; background: #F1F5F9; width: 40px; height: 40px; border-radius: 50%; font-size: 16px; cursor: pointer; color: var(--dark); flex-shrink: 0; }
+.lv-sum-item { display: flex; gap: 12px; align-items: center; background: var(--orange-light); border-radius: 14px; padding: 10px; }
+.lv-sum-item img, .lv-sum-item .ph { width: 54px; height: 54px; border-radius: 12px; object-fit: cover; background: #fff; display: grid; place-items: center; color: #CBD5E1; flex-shrink: 0; }
+.lv-sum-item b { display: block; color: var(--dark); font-size: 14.5px; }
+.lv-sum-item small { color: var(--orange-dark); font-weight: 800; font-size: 13px; }
+.lv-pieces { display: grid; gap: 8px; }
+.lv-piece { display: flex; gap: 12px; align-items: center; background: var(--orange-light); border-radius: 14px; padding: 10px; margin: 0; cursor: pointer; }
+.lv-piece input { width: 20px; height: 20px; accent-color: var(--orange); margin: 0; flex-shrink: 0; }
+.lv-piece img, .lv-piece .ph { width: 50px; height: 50px; border-radius: 12px; object-fit: cover; background: #fff; display: grid; place-items: center; color: #CBD5E1; flex-shrink: 0; }
+.lv-piece b { display: block; color: var(--dark); font-size: 14px; line-height: 1.35; }
+.lv-piece small { color: var(--orange-dark); font-weight: 800; font-size: 13px; }
+.lv-piece:has(input:not(:checked)) { background: #F8FAFC; }
+.lv-piece:has(input:not(:checked)) small { color: var(--muted); }
+.lv-multi { font-size: 12.5px; color: #166534; font-weight: 700; margin-top: 8px; }
+.f-label { display: block; font-size: 13px; font-weight: 800; color: var(--dark); margin: 12px 0 6px; }
+.lv-opts { display: grid; gap: 8px; }
+.lv-opt { display: flex; align-items: center; gap: 10px; border: 2px solid var(--border); border-radius: 12px; padding: 10px 12px; cursor: pointer; margin: 0; background: #fff; }
+.lv-opt:has(input:checked) { border-color: var(--orange); background: var(--orange-light); }
+.lv-opt input { width: 18px; height: 18px; accent-color: var(--orange); margin: 0; flex-shrink: 0; }
+.lv-opt b { font-size: 14px; color: var(--dark); display: block; }
+.lv-opt small { color: var(--muted); font-size: 12px; }
+.lv-opt .pr { margin-left: auto; font-weight: 800; color: var(--dark); white-space: nowrap; }
+.lv-total { background: #F8FAFC; border-radius: 14px; padding: 12px 14px; margin-top: 14px; display: grid; gap: 6px; font-size: 14px; }
+.lv-total .row2 { display: flex; justify-content: space-between; gap: 10px; }
+.lv-total .grand { border-top: 2px dashed var(--border); padding-top: 8px; margin-top: 4px; font-weight: 900; font-size: 17px; color: var(--dark); }
+.lv-total .grand span:last-child { color: var(--orange); font-size: 21px; }
+.lv-err { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; border-radius: 12px; padding: 10px 13px; font-size: 13.5px; font-weight: 700; margin-top: 12px; }
+.lv-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 8px; }
+.lv-toast { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%); background: var(--dark); color: #fff; border-radius: 14px; padding: 12px 18px; font-weight: 800; font-size: 14.5px; z-index: 80; max-width: calc(100% - 32px); text-align: center; box-shadow: 0 12px 30px -10px rgba(0,0,0,.5); }
+.lv-toast.bad { background: #B91C1C; }
+.lv-toast.good { background: #166534; }
+.lv-empty { text-align: center; padding: 30px 12px; }
+.lv-empty i { font-size: 40px; color: #CBD5E1; }
+.lv-empty b { display: block; font-size: 17px; color: var(--dark); margin: 8px 0 4px; }
+.lv-empty p { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+.lv-foot { text-align: center; font-size: 12px; color: #5B6578; margin-top: 20px; }
+.lv-foot a { color: #5B6578; }
+.lv-net { background: #FEF3C7; color: #92400E; font-weight: 700; font-size: 13px; text-align: center; padding: 8px 12px; }
+@media (max-width: 400px) { .lv-p { grid-template-columns: 96px minmax(0, 1fr); } .lv-p .img { width: 96px; height: 96px; } }
+</style>
+{% include 'store/storefront/_theme.html' %}
+</head>
+<body>
+{% pay_pending_bar %}
+<div class="lv-net" id="lv-net" hidden><i class="bi bi-wifi-off"></i> {% t "ইন্টারনেট সংযোগ নেই — সংযোগ ফিরলে নিজে থেকে হালনাগাদ হবে" %}</div>
+<header class="lv-top">
+  <div class="lv-top-in">
+    <a class="lv-logo" href="{% shop_url 'storefront_home' shop %}" aria-label="{{ shop.name }} — {% t "হোম" %}">{% if shop.logo %}<img src="{{ shop.logo.url }}" alt="">{% else %}{{ shop.name|slice:":1"|upper }}{% endif %}</a>
+    <a class="lv-shop" href="{% shop_url 'storefront_home' shop %}">{{ shop.name }}</a>
+    <span class="lv-onair{% if not state.open %} off{% endif %}" id="lv-onair"></span>
+  </div>
+</header>
+
+<main class="lv-wrap">
+  <div id="lv-head"></div>
+
+  <section class="lv-card" id="lv-mine-card" hidden>
+    <h2><i class="bi bi-bag-check-fill"></i> {% t "আপনার পণ্য" %}</h2>
+    <div class="lv-mine" id="lv-mine"></div>
+  </section>
+
+  <section class="lv-card lv-now" id="lv-now" hidden></section>
+
+  <section class="lv-card" id="lv-find-card" hidden>
+    <h2><i class="bi bi-search"></i> {% t "লাইভে যে কোড বলছে, লিখুন" %}</h2>
+    <form class="lv-find" id="lv-find" autocomplete="off">
+      <input class="lv-input" id="lv-code" type="text" inputmode="numeric" maxlength="4" placeholder="{% t "কোড" %}" aria-label="{% t "পণ্যের কোড" %}">
+      <button class="lv-btn dark" type="submit"><i class="bi bi-search"></i> {% t "পণ্যটা দেখুন" %}</button>
+    </form>
+  </section>
+
+  <section class="lv-card" id="lv-all-card" hidden>
+    <h2><i class="bi bi-grid-fill"></i> {% t "এই লাইভের সব পণ্য" %}</h2>
+    <div class="lv-grid" id="lv-grid"></div>
+  </section>
+
+  <div class="lv-foot">© {% now "Y" %} {{ shop.name }} · <a href="{% shop_url 'storefront_home' shop %}">{% t "পুরো দোকান দেখুন" %}</a> · <a href="{% shop_url 'storefront_track' shop %}">{% t "অর্ডার ট্র্যাক করুন" %}</a></div>
+</main>
+
+{# পণ্য দেখা / নিলাম #}
+<div class="lv-sheet" id="sh-item" hidden><div class="lv-panel" role="dialog" aria-modal="true" aria-labelledby="sh-item-title">
+  <div class="lv-panel-head"><h2 id="sh-item-title">{% t "পণ্য" %}</h2><button type="button" class="lv-x" data-close aria-label="{% t "বন্ধ করুন" %}"><i class="bi bi-x-lg"></i></button></div>
+  <div id="sh-item-body"></div>
+</div></div>
+
+{# অর্ডার #}
+<div class="lv-sheet" id="sh-order" hidden><div class="lv-panel" role="dialog" aria-modal="true" aria-labelledby="sh-order-title">
+  <div class="lv-panel-head"><h2 id="sh-order-title">{% t "অর্ডার করুন" %}</h2><button type="button" class="lv-x" data-close aria-label="{% t "বন্ধ করুন" %}"><i class="bi bi-x-lg"></i></button></div>
+  <div class="lv-pieces" id="o-items"></div>
+  <div class="lv-multi" id="o-multi" hidden><i class="bi bi-truck"></i> {% t "আটকানো সবগুলো একসাথে অর্ডার করলে ডেলিভারি চার্জ একবারই লাগে।" %}</div>
+  <label class="f-label" for="o-name">{% t "আপনার নাম" %}</label>
+  <input class="lv-input" id="o-name" type="text" placeholder="{% t "পুরো নাম" %}" autocomplete="name" maxlength="150">
+  <label class="f-label" for="o-phone">{% t "মোবাইল নম্বর" %}</label>
+  <input class="lv-input" id="o-phone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel" maxlength="20">
+  <label class="f-label" for="o-address">{% t "পুরো ঠিকানা" %}</label>
+  <textarea class="lv-input" id="o-address" placeholder="{% t "বাসা/রোড, এলাকা, থানা, জেলা" %}" autocomplete="street-address" maxlength="500"></textarea>
+  {% if zones %}
+  <span class="f-label">{% t "ডেলিভারি এলাকা" %}</span>
+  <div class="lv-opts">{% for z in zones %}<label class="lv-opt"><input type="radio" name="o-zone" value="{{ z.id }}" data-charge="{{ z.charge|floatformat:0 }}"{% if forloop.first %} checked{% endif %}><b>{{ z.name }}</b><span class="pr">{% sf_taka z.charge %}</span></label>{% endfor %}</div>
+  {% if free_delivery_min %}<div style="font-size:12.5px;color:#166534;font-weight:700;margin-top:6px;"><i class="bi bi-gift-fill"></i> {% t "ডেলিভারি ফ্রি:" %} {% sf_taka free_delivery_min %} {% t "বা তার বেশি অর্ডারে" %}</div>{% endif %}
+  {% endif %}
+  {% if payment_choices|length > 1 %}
+  <span class="f-label">{% t "পেমেন্ট" %}</span>
+  <div class="lv-opts">{% for choice in payment_choices %}<label class="lv-opt"><input type="radio" name="o-pay" value="{{ choice }}"{% if forloop.first %} checked{% endif %}><span><b>{% if choice == 'cod' %}{% t "ক্যাশ অন ডেলিভারি" %}{% elif choice == 'advance' %}{% t "ডেলিভারি চার্জ এখন, বাকিটা পণ্য হাতে পেয়ে" %}{% else %}{% t "পুরো টাকা এখন অনলাইনে" %}{% endif %}</b><small>{% if choice == 'cod' %}{% t "পণ্য হাতে পেয়ে টাকা দিন" %}{% else %}{% t "bKash, Nagad, Rocket বা কার্ডে" %}{% endif %}</small></span></label>{% endfor %}</div>
+  {% else %}<input type="hidden" name="o-pay" value="{{ payment_choices.0 }}">{% endif %}
+  <div class="lv-total">
+    <div class="row2"><span>{% t "পণ্যের দাম" %}</span><span id="o-sub"></span></div>
+    <div class="row2"><span>{% t "ডেলিভারি চার্জ" %}</span><span id="o-del"></span></div>
+    <div class="row2 grand"><span>{% t "মোট" %}</span><span id="o-total"></span></div>
+  </div>
+  <div class="lv-err" id="o-err" role="alert" hidden></div>
+  <button class="lv-btn" type="button" id="o-submit"><i class="bi bi-check-circle-fill"></i> <span>{% t "অর্ডার কনফার্ম করুন" %}</span></button>
+  <div class="lv-note"><i class="bi bi-lock-fill"></i> {% t "আপনার তথ্য শুধু ডেলিভারির কাজে ব্যবহার হবে" %}</div>
+</div></div>
+
+{# লাইনে দাঁড়ানো #}
+<div class="lv-sheet" id="sh-wait" hidden><div class="lv-panel" role="dialog" aria-modal="true" aria-labelledby="sh-wait-title">
+  <div class="lv-panel-head"><h2 id="sh-wait-title">{% t "লাইনে দাঁড়ান" %}</h2><button type="button" class="lv-x" data-close aria-label="{% t "বন্ধ করুন" %}"><i class="bi bi-x-lg"></i></button></div>
+  <div class="lv-sum-item" id="w-item"></div>
+  <p style="font-size:14px;color:var(--ink2);margin:12px 0 0;line-height:1.6;">{% t "কেউ সময়মতো অর্ডার না করলে বা ছেড়ে দিলে পিসটা লাইনের প্রথমজনের কাছে যায়। আপনার পালা এলে SMS পাবেন, এই পাতাতেও দেখাবে।" %}</p>
+  <label class="f-label" for="w-name">{% t "আপনার নাম" %}</label>
+  <input class="lv-input" id="w-name" type="text" placeholder="{% t "পুরো নাম" %}" autocomplete="name" maxlength="150">
+  <label class="f-label" for="w-phone">{% t "মোবাইল নম্বর" %}</label>
+  <input class="lv-input" id="w-phone" type="tel" placeholder="01XXXXXXXXX" autocomplete="tel" inputmode="tel" maxlength="20">
+  <div class="lv-err" id="w-err" role="alert" hidden></div>
+  <button class="lv-btn dark" type="button" id="w-submit"><i class="bi bi-people-fill"></i> <span>{% t "লাইনে নাম লেখান" %}</span></button>
+</div></div>
+
+{{ state|json_script:"lv-state" }}
+{{ mine|json_script:"lv-mine-data" }}
+<script>
+(function () {
+  const URLS = { state: '{{ urls.state|escapejs }}', claim: '{{ urls.claim|escapejs }}', wait: '{{ urls.wait|escapejs }}',
+                 leave: '{{ urls.leave|escapejs }}', order: '{{ urls.order|escapejs }}', home: '{{ urls.home|escapejs }}' };
+  const FREE_MIN = {% if free_delivery_min %}{{ free_delivery_min|floatformat:0 }}{% else %}null{% endif %};
+  const T = {
+    onair: '{% tjs "লাইভ চলছে" %}', offair: '{% tjs "লাইভ শেষ" %}', none: '{% tjs "এখন লাইভ নেই" %}',
+    nowShowing: '{% tjs "এখন দেখাচ্ছে" %}', code: '{% tjs "কোড" %}',
+    nothingShown: '{% tjs "লাইভে যে পণ্য দেখাবে, এখানে চলে আসবে। কোড শুনে নিচেও লিখতে পারেন।" %}',
+    take: '{% tjs "নিলাম" %}', wait: '{% tjs "শেষ — লাইনে দাঁড়ান" %}', pick: '{% tjs "সাইজ/রং বেছে নিন" %}',
+    left: '{% tjs "{n}টা খালি আছে" %}', few: '{% tjs "আর মাত্র {n}টা!" %}', out: '{% tjs "এখন খালি নেই" %}',
+    inLine: '{% tjs "লাইনে {n} জন" %}',
+    heldFor: '{% tjs "আপনার জন্য আটকানো — সময় বাকি" %}', orderNow: '{% tjs "অর্ডার করুন" %}', release: '{% tjs "ছেড়ে দিন" %}',
+    position: '{% tjs "লাইনে আপনি {n} নম্বরে" %}', yourTurn: '{% tjs "আপনার পালা এসেছে!" %}',
+    paying: '{% tjs "অনলাইন পেমেন্টের অপেক্ষায়" %}', ordered: '{% tjs "অর্ডার হয়েছে" %}', track: '{% tjs "অর্ডার দেখুন" %}',
+    expired: '{% tjs "সময় শেষ — আবার চেষ্টা করতে পারেন" %}', leaveLine: '{% tjs "লাইন থেকে নাম কাটুন" %}',
+    ended: '{% tjs "লাইভ শেষ হয়েছে। আপনার জন্য আটকানো পণ্য থাকলে সময়ের মধ্যে অর্ডার করে নিন।" %}',
+    noLive: '{% tjs "এখন কোনো লাইভ চলছে না" %}', noLiveHint: '{% tjs "লাইভ শুরু হলে এই পাতাতেই পণ্য দেখাবে। ততক্ষণ দোকানের সব পণ্য দেখতে পারেন।" %}',
+    shopAll: '{% tjs "দোকানের সব পণ্য" %}', hint: '{% tjs 'পণ্যের কোড লিখে বা ছবিতে চাপ দিয়ে "নিলাম" চাপুন। পিসটা কিছুক্ষণ আপনার জন্য আটকে থাকবে।' %}',
+    noCode: '{% tjs "এই কোডের কোনো পণ্য এই লাইভে নেই।" %}', gotIt: '{% tjs "পিসটা আপনার জন্য আটকানো হলো — {m} মিনিটের মধ্যে অর্ডার করুন" %}',
+    queued: '{% tjs "লাইনে নাম লেখা হয়েছে। পালা এলে SMS পাবেন।" %}', done: '{% tjs "অর্ডার হয়েছে! দোকান থেকে শীঘ্রই কল দেবে।" %}',
+    free: '{% tjs "ফ্রি" %}', placing: '{% tjs "অর্ডার হচ্ছে..." %}', confirm: '{% tjs "অর্ডার কনফার্ম করুন" %}',
+    needName: '{% tjs "আপনার নাম লিখুন।" %}', needPhone: '{% tjs "সঠিক মোবাইল নম্বর দিন (১১ সংখ্যা)।" %}',
+    needAddress: '{% tjs "পুরো ঠিকানা লিখুন, যাতে ডেলিভারি ম্যান খুঁজে পায়।" %}',
+    failed: '{% tjs "কাজটা হয়নি, আবার চেষ্টা করুন।" %}', net: '{% tjs "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।" %}',
+    timeUp: '{% tjs 'সময় শেষ হয়ে গেছে। পিস খালি থাকলে আবার "নিলাম" চাপুন।' %}', joining: '{% tjs "লেখা হচ্ছে..." %}',
+    joinLine: '{% tjs "লাইনে নাম লেখান" %}', product: '{% tjs "পণ্য" %}', pickOne: '{% tjs "অন্তত একটা পণ্য বাছুন।" %}'
+  };
+  let S = JSON.parse(document.getElementById('lv-state').textContent);
+  let MINE = JSON.parse(document.getElementById('lv-mine-data').textContent) || [];
+  let deadlines = {}, picked = {}, lastShown = S && S.current, orderSel = [], waitFor = null;
+  const $ = id => document.getElementById(id);
+  const num = n => sfNum(n);
+  const money = n => '৳' + num(Math.round(n).toLocaleString('en-IN'));
+  const fill = (text, vals) => text.replace(/\{(\w+)\}/g, (m, k) => vals[k] != null ? vals[k] : m);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toEn = s => String(s).replace(/[০-৯]/g, d => String(d.charCodeAt(0) - 0x09E6));
+  const photo = (src, cls) => src ? '<img src="' + esc(src) + '" alt="" loading="lazy"' + (cls ? ' class="' + cls + '"' : '') + '>' : '<span class="ph"><i class="bi bi-image"></i></span>';
+  function getCookie(n) { let v = null; document.cookie.split(';').forEach(c => { c = c.trim(); if (c.startsWith(n + '=')) v = decodeURIComponent(c.slice(n.length + 1)); }); return v; }
+  function toast(text, kind) {
+    document.querySelectorAll('.lv-toast').forEach(t => t.remove());
+    const t = document.createElement('div'); t.className = 'lv-toast' + (kind ? ' ' + kind : ''); t.setAttribute('role', 'status'); t.textContent = text;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3600);
+  }
+  async function post(url, body) {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') || '' }, body: JSON.stringify(body) });
+    return res.json().catch(() => ({}));
+  }
+  const remember = { get() { try { return JSON.parse(localStorage.getItem('sp-live-me') || '{}'); } catch (e) { return {}; } },
+                     set(v) { try { localStorage.setItem('sp-live-me', JSON.stringify(v)); } catch (e) { /* প্রাইভেট মোড */ } } };
+
+  // ---------------------------------------------------------------- শিট
+  let openSheet = null;
+  function show(id) { if (openSheet && openSheet !== id) $(openSheet).hidden = true; $(id).hidden = false; openSheet = id; document.body.style.overflow = 'hidden'; }
+  function hide(id) { $(id).hidden = true; if (openSheet === id) { openSheet = null; document.body.style.overflow = ''; } }
+  document.querySelectorAll('.lv-sheet').forEach(sh => {
+    sh.addEventListener('click', e => { if (e.target === sh || e.target.closest('[data-close]')) hide(sh.id); });
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && openSheet) hide(openSheet); });
+
+  // ---------------------------------------------------------------- পণ্য
+  const itemById = id => (S && S.items || []).find(i => i.id === id);
+  function optionOf(item) {
+    if (!item.variants) return item.options[0];
+    const key = picked[item.id];
+    return item.options.find(o => o.key === key) || null;
+  }
+  function stockLine(item, opt) {
+    const free = opt ? opt.free : item.free, waiting = opt ? opt.waiting : item.waiting;
+    if (free <= 0) return '<div class="lv-left out">' + T.out + (waiting ? ' · ' + fill(T.inLine, { n: num(waiting) }) : '') + '</div>';
+    if (free <= 3) return '<div class="lv-left few">' + fill(T.few, { n: num(free) }) + '</div>';
+    return '<div class="lv-left ok">' + fill(T.left, { n: num(free) }) + '</div>';
+  }
+  function productBlock(item, place) {
+    const opt = optionOf(item);
+    let html = '<div class="lv-p"><div class="img">' + (item.photo ? '<img src="' + esc(item.photo) + '" alt="">' : '<i class="bi bi-box-seam"></i>') + '</div><div>' +
+      '<span class="lv-code">' + T.code + ' ' + num(item.code) + '</span><h3>' + esc(item.name) + '</h3>' +
+      '<div class="lv-price">' + money(opt ? opt.price : item.price) + (item.compare ? '<s>' + money(item.compare) + '</s>' : '') + '</div>' +
+      stockLine(item, opt) + '</div></div>';
+    if (item.variants) {
+      html += '<div class="lv-chips" role="group" aria-label="' + T.pick + '">' + item.options.map(o =>
+        '<button type="button" class="lv-chip' + (o.free <= 0 ? ' out' : '') + (picked[item.id] === o.key ? ' on' : '') + '" data-pick="' + item.id + '" data-key="' + o.key + '">' + esc(o.name) + '</button>').join('') + '</div>';
+    }
+    const disabled = !S.open;
+    if (item.variants && !opt) html += '<button type="button" class="lv-btn" data-take="' + item.id + '"' + (disabled ? ' disabled' : '') + '><i class="bi bi-list-check"></i> ' + T.pick + '</button>';
+    else if (opt.free > 0) html += '<button type="button" class="lv-btn" data-take="' + item.id + '"' + (disabled ? ' disabled' : '') + '><i class="bi bi-bag-check-fill"></i> ' + T.take + '</button>';
+    else html += '<button type="button" class="lv-btn dark" data-queue="' + item.id + '"' + (disabled ? ' disabled' : '') + '><i class="bi bi-people-fill"></i> ' + T.wait + '</button>';
+    return html;
+  }
+
+  // ---------------------------------------------------------------- আঁকা
+  function renderHead() {
+    const head = $('lv-head'), air = $('lv-onair');
+    if (!S) {
+      air.className = 'lv-onair off'; air.textContent = T.none;
+      head.innerHTML = '<section class="lv-card lv-empty"><i class="bi bi-broadcast-pin"></i><b>' + T.noLive + '</b><p>' + T.noLiveHint + '</p>' +
+        '<a class="lv-btn" href="' + esc(URLS.home) + '" style="max-width:320px;margin:0 auto;"><i class="bi bi-shop"></i> ' + T.shopAll + '</a></section>';
+      return;
+    }
+    air.className = 'lv-onair' + (S.open ? '' : ' off');
+    air.innerHTML = S.open ? '<i class="bi bi-broadcast-pin"></i> ' + T.onair : T.offair;
+    head.innerHTML = '<h1 class="lv-title">' + esc(S.title) + '</h1><p class="lv-hint">' + (S.open ? T.hint : T.ended) + '</p>';
+  }
+  function renderNow() {
+    const box = $('lv-now');
+    if (!S || !S.open) { box.hidden = true; return; }
+    box.hidden = false;
+    const item = S.current ? itemById(S.current) : null;
+    box.innerHTML = '<span class="lv-tag"><i class="bi bi-play-fill"></i> ' + T.nowShowing + '</span>' +
+      (item ? productBlock(item, 'now') : '<p style="margin:12px 0 0;font-size:14px;color:var(--muted);">' + T.nothingShown + '</p>');
+    if (S.current && S.current !== lastShown) {
+      box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash');
+      if (!openSheet && window.scrollY > box.offsetTop + 40) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    lastShown = S.current;
+  }
+  function renderGrid() {
+    const show = !!(S && S.items.length && S.open);
+    $('lv-all-card').hidden = !show; $('lv-find-card').hidden = !show;
+    if (!show) return;
+    $('lv-grid').innerHTML = S.items.map(i => '<button type="button" class="lv-g' + (i.free <= 0 ? ' out' : '') + '" data-open="' + i.id + '">' +
+      '<span class="lv-code">' + num(i.code) + '</span><div class="img">' + (i.photo ? '<img src="' + esc(i.photo) + '" alt="" loading="lazy">' : '<i class="bi bi-box-seam"></i>') + '</div>' +
+      '<b>' + esc(i.name) + '</b><span class="pr">' + money(i.price) + '</span><small style="color:' + (i.free > 0 ? '#166534' : '#B91C1C') + '">' +
+      (i.free > 0 ? fill(T.left, { n: num(i.free) }) : T.out) + '</small></button>').join('');
+  }
+  function clock(secs) { secs = Math.max(0, secs); return num(Math.floor(secs / 60)) + ':' + num(String(secs % 60).padStart(2, '0')); }
+  function renderMine() {
+    const list = MINE.filter((m, i) => m.status !== 'expired' || i < 3);      // সময় শেষের শুধু সাম্প্রতিকগুলো
+    $('lv-mine-card').hidden = !list.length;
+    $('lv-mine').innerHTML = list.map(m => {
+      const name = esc(m.name) + (m.variant ? ' — ' + esc(m.variant) : '');
+      let line = '', acts = '';
+      if (m.status === 'held') {
+        const left = Math.round(((deadlines[m.id] || 0) - Date.now()) / 1000);
+        line = '<small>' + (m.offered ? '<span class="ok">' + T.yourTurn + '</span> ' : '') + T.heldFor + ' <span class="clock" data-clock="' + m.id + '">' + clock(left) + '</span></small>';
+        acts = '<button type="button" class="lv-btn sm" data-order="' + m.id + '"><i class="bi bi-bag-check-fill"></i> ' + T.orderNow + '</button><button type="button" class="lv-link" data-leave="' + m.id + '">' + T.release + '</button>';
+      } else if (m.status === 'waiting') {
+        line = '<small class="wait"><i class="bi bi-hourglass-split"></i> ' + fill(T.position, { n: num(m.position) }) + '</small>';
+        acts = '<button type="button" class="lv-link" data-leave="' + m.id + '">' + T.leaveLine + '</button>';
+      } else if (m.status === 'paying') {
+        line = '<small class="wait"><i class="bi bi-hourglass-split"></i> ' + T.paying + '</small>';
+        if (m.track) acts = '<a class="lv-btn sm line" href="' + esc(m.track) + '">' + T.track + '</a>';
+      } else if (m.status === 'ordered') {
+        line = '<small class="ok"><i class="bi bi-check-circle-fill"></i> ' + T.ordered + '</small>';
+        if (m.track) acts = '<a class="lv-btn sm line" href="' + esc(m.track) + '">' + T.track + '</a>';
+      } else {
+        line = '<small class="gone">' + T.expired + '</small>';
+      }
+      return '<div class="lv-m ' + m.status + '">' + photo(m.photo) + '<div><b>' + T.code + ' ' + num(m.code) + ' · ' + name + '</b><small>' + money(m.price) + '</small>' + line + '</div>' +
+        (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>';
+    }).join('');
+  }
+  function setMine(list) {
+    if (!Array.isArray(list)) return;
+    const was = {}; MINE.forEach(m => { was[m.id] = m.status; });
+    MINE = list; deadlines = {};
+    MINE.forEach(m => {
+      if (m.expires_in != null) deadlines[m.id] = Date.now() + m.expires_in * 1000;
+      if (m.status === 'held' && was[m.id] === 'waiting') toast(T.yourTurn + ' ' + fill(T.gotIt, { m: num(S ? S.hold : 10) }), 'good');
+    });
+    renderMine();
+    if (openSheet === 'sh-order' && !placing) syncOrder();
+  }
+  function renderAll() {
+    renderHead(); renderMine(); renderNow(); renderGrid();
+    if (openSheet === 'sh-item' && sheetItem) { if (itemById(sheetItem) && S.open) openItem(sheetItem); else hide('sh-item'); }
+  }
+
+  // ---------------------------------------------------------------- কাজ
+  let sheetItem = null;
+  function openItem(id) {
+    const item = itemById(id);
+    if (!item) { toast(T.noCode, 'bad'); return; }
+    sheetItem = id;
+    $('sh-item-title').textContent = T.code + ' ' + num(item.code);
+    $('sh-item-body').innerHTML = productBlock(item, 'sheet');
+    show('sh-item');
+  }
+  let acting = false;
+  async function take(itemId, btn) {
+    const item = itemById(itemId); if (!item || acting) return;
+    const opt = optionOf(item);
+    if (item.variants && !opt) { openItem(itemId); return; }
+    acting = true; if (btn) btn.disabled = true;
+    try {
+      const data = await post(URLS.claim, { item: itemId, key: opt.key });
+      if (data.mine) setMine(data.mine);
+      if (data.ok) { toast(fill(T.gotIt, { m: num(S.hold) }), 'good'); if (openSheet === 'sh-item') hide('sh-item'); openOrder(data.claim); }
+      else if (data.can_wait) { toast(data.error, 'bad'); openWait(itemId); refresh(); }
+      else toast(data.error || T.failed, 'bad');
+    } catch (e) { toast(T.net, 'bad'); }
+    acting = false; if (btn) btn.disabled = false;
+  }
+  function itemSummary(name, variant, price, photoSrc, extra) {
+    return photo(photoSrc) + '<div><b>' + esc(name) + (variant ? ' — ' + esc(variant) : '') + '</b><small>' + money(price) + (extra ? ' · ' + extra : '') + '</small></div>';
+  }
+  function fillContact(prefix) {
+    const me = remember.get();
+    ['name', 'phone', 'address'].forEach(k => { const el = $(prefix + '-' + k); if (el && !el.value && me[k]) el.value = me[k]; });
+  }
+  // অর্ডারে এই ব্রাউজারের আটকানো সব পিস একসাথে (এক ডেলিভারি চার্জ); কাস্টমার চাইলে কোনোটা বাদ দেন
+  const heldNow = () => MINE.filter(m => m.status === 'held' && ((deadlines[m.id] || 0) - Date.now()) > 1000);
+  const chosen = () => MINE.filter(m => orderSel.includes(m.id));
+  function renderPieces() {
+    const held = heldNow();
+    $('o-items').innerHTML = held.map(m => '<label class="lv-piece"><input type="checkbox" data-piece="' + m.id + '"' +
+      (orderSel.includes(m.id) ? ' checked' : '') + (held.length < 2 ? ' hidden' : '') + '>' + photo(m.photo) +
+      '<div><b>' + T.code + ' ' + num(m.code) + ' · ' + esc(m.name) + (m.variant ? ' — ' + esc(m.variant) : '') + '</b><small>' +
+      money(m.price) + ' · <span class="clock" data-clock="' + m.id + '"></span></small></div></label>').join('');
+    $('o-multi').hidden = held.length < 2;
+  }
+  function syncOrder() {
+    const held = heldNow().map(m => m.id), before = orderSel.length;
+    orderSel = orderSel.filter(id => held.includes(id));
+    if (!orderSel.length) { hide('sh-order'); if (before) toast(T.timeUp, 'bad'); return; }
+    if (orderSel.length < before) toast(T.timeUp, 'bad');
+    renderPieces(); renderTotal(); tick(true);
+  }
+  function openOrder(claimId) {
+    const held = heldNow();
+    if (!held.some(m => m.id === claimId)) { toast(T.timeUp, 'bad'); return; }
+    orderSel = held.map(m => m.id);
+    renderPieces();
+    $('o-err').hidden = true;
+    fillContact('o'); renderTotal(); tick(true);
+    show('sh-order');
+  }
+  $('o-items').addEventListener('change', e => {
+    const box = e.target.closest('[data-piece]'); if (!box) return;
+    const id = Number(box.dataset.piece);
+    orderSel = box.checked ? orderSel.concat(id) : orderSel.filter(x => x !== id);
+    renderTotal();
+  });
+  function renderTotal() {
+    const sel = chosen(), sub = sel.reduce((a, m) => a + m.price, 0);
+    const zone = document.querySelector('input[name="o-zone"]:checked');
+    let del = zone && sel.length ? Number(zone.dataset.charge) : 0;
+    if (FREE_MIN !== null && sub >= FREE_MIN) del = 0;
+    $('o-sub').textContent = money(sub); $('o-del').textContent = del ? money(del) : T.free; $('o-total').textContent = money(sub + del);
+  }
+  document.querySelectorAll('input[name="o-zone"]').forEach(z => z.addEventListener('change', renderTotal));
+  function orderFail(text) { const e = $('o-err'); e.textContent = text; e.hidden = false; e.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  let placing = false;
+  $('o-submit').addEventListener('click', async () => {
+    const sel = chosen();
+    $('o-err').hidden = true;
+    if (!sel.length) return orderFail(T.pickOne);
+    const name = $('o-name').value.trim(), phone = $('o-phone').value.trim(), address = $('o-address').value.trim();
+    if (name.length < 2) return orderFail(T.needName);
+    if (toEn(phone).replace(/\D/g, '').length < 11) return orderFail(T.needPhone);
+    if (address.length < 5) return orderFail(T.needAddress);
+    const zone = document.querySelector('input[name="o-zone"]:checked'), pay = document.querySelector('[name="o-pay"]:checked') || document.querySelector('[name="o-pay"]');
+    const btn = $('o-submit'); btn.disabled = true; btn.querySelector('span').textContent = T.placing; placing = true;
+    remember.set({ name, phone, address });
+    try {
+      const data = await post(URLS.order, { cart: sel.map(m => ({ id: m.key, qty: 1 })), live_claim: sel.map(m => m.id), name, phone, address,
+                                            zone: zone ? zone.value : null, payment: pay ? pay.value : 'cod' });
+      if (data.success && (data.pay || data.message) && data.redirect) { window.location.href = data.redirect; return; }
+      if (data.success) { orderSel = []; hide('sh-order'); toast(T.done, 'good'); placing = false; refresh(true); }
+      else { orderFail(data.error || T.failed); placing = false; refresh(true); }
+    } catch (e) { orderFail(T.net); }
+    placing = false; btn.disabled = false; btn.querySelector('span').textContent = T.confirm;
+  });
+  function openWait(itemId) {
+    const item = itemById(itemId); if (!item) return;
+    const opt = optionOf(item);
+    waitFor = { item: itemId, key: opt ? opt.key : null };
+    $('w-item').innerHTML = itemSummary(item.name, opt && item.variants ? opt.name : '', opt ? opt.price : item.price, item.photo,
+                                        opt && opt.waiting ? fill(T.inLine, { n: num(opt.waiting) }) : '');
+    $('w-err').hidden = true; fillContact('w');
+    show('sh-wait');
+  }
+  $('w-submit').addEventListener('click', async () => {
+    if (!waitFor) return;
+    const name = $('w-name').value.trim(), phone = $('w-phone').value.trim();
+    const fail = t => { $('w-err').textContent = t; $('w-err').hidden = false; };
+    $('w-err').hidden = true;
+    if (name.length < 2) return fail(T.needName);
+    if (toEn(phone).replace(/\D/g, '').length < 11) return fail(T.needPhone);
+    const btn = $('w-submit'); btn.disabled = true; btn.querySelector('span').textContent = T.joining;
+    const me = remember.get(); remember.set(Object.assign(me, { name, phone }));
+    try {
+      const data = await post(URLS.wait, Object.assign({ name, phone }, waitFor));
+      if (data.mine) setMine(data.mine);
+      if (data.ok) {
+        hide('sh-wait');
+        if (data.status === 'held') { toast(fill(T.gotIt, { m: num(S.hold) }), 'good'); openOrder(data.claim); }
+        else toast(T.queued, 'good');
+        refresh();
+      } else fail(data.error || T.failed);
+    } catch (e) { fail(T.net); }
+    btn.disabled = false; btn.querySelector('span').textContent = T.joinLine;
+  });
+  async function leave(claimId) {
+    try { const data = await post(URLS.leave, { claim: claimId }); if (data.mine) setMine(data.mine); refresh(); }
+    catch (e) { toast(T.net, 'bad'); }
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-take],[data-queue],[data-pick],[data-open],[data-order],[data-leave]');
+    if (!t) return;
+    if (t.dataset.pick) { picked[Number(t.dataset.pick)] = Number(t.dataset.key); renderNow(); if (openSheet === 'sh-item') openItem(Number(t.dataset.pick)); return; }
+    if (t.dataset.take) return take(Number(t.dataset.take), t);
+    if (t.dataset.queue) return openWait(Number(t.dataset.queue));
+    if (t.dataset.open) return openItem(Number(t.dataset.open));
+    if (t.dataset.order) return openOrder(Number(t.dataset.order));
+    if (t.dataset.leave) return leave(Number(t.dataset.leave));
+  });
+  $('lv-find').addEventListener('submit', e => {
+    e.preventDefault();
+    const code = Number(toEn($('lv-code').value).replace(/\D/g, ''));
+    const item = (S && S.items || []).find(i => i.code === code);
+    if (!item) { toast(T.noCode, 'bad'); return; }
+    $('lv-code').value = ''; $('lv-code').blur(); openItem(item.id);
+  });
+
+  // ---------------------------------------------------------------- সময় গোনা আর হালনাগাদ
+  function tick(drawOnly) {
+    let expired = false;
+    document.querySelectorAll('[data-clock]').forEach(el => {
+      const left = Math.round(((deadlines[el.dataset.clock] || 0) - Date.now()) / 1000);
+      el.textContent = clock(left);
+      if (left <= 0) expired = true;
+    });
+    if (drawOnly || !expired || placing) return;
+    if (openSheet === 'sh-order') syncOrder();
+    if (!inflight && Date.now() - lastExpiryCheck > 4000) { lastExpiryCheck = Date.now(); refresh(true); }
+  }
+  let lastExpiryCheck = 0;
+  setInterval(tick, 1000);
+  let timer = null, inflight = false, lastMine = 0;
+  async function refresh(withMine) {
+    if (inflight) return; inflight = true; clearTimeout(timer);
+    const needMine = withMine || MINE.some(m => ['held', 'waiting', 'paying'].includes(m.status)) || Date.now() - lastMine > 30000;
+    try {
+      const res = await fetch(URLS.state + (needMine ? '?m=1' : ''), { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        S = data.session; if (needMine && data.mine) { setMine(data.mine); lastMine = Date.now(); }
+        renderAll(); $('lv-net').hidden = true;
+      }
+    } catch (e) { $('lv-net').hidden = false; }
+    inflight = false;
+    timer = setTimeout(refresh, document.hidden ? 20000 : (S && S.open ? 3000 : 15000));
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  setMine(MINE); renderAll(); lastMine = Date.now();
+  timer = setTimeout(refresh, 3000);
+})();
+</script>
+</body>
+</html>

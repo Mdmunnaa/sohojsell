@@ -13,6 +13,8 @@
   store/static/vendor/bootstrap/bootstrap-storefront.min.css   দোকানের পাতায় যতটুকু Bootstrap লাগে (পাতার ভেতরেই বসে)
   store/static/vendor/bootstrap-icons/bi-public.woff2          দোকান/হোমপেজের আইকনগুলো শুধু (পুরো ফন্টের ১০ ভাগের ১ ভাগ)
   store/templates/store/partials/icons_public.html             ওই আইকনের CSS
+  store/static/vendor/qrcode/qrcode.min.js        হাতে বানানো (লাইভের QR): npm pack qrcode-generator@1.4.4,
+      তারপর npx terser qrcode.js -c -m --comments '/Copyright|license/i'
 """
 import json
 import re

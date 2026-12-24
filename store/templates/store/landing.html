@@ -396,6 +396,7 @@
           <li><i class="bi bi-check-circle-fill"></i>অনলাইন পেমেন্ট, SMS, বাকির খাতা, রিপোর্ট</li>
           <li><i class="bi bi-check-circle-fill"></i>{{ plan.staff|bn }} জন স্টাফ অ্যাকাউন্ট</li>
           <li{% if not plan.custom_domain %} class="no"{% endif %}><i class="bi bi-{% if plan.custom_domain %}check-circle-fill{% else %}dash-circle{% endif %}"></i>{% if plan.custom_domain %}নিজের ডোমেইন (www.yourshop.com){% else %}নিজের ডোমেইন নেই{% endif %}</li>
+          <li{% if not plan.live %} class="no"{% endif %}><i class="bi bi-{% if plan.live %}check-circle-fill{% else %}dash-circle{% endif %}"></i>{% if plan.live %}লাইভে বিক্রি (কোড দিয়ে অর্ডার){% else %}লাইভে বিক্রি নেই{% endif %}</li>
           <li{% if plan.credit %} class="no"{% endif %}><i class="bi bi-{% if plan.credit %}dash-circle{% else %}check-circle-fill{% endif %}"></i>{% if plan.credit == 'link' %}নিচে ছোট করে "{{ site.name }} দিয়ে তৈরি"{% else %}ওয়েবসাইটে {{ site.name }}-এর নাম থাকে না{% endif %}</li>
         </ul>
         <a href="{% url 'signup' %}" class="btn {% if plan.popular %}btn-brand{% else %}btn-dark{% endif %}">{{ trial_days|bn }} দিন ফ্রি চালিয়ে দেখুন</a>

@@ -14,12 +14,30 @@ from django.views.decorators.http import require_POST
 logger = logging.getLogger(__name__)
 
 
-@csrf_exempt
-@require_POST
-def cron_daily(request):
+def _check_secret(request):
     secret = getattr(settings, 'CRON_SECRET', '')
     if not secret or not hmac.compare_digest(secret.encode(), request.headers.get('X-Cron-Secret', '').encode()):
         raise Http404
+
+
+@csrf_exempt
+@require_POST
+def cron_live(request):
+    """৫ মিনিটে একবার: লাইভে আটকানোর সময় শেষ, অনলাইনের টাকা না আসা অর্ডার বাতিল, লাইনের পালা (store/live.py)।
+    কেউ লাইভের পাতা খোলা না রাখলেও যেন পিস আটকে না থাকে।"""
+    _check_secret(request)
+    from . import live
+    try:
+        return JsonResponse(live.sweep_all())
+    except Exception as exc:    # noqa: BLE001
+        logger.exception('live cron failed')
+        return JsonResponse({'error': str(exc)[:200]}, status=500)
+
+
+@csrf_exempt
+@require_POST
+def cron_daily(request):
+    _check_secret(request)
     result = {}
     try:
         from . import dues

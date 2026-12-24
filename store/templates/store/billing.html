@@ -122,6 +122,7 @@
           <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>ওয়েবসাইট, POS, কুরিয়ার, অনলাইন পেমেন্ট</li>
           <li class="mb-2{% if not card.staff %} no{% endif %}"><i class="bi {% if card.staff %}bi-check-circle-fill text-success{% else %}bi-x-circle{% endif %} me-2"></i>{% if card.staff %}{{ card.staff|bn }} জন স্টাফ{% else %}স্টাফ অ্যাকাউন্ট নেই{% endif %}</li>
           <li class="mb-2{% if not card.custom_domain %} no{% endif %}"><i class="bi {% if card.custom_domain %}bi-check-circle-fill text-success{% else %}bi-x-circle{% endif %} me-2"></i>{% if card.custom_domain %}নিজের ডোমেইন (yourshop.com){% else %}নিজের ডোমেইন নেই{% endif %}</li>
+          <li class="mb-2{% if not card.live %} no{% endif %}"><i class="bi {% if card.live %}bi-check-circle-fill text-success{% else %}bi-x-circle{% endif %} me-2"></i>{% if card.live %}লাইভে বিক্রি{% else %}লাইভে বিক্রি নেই{% endif %}</li>
           <li class="mb-2{% if card.credit %} no{% endif %}"><i class="bi {% if card.credit %}bi-x-circle{% else %}bi-check-circle-fill text-success{% endif %} me-2"></i>{% if card.credit == 'link' %}নিচে ছোট "{{ site.name }} দিয়ে তৈরি"{% else %}ওয়েবসাইটে {{ site.name }}-এর নাম নেই{% endif %}</li>
           {% if card.key == 'Platinum' %}<li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>প্রায়োরিটি সাপোর্ট</li>{% endif %}
         </ul>

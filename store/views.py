@@ -62,7 +62,7 @@ def plan_cards(lang='bn'):
             'key': key, 'tagline': HOME_PLAN_TEXT[key][1 if lang == 'en' else 0], 'popular': key == 'Premium',
             'month': month, 'year': year, 'year_per_month': int(year / 12),
             'products': limits['products'], 'staff': limits['staff'],
-            'custom_domain': limits['custom_domain'], 'credit': limits['credit'],
+            'custom_domain': limits['custom_domain'], 'credit': limits['credit'], 'live': limits.get('live', False),
         })
     return cards
 
@@ -575,6 +575,13 @@ def order_list(request):
     if status_filter:
         orders = orders.filter(status=status_filter)
 
+    # লাইভে বিক্রির পাতা থেকে "এই লাইভের অর্ডার" (store/live.py)
+    from .models import LiveSession
+    live_id = request.GET.get('live', '')
+    live_filter = LiveSession.objects.filter(shop=shop, pk=live_id).first() if live_id.isdigit() else None
+    if live_filter:
+        orders = orders.filter(live=live_filter)
+
     paginator = Paginator(orders, 20)
     page = request.GET.get('page', 1)
     try:
@@ -589,6 +596,7 @@ def order_list(request):
         'page_obj': page_obj,      # kept for pagination controls in template
         'search_query': search_query,
         'status_filter': status_filter,
+        'live_filter': live_filter,
     })
 
 
@@ -1831,7 +1839,9 @@ def _storefront_customer_phone(raw):
 
 # ওয়েবসাইটের চেষ্টার সীমা (store/ratelimit.py)
 ORDER_IP_LIMIT, ORDER_IP_WINDOW = 12, 10 * 60          # এক IP: ১০ মিনিটে ১২টা অর্ডার
+ORDER_IP_LIMIT_LIVE = 80                               # লাইভের অর্ডারে এক IP: ১০ মিনিটে ৮০টা (মোবাইল নেটে অনেকের একই IP)
 ORDER_PHONE_LIMIT, ORDER_PHONE_WINDOW = 6, 60 * 60     # এক দোকানে এক নম্বর: ঘণ্টায় ৬টা
+ORDER_PHONE_LIMIT_LIVE = 30                            # লাইভে এক নম্বর: ঘণ্টায় ৩০টা (এক লাইভে অনেক পিস কেনেন)
 TRACK_LIMIT, TRACK_WINDOW = 20, 10 * 60                # অর্ডার খোঁজায় ভুল: ১০ মিনিটে ২০ বার
 COUPON_LIMIT, COUPON_WINDOW = 30, 10 * 60              # কুপন কোড আন্দাজ: ১০ মিনিটে ৩০ বার ভুল
 
@@ -1864,11 +1874,17 @@ def storefront_place_order(request, shop_slug):
 
     source = fb_ref.from_session(request, shop)     # Facebook-এর কমেন্ট/Messenger-এর লিংক থেকে এলে
     phone = _storefront_customer_phone(data.get('phone') or '')
-    # ভুয়া অর্ডারের বন্যা ঠেকাতে (স্টক আটকে যায়, সেলারের SMS খরচ হয়): এক IP আর এক নম্বর থেকে অল্প সময়ে সীমিত অর্ডার
+    from . import live
+    live_claim = (data.get('live_claim'), request.COOKIES.get(live.COOKIE, '')) if data.get('live_claim') else None
+    # ভুয়া অর্ডারের বন্যা ঠেকাতে (স্টক আটকে যায়, সেলারের SMS খরচ হয়): এক IP আর এক নম্বর থেকে অল্প সময়ে সীমিত অর্ডার।
+    # লাইভে একসাথে অনেকে কেনেন আর মোবাইল নেটে অনেকের একই IP — সেখানে IP-র সীমা বেশি (পিস আটকানোতেই সীমা আছে)
     from . import ratelimit
     ip = ratelimit.client_ip(request)
-    if ratelimit.too_many('sf-order-ip', ip, ORDER_IP_LIMIT, ORDER_IP_WINDOW) or (
-            phone and ratelimit.too_many('sf-order-phone', f'{shop.pk}:{phone}', ORDER_PHONE_LIMIT, ORDER_PHONE_WINDOW)):
+    ip_limit = ORDER_IP_LIMIT_LIVE if live_claim else ORDER_IP_LIMIT
+    phone_limit = ORDER_PHONE_LIMIT_LIVE if live_claim else ORDER_PHONE_LIMIT
+    if ratelimit.too_many('sf-order-ip-live' if live_claim else 'sf-order-ip', ip, ip_limit, ORDER_IP_WINDOW) or (
+            phone and ratelimit.too_many('sf-order-phone-live' if live_claim else 'sf-order-phone', f'{shop.pk}:{phone}',
+                                         phone_limit, ORDER_PHONE_WINDOW)):
         return JsonResponse({'success': False, 'error': sf_lang.t(
             'অল্প সময়ে অনেকগুলো অর্ডার দেওয়া হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন, বা দোকানে সরাসরি যোগাযোগ করুন।', shop)},
             status=429)
@@ -1876,7 +1892,7 @@ def storefront_place_order(request, shop_slug):
         placed = storefront_orders.place(
             shop, quantities=quantities, name=data.get('name'), phone=phone, address=data.get('address'),
             note=data.get('note'), zone_id=data.get('zone'), coupon_code=data.get('coupon'),
-            payment_choice=data.get('payment'), landing_slug=data.get('landing'), **source)
+            payment_choice=data.get('payment'), landing_slug=data.get('landing'), live_claim=live_claim, **source)
     except storefront_orders.OrderError as exc:
         reply = {'success': False, 'error': str(exc)}
         if exc.coupon_error:
@@ -1898,7 +1914,7 @@ def storefront_place_order(request, shop_slug):
             # গেটওয়ে কাজ না করলে অর্ডারটা বাতিল না করে রেখে দেওয়া হয়; কাস্টমার অর্ডার পেইজ থেকে আবার চেষ্টা করতে পারবে
             return JsonResponse({'success': True, 'order_id': sf_order.id, 'redirect': success_url,
                                  'message': sf_lang.t(result.get('error') or '', shop)})
-        return JsonResponse({'success': True, 'order_id': sf_order.id, 'redirect': result['payment_url']})
+        return JsonResponse({'success': True, 'order_id': sf_order.id, 'redirect': result['payment_url'], 'pay': True})
 
     if shop.sms_on_received:
         sms.send_auto(shop, phone, sms.order_received_text(shop, main_order), f'অর্ডার নং {sms.bn_num(main_order.id)}')

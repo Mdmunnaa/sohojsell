@@ -7,6 +7,8 @@
  * - /static/ ফাইল Cloudflare-এর cache-এ রাখে, তাই সেগুলোর জন্য কন্টেইনার খাটে না।
  * - KEEP_WARM = "true" হলে প্রতি ৫ মিনিটে একবার সাড়া নেয়, তাই সার্ভার ঘুমায় না।
  * - দিনে একবার (সকাল ১০টা, বাংলাদেশ) /internal/cron/daily/ — বাকির অটো-তাগাদা। Secrets-এ CRON_SECRET লাগে।
+ * - প্রতি ৫ মিনিটে (KEEP_WARM চালু আর CRON_SECRET থাকলে) /internal/cron/live/ — লাইভে বিক্রির আটকানো পিসের সময় শেষ,
+ *   টাকা না আসা অর্ডার বাতিল, লাইনের পালা (store/live.py)। এটাই সার্ভার জাগিয়ে রাখে; CRON_SECRET না থাকলে /healthz/।
  * - *.sellpunch.com-এর সব ঠিকানা এই Worker-এ আসে; ছবির ডোমেইন (R2_PUBLIC_DOMAIN) আর PASS_THROUGH_HOSTS-এর
  *   ঠিকানাগুলো Django-তে না পাঠিয়ে সরাসরি নিজের জায়গায় যায়।
  * - মূল ঠিকানা একটাই (PRIMARY_HOST): www.sellpunch.com আর cf.sellpunch.com সেখানে পাঠিয়ে দেয় (Google-এ দুই কপি না)।
@@ -159,10 +161,18 @@ export default {
 		}
 
 		if ((vars.KEEP_WARM ?? 'true') !== 'true') return;
+		const secret = vars.CRON_SECRET;
+		const warm = secret
+			? new Request(`https://${host}/internal/cron/live/`, {
+					method: 'POST',
+					headers: { 'X-Forwarded-Proto': 'https', 'X-Cron-Secret': secret },
+				})
+			: new Request(`https://${host}/healthz/`, { headers: { 'X-Forwarded-Proto': 'https' } });
 		ctx.waitUntil(
-			(await app(env))
-				.fetch(new Request(`https://${host}/healthz/`, { headers: { 'X-Forwarded-Proto': 'https' } }))
-				.then((res) => res.body?.cancel()),
+			(await app(env)).fetch(warm).then(async (res) => {
+				if (secret && res.status !== 200) console.log('live cron', res.status, await res.text());
+				else await res.body?.cancel();
+			}),
 		);
 	},
 } satisfies ExportedHandler<Env>;

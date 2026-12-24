@@ -12,6 +12,7 @@
   শুধু ওয়েবসাইটে লুকানো থাকে (ড্যাশবোর্ড, POS-এ আগের মতো), প্যাকেজ বড় করলে আবার দেখায়।
 - দোকানের ওয়েবসাইটের নিচে SellPunch-এর ছোট লিংক: Platinum ছাড়া সব প্যাকেজে আর ট্রায়ালে।
 - Facebook অটোমেশন: Premium, Platinum আর ট্রায়ালে কোডে চালু, কিন্তু Meta অনুমোদন না দেওয়া পর্যন্ত ওয়েবসাইটে এর কথা নেই।
+- লাইভে বিক্রি (store/live.py): Premium, Platinum আর ট্রায়ালে; Basic-এ না (মুন্নার সিদ্ধান্ত, ২৪ ডিসেম্বর ২০২৬)।
 """
 import datetime
 
@@ -23,11 +24,11 @@ TRIAL_DAYS = 30
 STOREFRONT_GRACE_DAYS = 7          # মেয়াদ শেষের পর কাস্টমারের ওয়েবসাইট আর কত দিন চালু থাকে
 
 # None = সীমাহীন। credit = দোকানের ওয়েবসাইটের নিচে SellPunch-এর ছোট লিংক ('link') বা কিছু না (None)
-_PREMIUM = {'products': 1000, 'staff': 3, 'facebook': True, 'custom_domain': True, 'credit': 'link'}
+_PREMIUM = {'products': 1000, 'staff': 3, 'facebook': True, 'custom_domain': True, 'credit': 'link', 'live': True}
 PLAN_LIMITS = {
-    'Basic':    {'products': 200,  'staff': 1,  'facebook': False, 'custom_domain': False, 'credit': 'link'},
+    'Basic':    {'products': 200,  'staff': 1,  'facebook': False, 'custom_domain': False, 'credit': 'link', 'live': False},
     'Premium':  _PREMIUM,
-    'Platinum': {'products': None, 'staff': 10, 'facebook': True,  'custom_domain': True,  'credit': None},
+    'Platinum': {'products': None, 'staff': 10, 'facebook': True,  'custom_domain': True,  'credit': None, 'live': True},
     'Trial':    dict(_PREMIUM),     # ৩০ দিনের ট্রায়াল = Premium-এর সব
 }
 
@@ -132,6 +133,11 @@ def show_facebook_menu(shop):
         return False
     from .marketing import _facebook_shown
     return _facebook_shown()
+
+
+def has_live(shop):
+    """লাইভে বিক্রি (store/live.py) — Basic ছাড়া সব প্যাকেজে আর ট্রায়ালে।"""
+    return bool(limits_for(shop).get('live'))
 
 
 def has_custom_domain(shop):

@@ -40,12 +40,20 @@
                     </div>
 
                     <div class="col-md-2">
+                        {% if live_filter %}<input type="hidden" name="live" value="{{ live_filter.id }}">{% endif %}
                         <button type="submit" class="btn btn-primary w-100 fw-bold rounded-pill shadow-sm py-2">
                             <i class="bi bi-funnel-fill me-1"></i> খুঁজুন
                         </button>
                     </div>
                 </div>
             </form>
+            {% if live_filter %}
+            <div class="d-flex align-items-center gap-2 flex-wrap mt-3" style="font-size:13.5px;">
+                <span class="badge rounded-pill" style="background:#FEE2E2;color:#991B1B;font-size:12.5px;padding:6px 12px;"><i class="bi bi-broadcast-pin"></i> লাইভ: {{ live_filter.title }}</span>
+                <span class="text-muted">শুধু এই লাইভের অর্ডার দেখাচ্ছে</span>
+                <a href="{% url 'order_list' %}{% if status_filter %}?status={{ status_filter }}{% endif %}" class="fw-bold text-decoration-none">সব অর্ডার দেখুন</a>
+            </div>
+            {% endif %}
         </div>
     </div>
 
@@ -352,17 +360,17 @@
   <nav>
     <ul class="pagination pagination-sm mb-0 gap-1">
       {% if page_obj.has_previous %}
-      <li class="page-item"><a class="page-link rounded-pill px-3" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">←</a></li>
+      <li class="page-item"><a class="page-link rounded-pill px-3" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if live_filter %}&live={{ live_filter.id }}{% endif %}">←</a></li>
       {% endif %}
       {% for num in page_obj.paginator.page_range %}
         {% if page_obj.number == num %}
         <li class="page-item active"><span class="page-link rounded-pill px-3">{{ num }}</span></li>
         {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-        <li class="page-item"><a class="page-link rounded-pill px-3" href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">{{ num }}</a></li>
+        <li class="page-item"><a class="page-link rounded-pill px-3" href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if live_filter %}&live={{ live_filter.id }}{% endif %}">{{ num }}</a></li>
         {% endif %}
       {% endfor %}
       {% if page_obj.has_next %}
-      <li class="page-item"><a class="page-link rounded-pill px-3" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">→</a></li>
+      <li class="page-item"><a class="page-link rounded-pill px-3" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if live_filter %}&live={{ live_filter.id }}{% endif %}">→</a></li>
       {% endif %}
     </ul>
   </nav>

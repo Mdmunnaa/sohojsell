@@ -1,0 +1,96 @@
+{% extends 'store/base.html' %}
+{% load bangla %}
+{% block title %}লাইভে বিক্রি — {{ shop.name }}{% endblock %}
+{% block page_title %}লাইভে বিক্রি{% endblock %}
+
+{% block content %}
+{% include 'store/partials/ledger_styles.html' %}
+<style>
+  .lv-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .lv-step { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: var(--bg2); }
+  .lv-step b { display: flex; align-items: center; gap: 8px; font-size: 14.5px; margin-bottom: 4px; }
+  .lv-step b span { width: 26px; height: 26px; border-radius: 50%; background: #0F172A; color: #fff; display: grid; place-items: center; font-size: 13px; flex-shrink: 0; }
+  .lv-step p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .lv-run { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: #FEF2F2; border: 1px solid #FECACA; border-radius: 18px; padding: 14px 18px; margin-top: 18px; }
+  .lv-run b { font-size: 15px; color: #991B1B; display: flex; align-items: center; gap: 8px; }
+  .lv-run small { display: block; color: #7F1D1D; font-size: 13px; }
+  .lv-run .lg-btn { margin-left: auto; }
+  .lv-chip-live { background: #DC2626; color: #fff; }
+  .lv-lock { text-align: center; padding: 30px 18px; }
+  .lv-lock i { font-size: 34px; color: #94A3B8; }
+  .lv-lock b { display: block; font-size: 17px; margin: 8px 0 4px; }
+  .lv-lock p { color: var(--muted); font-size: 14px; max-width: 520px; margin: 0 auto 14px; }
+</style>
+<div class="lg">
+  <section class="lg-hero">
+    <div class="lg-hero-top">
+      <div>
+        <div class="lg-kicker"><i class="bi bi-broadcast-pin"></i> Facebook, YouTube বা TikTok লাইভ</div>
+        <h1>লাইভে বিক্রি</h1>
+        <p>লাইভে পণ্য দেখানোর সময় কাস্টমার কমেন্টে "নিলাম" না লিখে আপনার দোকানের লিংকে গিয়ে কোড দিয়ে নিজেই অর্ডার করেন। একই পিস দুজন পান না, স্টক নিজে থেকে মেলে।</p>
+      </div>
+      {% if allowed %}<div class="lg-actions"><a class="lg-btn white" href="{% url 'live_new' %}"><i class="bi bi-plus-lg"></i> নতুন লাইভ</a></div>{% endif %}
+    </div>
+  </section>
+
+  {% if not allowed %}
+  <section class="lg-card">
+    <div class="lv-lock">
+      <i class="bi bi-lock-fill"></i>
+      <b>লাইভে বিক্রি Premium আর Platinum প্যাকেজে আছে</b>
+      <p>আপনার এখনকার প্যাকেজে এটা নেই। প্যাকেজ বদলালে সাথে সাথে চালু হবে — আগের সব লাইভ আর অর্ডার যেমন আছে থাকবে।</p>
+      <a class="lg-btn dark" href="{% url 'billing' %}"><i class="bi bi-gem"></i> প্যাকেজ দেখুন</a>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if running %}
+  <div class="lv-run">
+    <div><b><i class="bi bi-broadcast-pin"></i> এখন লাইভ চলছে: {{ running.title }}</b><small>সহকারীর স্ক্রিন থেকে কোন পণ্য দেখাচ্ছেন সেটা বদলান আর অর্ডার দেখুন</small></div>
+    <a class="lg-btn dark" href="{% url 'live_control' running.id %}"><i class="bi bi-phone"></i> সহকারীর স্ক্রিন</a>
+  </div>
+  {% endif %}
+
+  <section class="lg-card">
+    <div class="lg-head"><div><h2><i class="bi bi-list-check"></i> কীভাবে চলে</h2></div></div>
+    <div class="lg-body">
+      <div class="lv-steps">
+        <div class="lv-step"><b><span>১</span> লাইভ বানান</b><p>যে পণ্যগুলো দেখাবেন বেছে নিন। প্রতিটা একটা কোড পায় — ১, ২, ৩…</p></div>
+        <div class="lv-step"><b><span>২</span> লিংকটা দিন</b><p>লাইভের শুরুতে লিংক বা QR দেখান, কমেন্টে পিন করে রাখুন: <span class="num" style="color:var(--ink);font-weight:700;">{{ live_link }}</span></p></div>
+        <div class="lv-step"><b><span>৩</span> পণ্য দেখান</b><p>সহকারী আরেকটা ফোন থেকে "এখন দেখাচ্ছি" চাপেন — কাস্টমারের পাতায় সেই পণ্য উপরে চলে আসে।</p></div>
+        <div class="lv-step"><b><span>৪</span> অর্ডার আসে</b><p>"নিলাম" চাপলে পিসটা কিছুক্ষণ তাঁর জন্য আটকে থাকে। শেষ হলে বাকিরা লাইনে দাঁড়ান, পালা এলে SMS পান।</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lg-card">
+    <div class="lg-head"><div><h2><i class="bi bi-collection-fill"></i> সব লাইভ</h2></div></div>
+    {% if sessions %}
+    <div class="lg-table-wrap" style="margin-top: 8px;">
+      <table class="lg-table stack">
+        <thead><tr><th>লাইভ</th><th>অবস্থা</th><th class="r">পণ্য</th><th class="r">অর্ডার</th><th class="r"></th></tr></thead>
+        <tbody>
+          {% for s in sessions %}
+          <tr>
+            <td class="a"><a class="row-link" href="{% url 'live_control' s.id %}">{{ s.title }}</a><small>{% if s.started_at %}শুরু {{ s.started_at|bn_when }}{% else %}বানানো {{ s.created_at|bn_day }}{% endif %}</small></td>
+            <td class="b">{% if s.status == 'live' %}<span class="lg-chip lv-chip-live"><i class="bi bi-broadcast-pin"></i> চলছে</span>{% elif s.status == 'ended' %}<span class="lg-chip gray">শেষ</span>{% else %}<span class="lg-chip blue">শুরু হয়নি</span>{% endif %}</td>
+            <td class="r num hide-sm">{{ s.item_count|bn }}টা</td>
+            <td class="r num hide-sm">{% if s.order_count %}<a href="{% url 'order_list' %}?live={{ s.id }}">{{ s.order_count|bn }}টা</a>{% else %}০{% endif %}</td>
+            <td class="r d"><div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;">
+              <span class="d-sm-none lg-chip gray">{{ s.item_count|bn }}টা পণ্য · অর্ডার {{ s.order_count|bn }}</span>
+              <a class="lg-btn dark sm" href="{% url 'live_control' s.id %}"><i class="bi bi-phone"></i> খুলুন</a>
+              {% if allowed %}<a class="lg-btn line sm" href="{% url 'live_edit' s.id %}"><i class="bi bi-pencil"></i> বদলান</a>{% endif %}
+              {% if s.order_count %}<a class="lg-btn line sm" href="{% url 'order_list' %}?live={{ s.id }}"><i class="bi bi-bag-check"></i> অর্ডার</a>{% endif %}
+            </div></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="lg-empty"><i class="bi bi-broadcast-pin"></i><b>এখনো কোনো লাইভ নেই</b>পরের লাইভে যে পণ্যগুলো দেখাবেন, সেগুলো দিয়ে একটা বানিয়ে রাখুন
+      {% if allowed %}<div style="margin-top: 14px;"><a class="lg-btn dark" href="{% url 'live_new' %}"><i class="bi bi-plus-lg"></i> প্রথম লাইভ বানান</a></div>{% endif %}</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

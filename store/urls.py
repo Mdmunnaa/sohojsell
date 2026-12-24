@@ -14,6 +14,7 @@ from . import views_sms
 from . import views_ledger
 from . import views_offers
 from . import views_landing
+from . import views_live
 from . import views_marketing
 from . import views_blog, views_facebook, views_guides
 from . import views_dues
@@ -40,7 +41,8 @@ urlpatterns = [
     path('.well-known/security.txt', views.security_txt, name='security_txt'),
     path('sitemap.xml', views.site_sitemap, name='site_sitemap'),
     path('llms.txt', views.site_llms, name='site_llms'),
-    path('internal/cron/daily/', views_cron.cron_daily, name='cron_daily'),   # Cloudflare cron, দিনে একবার
+    path('internal/cron/daily/', views_cron.cron_daily, name='cron_daily'),
+    path('internal/cron/live/', views_cron.cron_live, name='cron_live'),   # Cloudflare cron, ৫ মিনিটে একবার   # Cloudflare cron, দিনে একবার
     # লাইভ ডেমো (পাসওয়ার্ড ছাড়া ডেমো দোকানে ঢোকা)
     path('demo/', views_demo.demo_start, name='demo_start'),
     path('demo/shop/', views_demo.demo_store, name='demo_store'),
@@ -123,6 +125,13 @@ urlpatterns = [
     path('landing/new/', views_landing.landing_edit, name='landing_new'),
     path('landing/<int:page_id>/', views_landing.landing_edit, name='landing_edit'),
     path('landing/<int:page_id>/action/', views_landing.landing_action, name='landing_action'),
+    # লাইভে বিক্রি (store/live.py) — '/live/' না, কারণ দোকানের সাবডোমেইনে কাস্টমারের পাতা /live/
+    path('live-sale/', views_live.live_list, name='live_list'),
+    path('live-sale/new/', views_live.live_edit, name='live_new'),
+    path('live-sale/<int:session_id>/', views_live.live_control, name='live_control'),
+    path('live-sale/<int:session_id>/edit/', views_live.live_edit, name='live_edit'),
+    path('live-sale/<int:session_id>/state/', views_live.live_state, name='live_state'),
+    path('live-sale/<int:session_id>/action/', views_live.live_action, name='live_action'),
     path('offers/', views_offers.coupon_list, name='coupon_list'),
     path('offers/<int:coupon_id>/', views_offers.coupon_action, name='coupon_action'),
     path('orders/abandoned/', views_offers.abandoned_list, name='abandoned_list'),
@@ -234,6 +243,11 @@ urlpatterns = [
     path('shop/<slug:shop_slug>/checkout/', views.storefront_checkout, name='storefront_checkout'),
     path('shop/<slug:shop_slug>/place-order/', views.storefront_place_order, name='storefront_place_order'),
     path('shop/<slug:shop_slug>/l/<str:slug>/', views_landing.storefront_landing, name='storefront_landing'),
+    path('shop/<slug:shop_slug>/live/', views_live.storefront_live, name='storefront_live'),
+    path('shop/<slug:shop_slug>/live/state/', views_live.storefront_live_state, name='storefront_live_state'),
+    path('shop/<slug:shop_slug>/live/claim/', views_live.storefront_live_claim, name='storefront_live_claim'),
+    path('shop/<slug:shop_slug>/live/wait/', views_live.storefront_live_wait, name='storefront_live_wait'),
+    path('shop/<slug:shop_slug>/live/leave/', views_live.storefront_live_leave, name='storefront_live_leave'),
     path('shop/<slug:shop_slug>/coupon/', views.storefront_coupon_check, name='storefront_coupon_check'),
     path('shop/<slug:shop_slug>/checkout-draft/', views.storefront_checkout_draft, name='storefront_checkout_draft'),
     path('shop/<slug:shop_slug>/product/<int:product_id>/review/', views.storefront_review_submit, name='storefront_review'),

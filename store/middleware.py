@@ -126,6 +126,7 @@ SHOP_ONLY_PREFIXES = (
     '/pos/', '/dues/', '/products/', '/categories/', '/barcodes/', '/purchases/', '/suppliers/', '/orders/', '/order/',
     '/online-orders/', '/invoice/', '/courier/', '/offers/', '/reviews/', '/landing/', '/messenger/', '/customers/',
     '/sms/', '/reports/', '/expenses/', '/settings/', '/staff/', '/banners/', '/billing/', '/website/', '/settlement/',
+    '/live-sale/',
 )
 # এগুলো /billing/-এর নিচে হলেও HQ-র কাজ (পেমেন্ট অনুমোদন)
 HQ_PATHS_UNDER_SHOP = ('/billing/approve/', '/billing/reject/')
@@ -160,7 +161,7 @@ class StaffAccessMiddleware:
                     (('/products/', '/categories/', '/barcodes/', '/purchases/', '/suppliers/'),
                      staff.can_manage_products, "প্রোডাক্ট আর স্টক"),
                     (('/orders/', '/order/', '/online-orders/', '/invoice/', '/courier/', '/offers/', '/reviews/',
-                      '/landing/', '/messenger/'),
+                      '/landing/', '/messenger/', '/live-sale/'),
                      staff.can_manage_orders, "অর্ডার"),
                     (('/customers/',), staff.can_manage_customers, "কাস্টমার"),
                     (('/sms/',), staff.can_send_sms, "SMS"),
