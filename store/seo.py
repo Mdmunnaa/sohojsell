@@ -257,6 +257,8 @@ def main_llms_txt(request):
         extras = [products, f"{limits['staff']} staff", 'unlimited orders']
         if limits['custom_domain']:
             extras.append('own domain')
+        if limits.get('live'):
+            extras.append('live selling')
         extras.append({'link': f'a small "Made with {site}" link in the store footer',
                        None: f'no {site} branding on the store website'}[limits['credit']])
         price = f"{int(PLAN_PRICES[key])}/month or {int(PLAN_YEAR_PRICES[key])}/year"
@@ -271,6 +273,26 @@ def main_llms_txt(request):
         'the dashboard locks the next day (only billing and the full data export stay open; staff cannot log in), the '
         'store website stays open 7 more days, and all data is kept 90 days with SMS reminders. Paying at any point in '
         'those 90 days brings everything back as it was.',
+        '',
+        '## Live selling (Facebook, YouTube, TikTok or Instagram Live)',
+        f"Guide (Bangla): {base}{reverse('guide_detail', args=['live-selling'])} · "
+        f"Feature page: {base}{reverse('mk_feature_en', args=['live-selling'])}",
+        '- Premium, Platinum and the 30-day trial; not in Basic. No Facebook Page connection or Meta approval needed — '
+        'customers come from a link or QR code, so it works with any live video platform.',
+        '- The seller picks the products for a live (menu "লাইভে বিক্রি"); each gets a code 1, 2, 3… and the shop gets a '
+        'customer page at yourshop.' + (getattr(settings, 'STORE_BASE_DOMAIN', '') or 'sellpunch.com') + '/live/ '
+        '(pin it in the comments or show the QR on camera).',
+        '- An assistant on a second phone taps "এখন দেখাচ্ছি" (showing now) and that item jumps to the top of every '
+        "customer's page. Customers type the code, press \"নিলাম\" (I want it) and the piece is held for them for 5–20 "
+        'minutes (seller sets it, default 10) while they enter name, mobile and address themselves. Database row locks '
+        'mean a piece is never held for two people; held pieces cannot be bought through the normal website checkout either.',
+        '- Up to 3 pieces held per customer; several held pieces can go in one order with one delivery charge.',
+        '- Sold out: customers join a waiting line with name + mobile. When a hold expires or is released, the first in '
+        'line gets the piece and an SMS with a link (needs the shop\'s automatic SMS on and SMS balance).',
+        '- Orders are normal website orders (note "লাইভ: <title> · কোড <n>"), filterable by live in the orders list, sent '
+        'to Steadfast/Pathao/RedX as usual. With online payment rules the customer must pay within 15 minutes, otherwise '
+        'the order is cancelled after re-checking the gateway and the piece goes to the line.',
+        '- After the seller ends a live, held pieces can still be ordered for 1 hour; no new holds.',
         '',
         '## Offline POS (selling without internet)',
         f"Guide (Bangla): {base}{reverse('guide_detail', args=['pos'])} — section \"নেট না থাকলেও বিক্রি (অফলাইন POS)\".",

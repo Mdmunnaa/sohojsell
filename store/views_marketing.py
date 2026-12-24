@@ -97,6 +97,11 @@ def _cards(pages, kind, lang):
              'description': p[lang]['description']} for p in pages]
 
 
+def _plan_price(key):
+    from .payments import PLAN_PRICES
+    return int(PLAN_PRICES[key])
+
+
 def _min_price():
     from .payments import PLAN_PRICES
     return int(min(PLAN_PRICES.values()))
@@ -144,7 +149,7 @@ def _render(request, lang, template, context, *, path_bn, path_en, title, descri
         'lang': lang, 'ui': UI[lang], 'title': title, 'description': description, 'crumbs': crumbs,
         'mk_seo': {'canonical': canonical, 'url_bn': base + path_bn, 'url_en': base + path_en, 'base': base,
                    'other_url': path_bn if lang == 'en' else path_en, 'ld': _ld(graph)},
-        'home_url': _home_url(lang), 'index_url': _index_url(lang), 'min_price': _min_price(),
+        'home_url': _home_url(lang), 'index_url': _index_url(lang), 'min_price': context.get('min_price') or _min_price(),
         'feature_links': _cards(marketing.features(), 'feature', lang),
         'industry_links': _cards(marketing.INDUSTRIES, 'industry', lang),
         'topic_links': _cards(marketing.TOPICS, 'topic', lang),
@@ -178,6 +183,8 @@ def _page(request, kind, slug, lang):
         'steps': text.get('steps') or ui['steps'],
         'related': _cards([p for p in related if p], 'feature', lang),
         'articles': _articles(slug, lang),
+        # যে ফিচার সব প্যাকেজে নেই (যেমন লাইভে বিক্রি — Premium থেকে): দামের লাইনে সেই প্যাকেজের দাম
+        'min_price': _plan_price(page['min_plan']) if page.get('min_plan') else None,
     }, path_bn=_page_url(kind, slug, 'bn'), path_en=_page_url(kind, slug, 'en'),
         title=text['title'], description=text['description'], crumbs=crumbs, faq=text['faq'])
 

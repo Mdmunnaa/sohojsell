@@ -101,7 +101,7 @@
 </div>
 <script>
 (function () {
-  const selected = {{ selected }}, busy = new Set({{ busy }}), codes = {{ codes }};
+  const selected = {{ selected|safe }}, busy = new Set({{ busy|safe }}), codes = {{ codes|safe }};   // শুধু সংখ্যার JSON (views_live.live_edit)
   const all = document.getElementById('lv-all'), box = document.getElementById('lv-selected');
   const rows = {};
   all.querySelectorAll('.lv-pick').forEach(r => { rows[r.dataset.id] = r; });

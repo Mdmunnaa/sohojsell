@@ -256,6 +256,26 @@
         <div class="phone"><img src="{% static 'landing/landing-phone.webp' %}" srcset="{% img_srcset 'landing/landing-phone.webp' 780 %}" sizes="(max-width: 900px) 36vw, 230px" alt="এক প্রোডাক্টের ল্যান্ডিং পেজ" width="780" height="1688" loading="lazy"></div>
       </div>
     </div>
+
+    <div class="feat">
+      <div class="feat-text">
+        <span class="kicker">লাইভে বিক্রি</span>
+        <h3>Facebook লাইভে কোড দিয়ে অর্ডার — কমেন্ট গোনা ছাড়া</h3>
+        <p>লাইভে পণ্যের কোড বলুন। কাস্টমার দোকানের লিংকে গিয়ে কোড লিখে "নিলাম" চাপেন আর নিজেই নাম-ঠিকানা দিয়ে অর্ডার করেন। Facebook পেজ কানেক্ট লাগে না — YouTube বা TikTok লাইভেও চলে (Premium ও Platinum)।</p>
+        <ul>
+          <li><i class="ic red bi bi-play-circle-fill"></i><span><b>"এখন দেখাচ্ছি"</b> — সহকারী আরেকটা ফোনে এক চাপ দিলে কাস্টমারের পাতায় সেই পণ্য সবার উপরে</span></li>
+          <li><i class="ic green bi bi-lock-fill"></i><span><b>একই পিস দুজন পান না</b> — "নিলাম" চাপলে পিসটা কয়েক মিনিট তাঁর জন্য আটকে থাকে</span></li>
+          <li><i class="ic blue bi bi-people-fill"></i><span><b>শেষ হলে লাইন</b> — কেউ সময়মতো না নিলে পরের জন পান, তাঁর ফোনে SMS যায়</span></li>
+          <li><i class="ic amber bi bi-speedometer2"></i><span><b>সহকারীর স্ক্রিন</b> — কোন পণ্যে কয়টা খালি, কয়টা বিক্রি, লাইনে কতজন, মোট কত টাকা</span></li>
+        </ul>
+        <a href="{% url 'mk_feature' 'live-selling' %}" class="feat-link" style="margin-right:18px">লাইভে বিক্রির বিস্তারিত <i class="bi bi-arrow-right"></i></a>
+        <a href="{% url 'guide_detail' 'live-selling' %}" class="feat-link">ধাপে ধাপে গাইড <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="feat-shot">
+        <div class="frame"><div class="frame-bar"><span></span><span></span><span></span><i>{{ site.store_domain }}/live-sale</i></div><img src="{% static 'landing/live-control.webp' %}" srcset="{% img_srcset 'landing/live-control.webp' 1800 %}" sizes="(max-width: 900px) 92vw, 640px" alt="লাইভে বিক্রি — সহকারীর স্ক্রিনে পণ্যের কোড, অর্ডার আর লাইন" width="1800" height="1125" loading="lazy"></div>
+        <div class="phone"><img src="{% static 'landing/live-phone.webp' %}" srcset="{% img_srcset 'landing/live-phone.webp' 780 %}" sizes="(max-width: 900px) 36vw, 230px" alt="কাস্টমারের লাইভের পাতা — এখন দেখাচ্ছে আর নিলাম বোতাম" width="780" height="1688" loading="lazy"></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -448,7 +468,7 @@
     <div class="faq">
       <details open><summary>কম্পিউটার বা টেকনিক্যাল জ্ঞান না থাকলে চালাতে পারব?</summary><p>হ্যাঁ। পুরো সফটওয়্যার বাংলায়, আর মোবাইল থেকেই সব কাজ করা যায়। প্রোডাক্ট তোলা, অর্ডার দেখা, POS-এ বিল করা — Facebook চালানোর চেয়ে কঠিন কিছু না। আটকে গেলে WhatsApp-এ আমরা আছি।</p></details>
       <details><summary>মোবাইল বা কম্পিউটারের অ্যাপ আছে?</summary><p>হ্যাঁ। এই পাতার <a href="#app" style="color:var(--brand);font-weight:700">অ্যাপ ডাউনলোড</a> থেকে Android, iPhone, iPad, Windows বা Mac-এ {{ site.name }} বসিয়ে নিন — Play Store লাগে না, অ্যাপের জন্য আলাদা টাকাও লাগে না। হোম স্ক্রিনের আইকন থেকে পুরো পর্দায় খোলে, আর নেট না থাকলেও POS-এ বিক্রি চলে। না বসিয়ে ব্রাউজারেও সব করা যায়।</p></details>
-      <details><summary>ফ্রি ট্রায়ালে কী কী পাব?</summary><p>নতুন দোকানে প্রথম {{ trial_days|bn }} দিন Premium-এর সব সুবিধা ফ্রি — ১,০০০টা প্রোডাক্ট, ৩ জন স্টাফ, নিজের ডোমেইন, ওয়েবসাইট, POS, অর্ডার, কুরিয়ার বুকিং, অনলাইন পেমেন্ট আর বাকির খাতা। কার্ড লাগে না। ভালো লাগলে Basic (মাসে ৳৪৯৯) থেকে যেকোনো প্যাকেজ নিন — কিছু নতুন করে বানাতে হয় না।</p></details>
+      <details><summary>ফ্রি ট্রায়ালে কী কী পাব?</summary><p>নতুন দোকানে প্রথম {{ trial_days|bn }} দিন Premium-এর সব সুবিধা ফ্রি — ১,০০০টা প্রোডাক্ট, ৩ জন স্টাফ, নিজের ডোমেইন, ওয়েবসাইট, POS, অর্ডার, কুরিয়ার বুকিং, অনলাইন পেমেন্ট, লাইভে বিক্রি আর বাকির খাতা। কার্ড লাগে না। ভালো লাগলে Basic (মাসে ৳৪৯৯) থেকে যেকোনো প্যাকেজ নিন — কিছু নতুন করে বানাতে হয় না।</p></details>
       <details><summary>অন্য প্ল্যাটফর্মে (Shopify, WooCommerce, Excel) দোকান আছে — সব প্রোডাক্ট আবার লিখতে হবে?</summary><p>না। আগের জায়গা থেকে প্রোডাক্টের ফাইল নামিয়ে <b>সব প্রোডাক্ট → অন্য জায়গা থেকে আনুন</b>-এ তুলুন — Shopify আর WooCommerce-এর export সরাসরি চলে, যেকোনো Excel/CSV-ও (কলামের নাম বাংলা বা ইংরেজি)। ছবি, দাম, আগের দাম, স্টক আর সাইজ-রং আসে; তোলার আগে দেখায় কয়টা আসবে। কাস্টমারের তালিকাও আনা যায়। ধাপে ধাপে: <a href="{% url 'mk_feature' 'move-to-sellpunch' %}" style="color:var(--brand);font-weight:700">অন্য প্ল্যাটফর্ম থেকে আসুন</a>।</p></details>
       <details><summary>নতুন ব্যবসা শুরু করছি — কোথা থেকে শুরু করব?</summary><p>প্রোডাক্ট আর দাম ঠিক করে {{ site.name }}-এ অ্যাকাউন্ট খুলুন — ১ মিনিটে ওয়েবসাইট চালু। প্রোডাক্ট তুলে লিংকটা Facebook পেজ আর WhatsApp-এ দিন; অর্ডার এলে এক ক্লিকে কুরিয়ারে পাঠান। ধাপে ধাপে: <a href="{% url 'mk_industry' 'new-business' %}" style="color:var(--brand);font-weight:700">নতুন ব্যবসা শুরু</a> আর <a href="{% url 'guide_index' %}" style="color:var(--brand);font-weight:700">গাইড সেন্টার</a>।</p></details>
       <details><summary>ডোমেইন বা হোস্টিং কিনতে হবে?</summary><p>না। অ্যাকাউন্ট খুললেই <span class="en">yourshop.{{ site.store_domain }}</span> ঠিকানায় দোকান চালু হয়ে যায়, হোস্টিংয়ের কিছু ভাবতে হয় না। পরে নিজের ডোমেইন (www.yourshop.com) লাগাতে চাইলে Premium বা Platinum প্যাকেজে সেটাও যোগ করা যায় — ডোমেইনটা আপনি যেকোনো ডোমেইন বিক্রেতার কাছ থেকে কিনবেন, তার খরচ আলাদা।</p></details>
@@ -456,6 +476,7 @@
       <details><summary>ওয়েবসাইট কি ইংরেজিতে করা যায়?</summary><p>হ্যাঁ। ওয়েবসাইট → ডিজাইনে <span class="en">English</span> বাছলে কাস্টমার যা দেখে — বাটন, চেকআউট, অর্ডার ট্র্যাকিং, ইনভয়েস, অর্ডারের SMS — সব ইংরেজিতে হয়ে যায়। আপনার ড্যাশবোর্ড বাংলাতেই থাকে। প্রোডাক্টের নাম আর বিবরণ আপনি যে ভাষায় লিখবেন সেভাবেই দেখাবে।</p></details>
       <details><summary>কাস্টমার কীভাবে টাকা দেবে?</summary><p>ক্যাশ অন ডেলিভারি সবচেয়ে বেশি চলে — কুরিয়ার টাকা তুলে আপনাকে দেয়। চাইলে bKash/Nagad/কার্ডে অগ্রিম নেওয়ার নিয়মও চালু করতে পারেন (পুরো টাকা, বা শুধু ডেলিভারি চার্জ অগ্রিম)। অনলাইন পেমেন্ট চলে PayStation গেটওয়ে দিয়ে — আসল লেনদেনে পরীক্ষিত।</p></details>
       <details><summary>কুরিয়ারের সাথে কীভাবে কাজ করে?</summary><p>Steadfast, Pathao বা RedX-এর মার্চেন্ট অ্যাকাউন্টের API key সেটিংসে বসালে অর্ডারের পাশের বাটন থেকে এক ক্লিকে পার্সেল বুক হয়; ট্র্যাকিং কোড নিজে থেকে অর্ডারে বসে যায় আর কাস্টমার ট্র্যাকিং লিংকে দেখতে পারে। তিনটা কুরিয়ারই আসল মার্চেন্ট অ্যাকাউন্টে পার্সেল বুক করে পরীক্ষা করা।</p></details>
+      <details><summary>Facebook লাইভে বিক্রির অর্ডার কীভাবে নেব?</summary><p>লাইভের আগে <b>লাইভে বিক্রি</b>-তে পণ্যগুলো বেছে নিন — প্রতিটা একটা কোড পায়। লাইভে কোড বলুন আর দোকানের লাইভের লিংক কমেন্টে পিন করুন। কাস্টমার লিংকে গিয়ে কোড লিখে "নিলাম" চাপেন, পিসটা কয়েক মিনিট তাঁর জন্য আটকে থাকে, তিনি নিজেই নাম-ঠিকানা দিয়ে অর্ডার করেন — কমেন্ট গুনতে বা ইনবক্সে ঠিকানা চাইতে হয় না। Facebook পেজ কানেক্ট লাগে না। Premium আর Platinum-এ, আর ট্রায়ালে আছে। বিস্তারিত: <a href="{% url 'mk_feature' 'live-selling' %}" style="color:var(--brand);font-weight:700">লাইভে বিক্রি</a>।</p></details>
       <details><summary>SMS-এর খরচ কেমন?</summary><p>প্যাকেজের সাথে SMS-এর টাকা আলাদা — যতটুকু লাগে ততটুকু কিনবেন{% if sms_rate %}, প্রতি SMS ৳{{ sms_rate|floatformat:2|bn }}{% endif %}। অর্ডারের অটো SMS কোনটা যাবে, কোনটা যাবে না — প্রতিটা আলাদা করে চালু/বন্ধ করা যায়, তাই অকারণে খরচ হয় না।</p></details>
       <details><summary>{{ trial_days|bn }} দিন পর কী হবে?</summary><p>ট্রায়াল শেষে পছন্দের প্যাকেজ bKash/Nagad/কার্ডে নিলেই আগের সব ডেটা নিয়ে চলতে থাকবে। না নিলে ড্যাশবোর্ড বন্ধ থাকে, কিন্তু ওয়েবসাইট আরও ৭ দিন চালু থাকে যেন কাস্টমারের অর্ডার হারিয়ে না যায়। কোনো কার্ড আগে থেকে নেওয়া হয় না, তাই নিজে থেকে টাকা কাটার প্রশ্ন নেই। মেয়াদ শেষের পর ৯০ দিন আপনার সব তথ্য রাখা হয় — এর মধ্যে প্যাকেজ নিলে সব আগের মতো, আর যেকোনো সময় সব ডাটা Excel-এ নামাতে পারেন।</p></details>
       <details><summary>আমার ডেটা আর কাস্টমারের তালিকা নিরাপদ?</summary><p>আপনার দোকানের ডেটা শুধু আপনার অ্যাকাউন্ট থেকেই দেখা যায়; স্টাফকে শুধু সেই অংশের পারমিশন দিতে পারেন যেটা তার কাজ। সব পাতা HTTPS-এ চলে। কাস্টমারের তালিকা আর অর্ডার যেকোনো সময় Excel-এ নামিয়ে নিজের কাছে রাখতে পারেন। বিস্তারিত: <a href="{% url 'security' %}" style="color:var(--brand);font-weight:700">নিরাপত্তা ও ডাটা</a>।</p></details>

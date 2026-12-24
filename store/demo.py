@@ -202,6 +202,7 @@ def build():
         _reviews(shop, rng, products, state)
         _coupons(shop, products, state['coupons_used'])
         _landing(shop, products, state)
+        _live(shop, products, state)
         _facebook(shop, rng, products, state)
         _online_money(shop, rng, state)
         _sms_history(shop, state)
@@ -307,10 +308,10 @@ def _shop():
 
 def _wipe_activity(shop):
     """হিসাবের সবকিছু মুছে ফেলা (প্রোডাক্ট, ক্যাটাগরি, ব্যানার থাকে — ওগুলো আলাদাভাবে মেলানো হয়)।"""
-    from .models import (AbandonedCheckout, Coupon, Customer, Expense, LandingPage, Order, PageView, ProductReview,
-                         Purchase, SettlementRequest, ShopPayout, SmsLog, StockMovement, StorefrontOrder,
+    from .models import (AbandonedCheckout, Coupon, Customer, Expense, LandingPage, LiveSession, Order, PageView,
+                         ProductReview, Purchase, SettlementRequest, ShopPayout, SmsLog, StockMovement, StorefrontOrder,
                          StorefrontPayment, Supplier)
-    for model in (SettlementRequest, ShopPayout, StorefrontPayment, StorefrontOrder, Order, Customer, Purchase, Supplier,
+    for model in (LiveSession, SettlementRequest, ShopPayout, StorefrontPayment, StorefrontOrder, Order, Customer, Purchase, Supplier,
                   Expense, Coupon, AbandonedCheckout, LandingPage, SmsLog, PageView, StockMovement):
         model.objects.filter(shop=shop).delete()
     for review in ProductReview.objects.filter(shop=shop).exclude(image=''):
@@ -778,6 +779,45 @@ def _landing(shop, products, state):
     Order.objects.filter(pk__in=[o.pk for o in state['landing_orders']]).update(landing=page)
 
 
+LIVE_TITLE = 'শুক্রবার রাতের নতুন কালেকশন লাইভ'
+LIVE_CODES = ['DEMO-06', 'DEMO-01', 'DEMO-11', 'DEMO-08', 'DEMO-03', 'DEMO-12', 'DEMO-07', 'DEMO-02']
+
+
+def _live(shop, products, state):
+    """
+    চলমান একটা লাইভ (store/live.py) — ডেমোর /live/ পাতা আর সহকারীর স্ক্রিন যেন খালি না দেখায়। আজকের কয়েকটা
+    ওয়েবসাইটের অর্ডার এই লাইভের (কোড দিয়ে কেনা)। আটকানো পিস বা লাইন রাখা হয় না — ওগুলো কয়েক মিনিটে বদলায়।
+    """
+    from . import live
+    from .models import LiveClaim, LiveItem, LiveSession, Order
+    by_code = {p.barcode: p for p in products}
+    picked = [by_code[c] for c in LIVE_CODES if c in by_code]
+    now = timezone.now()
+    landing = {o.pk for o in state['landing_orders']}
+    recent = [o for o in state['orders'] if o.source == 'storefront' and o.pk not in landing
+              and o.status in ('Pending', 'Confirmed') and o.when >= now - timedelta(hours=20)]
+    recent = sorted(recent, key=lambda o: o.when)[-4:]
+    for order in recent:
+        if order.lines[0][0] not in picked:
+            picked.append(order.lines[0][0])
+    session = LiveSession.objects.create(shop=shop, title=LIVE_TITLE, status=LiveSession.LIVE, hold_minutes=10,
+                                         started_at=now - timedelta(minutes=35))
+    items = {}
+    state['live_orders'] = recent
+    for code, product in enumerate(picked, start=1):
+        items[product.pk] = LiveItem.objects.create(session=session, product=product, code=code)
+    LiveSession.objects.filter(pk=session.pk).update(current_item=items[picked[1].pk])
+    for order in recent:
+        product, variant, _price, _qty = order.lines[0]
+        row = LiveClaim.objects.create(
+            session=session, item=items[product.pk], key=-variant.pk if variant else product.pk, token=live.new_token(),
+            secret=live.new_secret(), name=order.customer.name, phone=order.customer.phone, status=LiveClaim.ORDERED,
+            order=order)
+        LiveClaim.objects.filter(pk=row.pk).update(created_at=order.when, updated_at=order.when)
+        note = f'লাইভ: {LIVE_TITLE} · কোড {items[product.pk].code}'
+        Order.objects.filter(pk=order.pk).update(live=session, note=f'{order.note} · {note}' if order.note else note)
+
+
 FB_PAGE_ID = 'demo-page'          # Graph API-তে যায় না (refresh_pages ডেমো বাদ দেয়, webhook-এ এই পেইজ আসে না)
 FB_FAQ = [
     ('সাইজ, size, মাপ', 'টি-শার্ট আর শার্ট M, L, XL; জিন্স কোমর ৩০–৩৪। বুকের বা কোমরের মাপ লিখলে মিলিয়ে দেব।', 64),
@@ -845,7 +885,7 @@ def _facebook(shop, rng, products, state):
 
     # গত ৩০ দিনের ওয়েবসাইটের অর্ডারের একটা অংশ Facebook থেকে আসা (কমেন্টের লিংক, Messenger-এর লিংক, চ্যাটে অর্ডার)
     since = now - timedelta(days=30)
-    landing = {o.pk for o in state['landing_orders']}
+    landing = {o.pk for o in state['landing_orders']} | {o.pk for o in state.get('live_orders', [])}
     recent = [o for o in state['orders'] if o.source == 'storefront' and o.when >= since and o.pk not in landing]
     chat_contacts = contacts[3:]
     for order in recent:

@@ -179,6 +179,26 @@
   "w": 520,
   "h": 1125
  },
+ "live-control": {
+  "w": 1280,
+  "h": 780
+ },
+ "live-control-mobile": {
+  "w": 520,
+  "h": 1125
+ },
+ "live-edit": {
+  "w": 1280,
+  "h": 780
+ },
+ "live-order-mobile": {
+  "w": 520,
+  "h": 1125
+ },
+ "live-public-mobile": {
+  "w": 520,
+  "h": 1125
+ },
  "marketing-abandoned": {
   "w": 1280,
   "h": 780

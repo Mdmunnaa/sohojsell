@@ -110,7 +110,7 @@ FEATURES = [
     {
         'slug': 'facebook-page-website', 'icon': 'bi-facebook', 'image': 'shop-phone', 'image_en': 'shop-phone-en',
         'tall': True,
-        'related': ['online-shop', 'landing-page', 'courier-integration', 'inventory'],
+        'related': ['online-shop', 'landing-page', 'live-selling', 'courier-integration'],
         'bn': {
             'nav': 'ফেসবুক পেজের ওয়েবসাইট',
             'title': 'ফেসবুক পেজের জন্য ওয়েবসাইট — F-commerce সেলারদের অনলাইন শপ',
@@ -753,7 +753,7 @@ FEATURES = [
     {
         'slug': 'landing-page', 'icon': 'bi-file-earmark-richtext', 'image': 'landing-phone', 'image_en': 'landing-phone-en',
         'tall': True,
-        'related': ['facebook-page-website', 'online-shop', 'courier-integration', 'accounting'],
+        'related': ['facebook-page-website', 'live-selling', 'online-shop', 'courier-integration'],
         'bn': {
             'nav': 'ল্যান্ডিং পেজ',
             'title': 'ল্যান্ডিং পেজ বানান — Facebook বিজ্ঞাপনের জন্য এক প্রোডাক্টের পাতা',
@@ -818,6 +818,115 @@ FEATURES = [
                  'To your dashboard like other orders — confirm and send to the courier in one click.'),
                 ('Do I need code?',
                  'No, fill in the form and the page is ready.'),
+            ],
+        },
+    },
+    {
+        'slug': 'live-selling', 'icon': 'bi-broadcast-pin', 'image': 'live-control', 'image_en': 'live-control',
+        'phone': 'live-phone', 'phone_en': 'live-phone-en', 'min_plan': 'Premium',     # Basic-এ নেই (store/plans.py)
+        'related': ['facebook-page-website', 'landing-page', 'courier-integration', 'online-shop'],
+        'bn': {
+            'nav': 'লাইভে বিক্রি',
+            'title': 'Facebook লাইভে বিক্রির সফটওয়্যার — কোড দিয়ে অর্ডার, কমেন্ট ছাড়া',
+            'description': 'Facebook, YouTube বা TikTok লাইভে কাস্টমার পণ্যের কোড লিখে নিজেই অর্ডার করেন। একই পিস দুজন পান না, '
+                           'পিস শেষ হলে লাইন আর SMS। পেজ কানেক্ট লাগে না, ৩০ দিন ফ্রি।',
+            'h1': 'Facebook <em>লাইভে বিক্রি</em> — কমেন্ট গুনে অর্ডার লেখা ছাড়া',
+            'lead': 'লাইভে পণ্যের কোড বলুন। কাস্টমার আপনার দোকানের লিংকে গিয়ে কোড লিখে "নিলাম" চাপেন, তারপর নিজেই নাম-ঠিকানা '
+                    'দিয়ে অর্ডার করেন। কে আগে চাইলেন, কোন পিস কার, স্টকে কয়টা বাকি — সব নিজে থেকে মেলে।',
+            'points': [
+                ('bi-broadcast-pin', 'যেকোনো লাইভে চলে',
+                 'Facebook, YouTube, TikTok বা Instagram — লিংকটা কমেন্টে পিন করুন বা ক্যামেরায় QR দেখান। Facebook পেজ '
+                 'কানেক্ট বা Meta-র কোনো অনুমতি লাগে না।'),
+                ('bi-play-circle-fill', '"এখন দেখাচ্ছি" এক চাপে',
+                 'সহকারী আরেকটা ফোন থেকে পণ্যে চাপ দিলে কাস্টমারের পাতায় সেই পণ্য সবার উপরে চলে আসে — ছবি, দাম, সাইজ আর '
+                 'কয়টা খালি।'),
+                ('bi-lock-fill', 'একই পিস দুজন পান না',
+                 '"নিলাম" চাপলে পিসটা কয়েক মিনিট (৫ থেকে ২০, আপনি ঠিক করবেন) তাঁর জন্য আটকে থাকে। একই সেকেন্ডে অনেকে '
+                 'চাপলেও স্টকের বেশি কেউ পান না।'),
+                ('bi-people-fill', 'শেষ হলে লাইন, পালা এলে SMS',
+                 'পিস শেষ হলে বাকিরা লাইনে দাঁড়ান। কেউ সময়মতো অর্ডার না করলে বা ছেড়ে দিলে পিসটা লাইনের প্রথমজনের — '
+                 'তাঁর ফোনে লিংকসহ SMS যায়।'),
+                ('bi-bag-check-fill', 'কাস্টমার নিজেই অর্ডার করেন',
+                 'নাম, মোবাইল, ঠিকানা আর ডেলিভারি এলাকা কাস্টমার নিজে লেখেন — ইনবক্সে একে একে জিজ্ঞেস করতে হয় না। কয়েকটা '
+                 'পিস নিলে এক অর্ডারে সব, ডেলিভারি চার্জ একবার।'),
+                ('bi-credit-card', 'অগ্রিম টাকার নিয়ম',
+                 'ক্যাশ অন ডেলিভারি, ডেলিভারি চার্জ আগে বা পুরো টাকা bKash/Nagad-এ — লাইভের জন্য আলাদা নিয়মও দেওয়া যায়। '
+                 '১৫ মিনিটে টাকা না এলে অর্ডার বাতিল হয়ে পিস আবার খোলে।'),
+                ('bi-speedometer2', 'সহকারীর স্ক্রিনে সব হিসাব',
+                 'প্রতিটা পণ্যে কয়টা খালি, আটকানো, বিক্রি আর লাইনে কতজন; মোট অর্ডার আর টাকা; কে এইমাত্র কী নিলেন — '
+                 'লাইভ চলতে চলতেই।'),
+                ('bi-truck', 'অর্ডার সাধারণ তালিকায়',
+                 'লাইভের অর্ডার বাকি অর্ডারের সাথেই আসে, লাইভ দিয়ে আলাদা করেও দেখা যায়। কনফার্ম করে এক ক্লিকে Steadfast, '
+                 'Pathao বা RedX-এ।'),
+            ],
+            'faq': [
+                ('Facebook লাইভের কমেন্ট থেকে অর্ডার নেওয়ার ঝামেলা কীভাবে কমে?',
+                 'কমেন্ট গুনতে হয় না। কাস্টমার লিংকে গিয়ে কোড লিখে "নিলাম" চাপেন — কে আগে চাপলেন সফটওয়্যার জানে, পিসটা '
+                 'তাঁর জন্য আটকায়, আর তিনি নিজে নাম-ঠিকানা দিয়ে অর্ডার করেন। অর্ডার আসে আপনার ড্যাশবোর্ডে।'),
+                ('Facebook পেজ কানেক্ট করতে হবে?',
+                 'না। কাস্টমার আপনার দেওয়া লিংক বা QR থেকে দোকানের লাইভের পাতায় আসেন, তাই Facebook, YouTube, TikTok — '
+                 'যেকোনো লাইভে একইভাবে চলে।'),
+                ('একই পিস দুজনের কাছে বিক্রি হয়ে যাবে না তো?',
+                 'না। যতগুলো পিস খালি, ঠিক ততজনই "নিলাম" চেপে পান — একসাথে চাপলেও। বাকিরা লাইনে দাঁড়ান, কেউ ছেড়ে দিলে '
+                 'পালা পান।'),
+                ('কোন প্যাকেজে লাইভে বিক্রি আছে?',
+                 'Premium (মাসে ৯৯৯ টাকা) আর Platinum-এ, আর শুরুর ৩০ দিনের ফ্রি ট্রায়ালে। Basic-এ নেই।'),
+                ('লাইভে বিক্রি করতে কী কী লাগে?',
+                 'লাইভ করার একটা ফোন, আর সহকারীর জন্য আরেকটা ফোন বা কম্পিউটার — যেখান থেকে "এখন দেখাচ্ছি" চাপবেন আর '
+                 'অর্ডার দেখবেন। অ্যাপ ইনস্টল লাগে না।'),
+            ],
+        },
+        'en': {
+            'nav': 'Live selling',
+            'title': 'Facebook Live Selling Software in Bangladesh — Orders by Code',
+            'description': 'Sell on Facebook, YouTube or TikTok Live: customers type the item code and order themselves. '
+                           'No double-selling, a waiting line with SMS. 30 days free.',
+            'h1': '<em>Live selling</em> on Facebook — without counting comments',
+            'lead': 'Say the item code on your live. Customers open your shop link, type the code, press "I want it" and place '
+                    'the order themselves with name and address. Who asked first, which piece is whose and what is left in '
+                    'stock all sort themselves out.',
+            'points': [
+                ('bi-broadcast-pin', 'Works with any live',
+                 'Facebook, YouTube, TikTok or Instagram — pin the link in the comments or show the QR code on camera. No '
+                 'Facebook Page connection or Meta approval needed.'),
+                ('bi-play-circle-fill', '"Showing now" in one tap',
+                 'An assistant taps the item on a second phone and it jumps to the top of every customer\'s page — photo, '
+                 'price, sizes and how many are left.'),
+                ('bi-lock-fill', 'No piece sold twice',
+                 'Pressing "I want it" holds the piece for that customer for a few minutes (5 to 20, your choice). Even when '
+                 'many press at the same second, nobody gets more than the stock.'),
+                ('bi-people-fill', 'A waiting line with SMS',
+                 'When pieces run out, others join a line. If someone does not order in time or lets it go, the first in line '
+                 'gets it and an SMS with a link.'),
+                ('bi-bag-check-fill', 'Customers place the order',
+                 'Name, mobile, address and delivery area are typed by the customer — no asking one by one in the inbox. '
+                 'Several pieces go in one order with one delivery charge.'),
+                ('bi-credit-card', 'Advance payment rules',
+                 'Cash on delivery, delivery charge first or full payment by bKash/Nagad — a live can have its own rule. '
+                 'If payment does not arrive in 15 minutes, the order is cancelled and the piece opens again.'),
+                ('bi-speedometer2', 'Everything on the assistant\'s screen',
+                 'Available, held, sold and waiting for every item; total orders and taka; who just took what — while the '
+                 'live is running.'),
+                ('bi-truck', 'Orders in your normal list',
+                 'Live orders arrive with the rest and can be filtered by live. Confirm and book Steadfast, Pathao or RedX '
+                 'in one click.'),
+            ],
+            'faq': [
+                ('How does this cut the work of taking orders from live comments?',
+                 'You do not count comments. Customers open the link, type the code and press "I want it" — SellPunch knows '
+                 'who pressed first, holds the piece for them, and they enter their own name and address. The order lands in '
+                 'your dashboard.'),
+                ('Do I need to connect my Facebook Page?',
+                 'No. Customers come to your shop\'s live page from the link or QR code you share, so it works the same on '
+                 'Facebook, YouTube or TikTok.'),
+                ('Can the same piece be sold to two people?',
+                 'No. Exactly as many people as there are pieces get them, even if they press at once. Others join the line '
+                 'and get their turn if someone lets go.'),
+                ('Which plans include live selling?',
+                 'Premium (BDT 999 a month) and Platinum, and the 30-day free trial. It is not in Basic.'),
+                ('What do I need to sell live?',
+                 'A phone to go live from, and a second phone or computer for an assistant to tap "showing now" and watch '
+                 'orders. No app to install.'),
             ],
         },
     },
@@ -1011,7 +1120,7 @@ INDUSTRIES = [
     },
     {
         'slug': 'clothing', 'icon': 'bi-handbag-fill', 'image': 'design-bold', 'image_en': 'design-bold-en', 'image_w': 1200,
-        'related': ['online-shop', 'inventory', 'facebook-page-website', 'courier-integration'],
+        'related': ['online-shop', 'live-selling', 'facebook-page-website', 'inventory'],
         'bn': {
             'nav': 'পোশাক ও ফ্যাশন',
             'title': 'পোশাকের দোকানের ওয়েবসাইট আর POS — সাইজ-রং ধরে স্টক',
@@ -1067,7 +1176,7 @@ INDUSTRIES = [
     },
     {
         'slug': 'cosmetics', 'icon': 'bi-droplet-half', 'image': 'design-soft', 'image_en': 'design-soft-en', 'image_w': 1200,
-        'related': ['online-shop', 'landing-page', 'facebook-page-website', 'courier-integration'],
+        'related': ['online-shop', 'live-selling', 'landing-page', 'facebook-page-website'],
         'bn': {
             'nav': 'কসমেটিকস ও স্কিনকেয়ার',
             'title': 'কসমেটিকস ও স্কিনকেয়ার শপের ওয়েবসাইট — অরিজিনাল প্রোডাক্টে বিশ্বাস',
@@ -1295,7 +1404,7 @@ INDUSTRIES = [
     {
         'slug': 'home-business', 'icon': 'bi-house-heart-fill', 'image': 'shop-phone', 'image_en': 'shop-phone-en',
         'tall': True,
-        'related': ['facebook-page-website', 'online-shop', 'courier-integration', 'accounting'],
+        'related': ['facebook-page-website', 'online-shop', 'live-selling', 'courier-integration'],
         'bn': {
             'nav': 'ঘরে বসে ব্যবসা',
             'title': 'ঘরে বসে অনলাইন ব্যবসা — হোমমেড খাবার, হস্তশিল্পের ওয়েবসাইট',

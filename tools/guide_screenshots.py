@@ -56,6 +56,7 @@ pos_order = Order.objects.filter(shop=shop, source='pos', status='Delivered').or
 due = (Order.objects.filter(shop=shop, source='pos', advance_paid__lt=F('total_amount'))
        .exclude(customer__phone='00000000000').order_by('-id').first())
 landing = shop.landing_pages.order_by('id').first()
+live = shop.live_sessions.order_by('-id').first()
 # "অন্য প্ল্যাটফর্ম থেকে আসা" গাইডের জন্য নমুনা ফাইল — Shopify, অচেনা কলামের Excel, শেষ হওয়া কাজ, কাস্টমার
 from store.models import ImportJob
 ImportJob.objects.filter(shop=shop).delete()
@@ -112,7 +113,7 @@ print(json.dumps({
     'track_order': track.id, 'track_phone': track.customer.phone, 'pos_order': pos_order.id,
     'due_phone': due.customer.phone if due else '', 'landing': landing.id, 'landing_slug': landing.slug,
     'design': shop.storefront_design, 'import_preview': preview.id, 'import_mapping': mapping_job.id,
-    'import_done': done.id, 'import_customers': customers.id,
+    'import_done': done.id, 'import_customers': customers.id, 'live': live.id if live else 0,
 }))
 '''
 

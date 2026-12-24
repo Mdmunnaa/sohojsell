@@ -23,7 +23,7 @@ from markdown.extensions.toc import slugify_unicode
 GUIDES_DIR = Path(__file__).resolve().parent / 'guide_content'
 SHOTS_MANIFEST = GUIDES_DIR / 'shots.json'
 SHOT_STATIC_DIR = 'guides'           # store/static/guides/<id>.webp
-GUIDES_UPDATED = '2026-12-01'        # গাইড বড় করে বদলালে এই তারিখ বদলান (structured data-র dateModified)
+GUIDES_UPDATED = '2026-12-24'        # গাইড বড় করে বদলালে এই তারিখ বদলান (structured data-র dateModified)
 FAQ_HEADING = 'প্রশ্ন ও উত্তর'
 
 # ক্রমটাই গাইড সেন্টারের ক্রম। title/summary .md-র meta থেকে আসে।
@@ -38,6 +38,7 @@ GUIDE_REGISTRY = [
     {'slug': 'pos', 'category': 'বিক্রি ও অর্ডার', 'icon': 'bi-shop', 'file': 'pos.md'},
     {'slug': 'orders', 'category': 'বিক্রি ও অর্ডার', 'icon': 'bi-receipt', 'file': 'orders.md'},
     {'slug': 'courier', 'category': 'বিক্রি ও অর্ডার', 'icon': 'bi-truck', 'file': 'courier.md'},
+    {'slug': 'live-selling', 'category': 'বিক্রি ও অর্ডার', 'icon': 'bi-broadcast-pin', 'file': 'live-selling.md'},
     {'slug': 'website', 'category': 'ওয়েবসাইট', 'icon': 'bi-globe2', 'file': 'website.md'},
     {'slug': 'online-payment', 'category': 'ওয়েবসাইট', 'icon': 'bi-credit-card', 'file': 'online-payment.md'},
     {'slug': 'custom-domain', 'category': 'ওয়েবসাইট', 'icon': 'bi-link-45deg', 'file': 'custom-domain.md'},
@@ -81,6 +82,7 @@ PAGE_GUIDES = [
     ('/reviews/', None, 'marketing'),
     ('/sms/', None, 'marketing'),
     ('/landing/', None, 'landing-page'),
+    ('/live-sale/', None, 'live-selling'),
     ('/facebook/', None, 'facebook-automation'),
     ('/messenger/', None, 'facebook-automation'),
     ('/customers/', None, 'customers-due'),

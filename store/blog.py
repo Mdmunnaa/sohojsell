@@ -26,6 +26,8 @@ FAQ_HEADING = {'bn': 'প্রশ্ন ও উত্তর', 'en': 'Frequently
 
 # ক্রমটাই ব্লগের তালিকার ক্রম। features = যে ফিচার, ব্যবসার ধরন বা খোঁজার পাতায় (slug, store/marketing.py) এই লেখার লিংক দেখাবে।
 POSTS = [
+    {'slug': 'facebook-live-sell', 'icon': 'bi-broadcast-pin', 'date': '2026-12-24', 'updated': '2026-12-24',
+     'features': ['live-selling', 'clothing', 'cosmetics', 'facebook-page-website', 'home-business']},
     {'slug': 'ecommerce-website-price-bangladesh', 'icon': 'bi-cash-stack', 'date': '2026-12-02', 'updated': '2026-12-15',
      'features': ['online-shop', 'facebook-page-website', 'new-business', 'website-500-taka']},
     {'slug': 'free-ecommerce-website', 'icon': 'bi-gift', 'date': '2026-12-02', 'updated': '2026-12-15',

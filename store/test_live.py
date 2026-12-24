@@ -110,6 +110,10 @@ class LivePlanAndSetupTests(LiveBase, TestCase):
             'title': 'Eid live', 'hold': '10', 'products': f'{self.saree.id},{self.tee.id}'})
         codes = dict(session.items.values_list('product_id', 'code'))
         self.assertEqual(codes, {self.saree.id: 2, self.tee.id: 3})
+        # বদলানোর পাতায় আগের পণ্য আর কোড JS-এ ঠিকঠাক (HTML-এ escape হয়ে স্ক্রিপ্ট ভাঙে না)
+        html = self.seller.get(reverse('live_edit', args=[session.id])).content.decode()
+        self.assertIn(f'codes = {{"{self.saree.id}": 2, "{self.tee.id}": 3}}', html)
+        self.assertIn(f'const selected = [{self.saree.id}, {self.tee.id}]', html)
 
     def test_empty_or_bad_live_is_not_saved(self):
         self.make()
@@ -483,3 +487,36 @@ class LiveConcurrencyTests(LiveBase, TransactionTestCase):
             t.join(timeout=30)
         self.assertEqual(sorted(results), ['no'] * 6 + ['ok'] * 2)
         self.assertEqual(LiveClaim.objects.filter(status=LiveClaim.HELD).count(), 2)
+
+
+class LiveSeoTests(TestCase):
+    """গাইড, ফিচারের পাতা, হোমপেজ, sitemap আর llms.txt-এ লাইভে বিক্রি।"""
+
+    def test_guide_feature_page_homepage_sitemap_and_llms(self):
+        guide = self.client.get(reverse('guide_detail', args=['live-selling']))
+        self.assertEqual(guide.status_code, 200)
+        html = guide.content.decode()
+        for shot in ('live-edit', 'live-control', 'live-public-mobile', 'live-order-mobile'):
+            self.assertIn(f'guides/{shot}', html)                       # ছবিগুলো আছে (না থাকলে লাইন বাদ যায়)
+        self.assertIn('FAQPage', html)
+        self.assertIn(reverse('guide_detail', args=['live-selling']), self.client.get(reverse('guide_index')).content.decode())
+        for name in ('mk_feature', 'mk_feature_en'):
+            page = self.client.get(reverse(name, args=['live-selling']))
+            self.assertEqual(page.status_code, 200, name)
+            self.assertIn('landing/live-control', page.content.decode())
+            self.assertRegex(page.content.decode(), r'class="mk-price">[^<]*<b>(৯৯৯|999)</b>')      # Premium-এর দাম, Basic-এর না
+        home = self.client.get('/').content.decode()
+        self.assertIn('href="/features/live-selling/"', home)
+        self.assertIn('href="/guide/live-selling/"', home)
+        self.assertIn('href="/en/features/live-selling/"', self.client.get(reverse('landing_page_en')).content.decode())
+        self.assertIn('href="/features/live-selling/"', self.client.get('/for/clothing/').content.decode())
+        sitemap = self.client.get('/sitemap.xml').content.decode()
+        for path in ('/features/live-selling/', '/en/features/live-selling/', '/guide/live-selling/'):
+            self.assertIn(f'<loc>http://testserver{path}</loc>', sitemap)
+        llms = self.client.get('/llms.txt').content.decode()
+        self.assertIn('## Live selling', llms)
+        self.assertIn('not in Basic', llms)
+
+    def test_dashboard_ai_help_points_to_the_guide(self):
+        from . import guides
+        self.assertEqual(guides.guide_for_page('/live-sale/3/')['slug'], 'live-selling')
