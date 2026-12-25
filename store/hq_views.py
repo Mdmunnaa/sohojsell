@@ -178,7 +178,7 @@ def shop_detail(request, shop_id):
         v=Sum('amount'))['v'] or Decimal('0')
     return render(request, 'store/hq/shop_detail.html', {
         'active': 'shops', 'shop': shop, 'owner': shop.user, 'status': hq.shop_status(shop, day),
-        'domain_auto': domains.cloudflare_ready(),
+        'domain_auto': domains.automatic(),
         'end': end, 'days_left': (end - day).days if end else None,
         'days_over': (day - end).days if end and end < day else 0,
         'plan_now': plan_label(shop), 'is_locked': is_expired(shop, day),

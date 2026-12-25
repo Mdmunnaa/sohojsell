@@ -13,8 +13,11 @@
  *   ঠিকানাগুলো Django-তে না পাঠিয়ে সরাসরি নিজের জায়গায় যায়।
  * - মূল ঠিকানা একটাই (PRIMARY_HOST): www.sellpunch.com আর cf.sellpunch.com সেখানে পাঠিয়ে দেয় (Google-এ দুই কপি না)।
  * - কন্টেইনারের সাথে সংযোগ হঠাৎ কেটে গেলে পাতা খোলার অনুরোধ নিজে আবার পাঠায়, বাকিগুলোয় বাংলায় বুঝিয়ে বলে (src/retry.ts)।
+ * - সেলারের নিজের ডোমেইন Lightsail-এর Caddy হয়ে এলে (Secret DOMAIN_PROXY_SECRET মিললে) ঠিকানা বদলে সেই ডোমেইনের
+ *   রিকোয়েস্ট হিসেবে কন্টেইনারে পাঠায় (src/edge.ts, ../deploy/edge/)।
  */
 import { Container, getContainer, type StopParams } from '@cloudflare/containers';
+import { EDGE_MARK_HEADER, readEdge } from './edge';
 import { sendWithRetry } from './retry';
 
 // Env টাইপ wrangler.jsonc থেকে বানানো (npm run types → worker-configuration.d.ts)
@@ -90,6 +93,53 @@ async function app(env: Env) {
 	return getContainer(env.APP, `main-${await stampOf(env)}`);
 }
 
+/**
+ * রিকোয়েস্ট কন্টেইনারে। edgeHost থাকলে (Lightsail-এর Caddy থেকে) ঠিকানাটা কাস্টমারের ডোমেইনের —
+ * https://www.rahimfashion.com/... — তাই Django সেই দোকানটাই খোলে; উত্তরে X-SP-Edge: 1 বসে।
+ */
+async function toContainer(
+	request: Request,
+	env: Env,
+	ctx: ExecutionContext,
+	headers: Headers,
+	url: URL,
+	edgeHost: string | null,
+	clientIp: string | null,
+): Promise<Response> {
+	const target = new URL(url);
+	if (edgeHost) {
+		target.protocol = 'https:';
+		target.hostname = edgeHost;
+		target.port = '';
+		headers.set('Host', edgeHost);
+	}
+	// Django যেন বোঝে রিকোয়েস্ট https আর কাস্টমারের আসল IP কোনটা
+	headers.set('X-Forwarded-Proto', target.protocol.replace(':', ''));
+	headers.set('X-Forwarded-Host', target.host);
+	const ip = clientIp || request.headers.get('CF-Connecting-IP');
+	if (ip) headers.set('X-Forwarded-For', ip);
+	const base = new Request(request, { headers });
+	const forwarded = edgeHost ? new Request(target.toString(), base) : base;
+
+	// /static/ (CSS, JS, লোগো): নামেই সংস্করণ থাকে, তাই Cloudflare-এর cache থেকে দেওয়া নিরাপদ
+	const cacheable = request.method === 'GET' && url.pathname.startsWith('/static/');
+	if (cacheable) {
+		const cached = await caches.default.match(request);
+		if (cached) return cached;
+	}
+
+	// প্রতিবার নতুন stub — Durable Object নিজে নতুন করে চালু হলে (deploy) পুরনো stub আর কাজ করে না
+	const response = await sendWithRetry(async (req) => (await app(env)).fetch(req), forwarded);
+
+	if (cacheable && response.status === 200) {
+		ctx.waitUntil(caches.default.put(request, response.clone()));
+	}
+	if (!edgeHost) return response;
+	const marked = new Response(response.body, response);
+	marked.headers.set(EDGE_MARK_HEADER, '1');
+	return marked;
+}
+
 export default {
 	async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
 		const url = new URL(request.url);
@@ -98,6 +148,12 @@ export default {
 
 		// ছবির ডোমেইন ইত্যাদি: Worker থেকে একই zone-এর ঠিকানায় fetch সরাসরি আসল জায়গায় যায় (এই Worker-এ ফেরে না)
 		if (passThroughHosts(vars).has(host)) return fetch(request);
+
+		// কন্টেইনারে যাবে এই হেডারগুলো। Lightsail-এর Caddy থেকে এলে (চাবি মিললে) edge = কাস্টমারের ডোমেইন আর IP;
+		// চাবির হেডারগুলো যেকোনো অবস্থায় এখানেই মুছে যায় (src/edge.ts)
+		const headers = new Headers(request.headers);
+		const edge = await readEdge(headers, vars.DOMAIN_PROXY_SECRET);
+		if (edge) return toContainer(request, env, ctx, headers, url, edge.host, edge.clientIp);
 
 		// http:// → https:// (একই ঠিকানা)। নইলে Google http আর https দুটোকে আলাদা পাতা ধরে "Duplicate" দেখায়
 		const primary = typeof vars.PRIMARY_HOST === 'string' ? hostOf(vars.PRIMARY_HOST) : '';
@@ -113,28 +169,7 @@ export default {
 			return Response.redirect(target, request.method === 'GET' || request.method === 'HEAD' ? 301 : 308);
 		}
 
-		// Django যেন বোঝে রিকোয়েস্ট https আর কাস্টমারের আসল IP কোনটা
-		const headers = new Headers(request.headers);
-		headers.set('X-Forwarded-Proto', url.protocol.replace(':', ''));
-		headers.set('X-Forwarded-Host', url.host);
-		const ip = request.headers.get('CF-Connecting-IP');
-		if (ip) headers.set('X-Forwarded-For', ip);
-		const forwarded = new Request(request, { headers });
-
-		// /static/ (CSS, JS, লোগো): নামেই সংস্করণ থাকে, তাই Cloudflare-এর cache থেকে দেওয়া নিরাপদ
-		const cacheable = request.method === 'GET' && url.pathname.startsWith('/static/');
-		if (cacheable) {
-			const cached = await caches.default.match(request);
-			if (cached) return cached;
-		}
-
-		// প্রতিবার নতুন stub — Durable Object নিজে নতুন করে চালু হলে (deploy) পুরনো stub আর কাজ করে না
-		const response = await sendWithRetry(async (req) => (await app(env)).fetch(req), forwarded);
-
-		if (cacheable && response.status === 200) {
-			ctx.waitUntil(caches.default.put(request, response.clone()));
-		}
-		return response;
+		return toContainer(request, env, ctx, headers, url, null, request.headers.get('CF-Connecting-IP'));
 	},
 
 	async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {

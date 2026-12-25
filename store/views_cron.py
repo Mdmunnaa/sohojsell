@@ -7,9 +7,9 @@ import hmac
 import logging
 
 from django.conf import settings
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +18,20 @@ def _check_secret(request):
     secret = getattr(settings, 'CRON_SECRET', '')
     if not secret or not hmac.compare_digest(secret.encode(), request.headers.get('X-Cron-Secret', '').encode()):
         raise Http404
+
+
+@require_GET
+def domain_ask(request):
+    """
+    Lightsail-এর Caddy (deploy/edge/Caddyfile, on_demand_tls → ask) নতুন ডোমেইনের SSL আনার আগে জিজ্ঞেস করে:
+    ?key=<DOMAIN_PROXY_SECRET>&domain=www.rahim.com — কোনো দোকানের হলে 200, নইলে 404 (store/domains.py: edge_allows)।
+    """
+    from . import domains
+    allowed = domains.edge_allows(request.GET.get('key', ''), request.GET.get('domain', ''))
+    response = HttpResponse('ok' if allowed else 'no', status=200 if allowed else 404,
+                            content_type='text/plain; charset=utf-8')
+    response['Cache-Control'] = 'no-store'
+    return response
 
 
 @csrf_exempt

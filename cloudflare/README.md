@@ -46,7 +46,7 @@
    | `DATABASE_URL` | `SUPPORT_PHONE`, `SUPPORT_EMAIL`, `SUPPORT_WHATSAPP`, `ADMIN_ALERT_PHONE` |
    | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_DOMAIN` | `BUSINESS_LEGAL_NAME`, `BUSINESS_ADDRESS`, `SITE_NAME`, `SITE_NAME_BN` |
    | `STORE_BASE_DOMAIN` (= `sellpunch.com`), `SITE_URL` (= `https://sellpunch.com`) | `PAYSTATION_MERCHANT_ID`, `PAYSTATION_PASSWORD`, `PAYSTATION_ENVIRONMENT`, `PAYSTATION_TEST_SHOPS`, `STOREFRONT_PAYMENT_FEE_PERCENT` |
-   | `SMS_GATEWAY_CLIENT_ID`, `SMS_GATEWAY_API_KEY` | `STEADFAST_BASE_URL`, `PATHAO_BASE_URL`, `REDX_BASE_URL`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ZONE_ID`, `CUSTOM_DOMAIN_TARGET` |
+   | `SMS_GATEWAY_CLIENT_ID`, `SMS_GATEWAY_API_KEY` | `STEADFAST_BASE_URL`, `PATHAO_BASE_URL`, `REDX_BASE_URL`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ZONE_ID`, `CUSTOM_DOMAIN_TARGET`, `DOMAIN_PROXY_SECRET` |
 
    **নতুন একটা:** `CRON_SECRET` = যেকোনো ৪০ অক্ষরের এলোমেলো লেখা (পাসওয়ার্ড জেনারেটর দিয়ে বানান)। এটা দিয়ে রোজ বাকির অটো-তাগাদা চলে।
 
@@ -179,6 +179,10 @@ Free প্ল্যানের zone-এও চলে, আলাদা কর�
 হোস্টনেমটা Active দেখাবে।
 
 টোকেন না দিলে (লোকাল/Render) পুরনো নিয়মে চলে: DNS মিললে HQ-তে "চালুর অপেক্ষায়" দেখায়, মালিক হাতে SSL বসিয়ে "চালু" চাপেন।
+
+**Cloudflare for SaaS না পেলে — AWS Lightsail:** একই কাজ একটা ছোট Caddy সার্ভার দিয়ে (`../deploy/edge/README.md`)।
+Worker-এ Secret `DOMAIN_PROXY_SECRET` দিলেই Worker সেই সার্ভারের রিকোয়েস্ট মানে (`src/edge.ts`) আর Django সেই পথে চলে;
+তখন `shops`-এর রেকর্ড উপরের `AAAA 100::`-এর বদলে Lightsail-এর IP-তে `A`, DNS only। সেলারদের কিছু বদলাতে হয় না।
 
 ## লোকালি পরীক্ষা
 

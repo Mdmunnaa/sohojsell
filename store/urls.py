@@ -42,7 +42,8 @@ urlpatterns = [
     path('sitemap.xml', views.site_sitemap, name='site_sitemap'),
     path('llms.txt', views.site_llms, name='site_llms'),
     path('internal/cron/daily/', views_cron.cron_daily, name='cron_daily'),
-    path('internal/cron/live/', views_cron.cron_live, name='cron_live'),   # Cloudflare cron, ৫ মিনিটে একবার   # Cloudflare cron, দিনে একবার
+    path('internal/cron/live/', views_cron.cron_live, name='cron_live'),   # Cloudflare cron, ৫ মিনিটে একবার
+    path('internal/domains/ask/', views_cron.domain_ask, name='domain_ask'),   # Lightsail-এর Caddy: SSL আনার আগে
     # লাইভ ডেমো (পাসওয়ার্ড ছাড়া ডেমো দোকানে ঢোকা)
     path('demo/', views_demo.demo_start, name='demo_start'),
     path('demo/shop/', views_demo.demo_store, name='demo_store'),

@@ -1,21 +1,34 @@
 """
 নিজের ডোমেইন (যেমন www.rahimfashion.com) দোকানের ওয়েবসাইটে লাগানো।
 
-দুইভাবে চলে:
+তিনভাবে চলে (mode()):
+- Lightsail-এর Caddy ("proxy" — DOMAIN_PROXY_SECRET দেওয়া থাকলে, deploy/edge/README.md):
+  সেলারের ডোমেইন → shops.sellpunch.com (DNS only, Lightsail-এর IP) → Caddy নিজে SSL আনে (Let's Encrypt) →
+  https://sellpunch.com-এর Worker → কন্টেইনার। SSL আনার আগে Caddy জিজ্ঞেস করে ডোমেইনটা কোনো দোকানের কিনা
+  (/internal/domains/ask/ — edge_allows)। "যাচাই করুন" DNS-এর IP মিলিয়ে নিজেই https-এ ঢুকে দেখে; ঢুকতে পারলেই চালু।
+  খালি ডোমেইনে (rahim.com) CNAME হয় না, তাই সেখানে সরাসরি IP-র A রেকর্ড (edge_ip)।
 - Cloudflare for SaaS (CLOUDFLARE_API_TOKEN + CLOUDFLARE_ZONE_ID দেওয়া থাকলে — আসল সাইট):
   সেলার ডোমেইন সেভ করলেই সেটা Cloudflare-এ "custom hostname" হিসেবে যোগ হয়। সেলার DNS-এ CNAME দিলে Cloudflare
   নিজে মিলিয়ে দেখে আর SSL বসায়; আমরা API থেকে অবস্থা পড়ি — দুটোই active হলে চালু (live)। ডোমেইন সরালে বা
   বদলালে পুরনোটা Cloudflare থেকেও মোছে (১০০টা পর্যন্ত ফ্রি, তারপর প্রতিটা মাসে $0.10)।
-- টোকেন না থাকলে (লোকাল/Render): DNS-এর IP মিলিয়ে দেখা, তারপর মালিক হাতে SSL বসিয়ে HQ থেকে "চালু" করেন।
+- কোনোটাই না থাকলে ("manual" — লোকাল/Render): DNS-এর IP মিলিয়ে দেখা, তারপর মালিক হাতে SSL বসিয়ে HQ থেকে "চালু" করেন।
+
+দুটোই দেওয়া থাকলে proxy চলে (সেলারদের DNS তখন Lightsail-এ); CUSTOM_DOMAIN_MODE=cloudflare দিলে Cloudflare।
+বদলানোর সময় শুধু shops.sellpunch.com-এর DNS রেকর্ড বদলাতে হয় — সেলারদের কিছু করতে হয় না।
 
 দোকানের ওয়েবসাইট শুধু চালু (live) ডোমেইনে খোলে। চালু হলে সাবডোমেইনের পাতাগুলো সেখানে ৩০১ (store/middleware.py)
 আর সব লিংক নিজের ডোমেইনের (store/links.py)। প্রতিদিন একবার সব ডোমেইন আবার মিলিয়ে দেখা হয় (refresh_all) —
 চালু হলে সেলার SMS পান; কেউ DNS সরিয়ে ফেললে বা ডোমেইনের মেয়াদ গেলে দোকান আবার সাবডোমেইনে ফেরে, তাও SMS-এ জানানো হয়।
 """
+import hmac
+import ipaddress
 import logging
 import socket
+import time
 
 from django.conf import settings
+from django.core.cache import cache
+from django.db.models import F
 from django.utils import timezone
 
 from .models import Shop
@@ -52,6 +65,24 @@ def dns_name(domain):
     return '.'.join(parts[:-root]) or '@'
 
 
+def dns_records(domain):
+    """
+    সেলারকে DNS-এ কী কী দিতে বলবো: [{'type', 'name', 'value', 'required'}]। required=False মানে ঐচ্ছিক —
+    অন্য রূপটাও (www সহ বা ছাড়া) খুলুক চাইলে। Lightsail-এ খালি ডোমেইনে IP-র A রেকর্ড; Cloudflare/হাতে শুধু CNAME।
+    """
+    target, name, ip = cname_target(), dns_name(domain), edge_ip()
+    if name == '@':
+        rows = [{'type': 'A', 'name': '@', 'value': ip, 'required': True} if ip else
+                {'type': 'CNAME', 'name': '@', 'value': target, 'required': True}]
+        if ip:
+            rows.append({'type': 'CNAME', 'name': 'www', 'value': target, 'required': False})
+        return rows
+    rows = [{'type': 'CNAME', 'name': name, 'value': target, 'required': True}]
+    if name == 'www' and ip:
+        rows.append({'type': 'A', 'name': '@', 'value': ip, 'required': False})
+    return rows
+
+
 # ---------------------------------------------------------------- টোকেন ছাড়া (লোকাল/Render): DNS-এর IP মেলানো
 def _ips(host):
     try:
@@ -65,18 +96,160 @@ def dns_points_here(domain, target=None):
     ডোমেইনটা আমাদের দিকে আসছে কিনা: ডোমেইনের IP আর CNAME target-এর IP মিললে True।
     (CNAME সরাসরি পড়তে dnspython লাগে; IP মেলানোই যথেষ্ট — Cloudflare-এর proxy হলে IP এক থাকে।)
     """
-    target_ips = _ips(target or cname_target())
-    if not target_ips:
+    target_ips = _target_ips(target)
+    if not target_ips and mode() != 'proxy':     # Lightsail-এ মূল সাইটের (Cloudflare-এর) IP মিললে ভুল "মিলেছে" হতো
         primary = getattr(settings, 'PRIMARY_HOST', None) or getattr(settings, 'RENDER_EXTERNAL_HOSTNAME', None)
         target_ips = _ips(primary) if primary else set()
     domain_ips = _ips(domain)
     return bool(domain_ips) and bool(domain_ips & target_ips)
 
 
-# ---------------------------------------------------------------- Cloudflare for SaaS
+def _target_ips(target=None):
+    """সেলারের ডোমেইন যে IP-তে আসার কথা। Lightsail-এ CUSTOM_DOMAIN_IP দেওয়া থাকলে শুধু সেটাই।"""
+    if target is None and mode() == 'proxy' and getattr(settings, 'CUSTOM_DOMAIN_IP', ''):
+        return {settings.CUSTOM_DOMAIN_IP}
+    return _ips(target or cname_target())
+
+
+# ---------------------------------------------------------------- কোন পথে চলছে
 def cloudflare_ready():
     return bool(getattr(settings, 'CLOUDFLARE_API_TOKEN', '') and getattr(settings, 'CLOUDFLARE_ZONE_ID', ''))
 
+
+def proxy_ready():
+    """Lightsail-এর Caddy-র চাবি (Worker-এর Secret DOMAIN_PROXY_SECRET — কন্টেইনারেও একই নামে আসে)।"""
+    return len(getattr(settings, 'DOMAIN_PROXY_SECRET', '') or '') >= 32
+
+
+def mode():
+    """'proxy' (Lightsail), 'cloudflare' (Cloudflare for SaaS) বা 'manual' (HQ থেকে হাতে চালু)।"""
+    forced = (getattr(settings, 'CUSTOM_DOMAIN_MODE', '') or '').strip().lower()
+    if forced == 'cloudflare' and cloudflare_ready():
+        return 'cloudflare'
+    if forced == 'manual':
+        return 'manual'
+    if proxy_ready():
+        return 'proxy'
+    return 'cloudflare' if cloudflare_ready() else 'manual'
+
+
+def automatic():
+    """SSL নিজে বসে কিনা — HQ-তে হাতে কিছু করতে হয় না।"""
+    return mode() != 'manual'
+
+
+# ---------------------------------------------------------------- Lightsail-এর Caddy (proxy)
+EDGE_MARK_HEADER = 'X-SP-Edge'           # cloudflare/src/edge.ts — Worker চাবি মিলিয়ে উত্তরে বসায়
+ASK_CACHE = 'edge-ask:'
+EDGE_IP_CACHE = 'edge-ip'
+OWN_DOMAINS = ('sellpunch.com', 'sohojsell.com')
+
+
+def edge_ip():
+    """খালি ডোমেইনের (rahim.com) A রেকর্ডে যে IP দিতে হবে — CUSTOM_DOMAIN_IP, নইলে shops.sellpunch.com-এর IPv4।"""
+    if mode() != 'proxy':
+        return ''
+    fixed = getattr(settings, 'CUSTOM_DOMAIN_IP', '')
+    if fixed:
+        return fixed
+    found = cache.get(EDGE_IP_CACHE)
+    if found is None:
+        v4 = sorted(ip for ip in _ips(cname_target()) if ':' not in ip)
+        found = v4[0] if v4 else ''
+        cache.set(EDGE_IP_CACHE, found, 600 if found else 60)
+    return found
+
+
+def _plausible(domain):
+    """ডাটাবেসে খোঁজার আগেই বাদ: ফাঁকা, বিন্দুহীন, IP, অনেক লম্বা, বা আমাদের নিজের ডোমেইন।"""
+    if not domain or '.' not in domain or len(domain) > 253 or domain.startswith('.'):
+        return False
+    try:
+        ipaddress.ip_address(domain)
+        return False
+    except ValueError:
+        pass
+    base = getattr(settings, 'STORE_BASE_DOMAIN', '') or ''
+    own = {d for d in (*OWN_DOMAINS, base) if d}
+    return not any(domain == d or domain.endswith('.' + d) for d in own)
+
+
+def edge_allows(key, domain):
+    """
+    Caddy SSL আনার আগে জিজ্ঞেস করে: "এই ডোমেইন কি কোনো দোকানের?" — চাবি মিললে, আর ডোমেইনটা (www সহ বা ছাড়া)
+    নিজের ডোমেইন পাওয়া প্যাকেজের কোনো দোকানে লাগানো থাকলে True। নইলে কেউ যেকোনো ডোমেইন আমাদের দিকে পয়েন্ট
+    করে অসংখ্য সার্টিফিকেট চাইতে পারত। স্ক্যানাররা অনেক নাম দিয়ে চেষ্টা করে, তাই উত্তর কিছুক্ষণ মনে রাখা হয়।
+    """
+    secret = getattr(settings, 'DOMAIN_PROXY_SECRET', '') or ''
+    if not proxy_ready() or not hmac.compare_digest((key or '').encode(), secret.encode()):
+        return False
+    domain = (domain or '').strip().lower().rstrip('.')
+    if not _plausible(domain):
+        return False
+    allowed = cache.get(ASK_CACHE + domain)
+    if allowed is None:
+        from .plans import has_custom_domain
+        shop = Shop.objects.filter(custom_domain__in=[domain, twin(domain)]).first()
+        allowed = bool(shop and has_custom_domain(shop))
+        # "না" কম সময় — সেলার ডোমেইন সেভ করার আগেই DNS দিয়ে ঢুকলে পরে যেন বেশিক্ষণ আটকে না থাকে
+        cache.set(ASK_CACHE + domain, allowed, 600 if allowed else 60)
+    return allowed
+
+
+def _forget_ask(domain):
+    if domain:
+        cache.delete_many([ASK_CACHE + domain, ASK_CACHE + twin(domain)])
+
+
+def _stray_ipv6(domain):
+    """ডোমেইনে পুরনো AAAA (IPv6) রেকর্ড — ব্রাউজার সেটাই আগে নেয়, তাই কাস্টমার অন্য জায়গায় চলে যেত।"""
+    ours = _ips(cname_target())
+    return sorted(ip for ip in _ips(domain) if ':' in ip and ip not in ours)
+
+
+def _edge_check(domain):
+    """DNS মিলিয়ে নিজেই https-এ ঢুকে দেখা। প্রথমবার ঢোকার সময়ই Caddy সার্টিফিকেট আনে (কয়েক সেকেন্ড)।"""
+    if not dns_points_here(domain):
+        return Shop.DOMAIN_PENDING, ''
+    stray = _stray_ipv6(domain)
+    if stray:
+        return Shop.DOMAIN_PENDING, f'ডোমেইনে পুরনো AAAA রেকর্ড আছে ({stray[0]}), সেটা মুছে দিন'
+    import requests
+    try:
+        response = requests.get(f'https://{domain}/healthz/', timeout=(8, 30), allow_redirects=False,
+                                headers={'User-Agent': 'SellPunch domain check'})
+    except requests.exceptions.SSLError:
+        return Shop.DOMAIN_DNS_OK, 'SSL এখনো তৈরি হয়নি'
+    except requests.RequestException as exc:
+        log.warning('edge check %s failed: %s', domain, exc)
+        return Shop.DOMAIN_DNS_OK, 'ডোমেইনে ঢোকা যায়নি'
+    if response.headers.get(EDGE_MARK_HEADER) != '1':
+        # Caddy পর্যন্ত এসেছে কিন্তু Worker চাবি মেলায়নি (দুই জায়গায় DOMAIN_PROXY_SECRET আলাদা?) বা অন্য সার্ভার
+        log.warning('edge check %s: no %s header (status %s)', domain, EDGE_MARK_HEADER, response.status_code)
+        return Shop.DOMAIN_DNS_OK, 'আমাদের সার্ভারের দিকে সমস্যা, আমরা দেখছি'
+    return Shop.DOMAIN_LIVE, ''
+
+
+def edge_up():
+    """Lightsail-এর Caddy চালু কিনা (shops.sellpunch.com/healthz) — বন্ধ থাকলে প্রতিদিনের মিলানো বাদ, কাউকে "নেমে গেছে" SMS না।"""
+    import requests
+    try:
+        return requests.get(f'https://{cname_target()}/healthz', timeout=(5, 10), allow_redirects=False).status_code == 200
+    except requests.RequestException:
+        return False
+
+
+def _edge_refresh(domain, old):
+    """প্রতিদিন: চালু ডোমেইন শুধু DNS সরলে নামে (দুবার দেখে — একবারের DNS গোলমালে SMS না); বাকিগুলো পুরো যাচাই।"""
+    if old != Shop.DOMAIN_LIVE:
+        return _edge_check(domain)
+    if dns_points_here(domain):
+        return Shop.DOMAIN_LIVE, ''
+    time.sleep(2)
+    return (Shop.DOMAIN_LIVE, '') if dns_points_here(domain) else (Shop.DOMAIN_PENDING, '')
+
+
+# ---------------------------------------------------------------- Cloudflare for SaaS
 
 def _cf(method, path='', **kwargs):
     import requests
@@ -192,7 +365,20 @@ def verify(shop, *, poke=True):
     domain = (shop.custom_domain or '').strip().lower()
     if not domain:
         return False, 'আগে ডোমেইনটা লিখে সেভ করুন।'
-    if cloudflare_ready():
+    current = mode()
+    if current == 'proxy':
+        status, why = _edge_check(domain)
+        _save(shop, status, why)
+        if status == Shop.DOMAIN_LIVE:
+            return True, f'{domain} চালু হয়ে গেছে। কাস্টমাররা এখন https://{domain}/ ঠিকানায় আপনার দোকান পাবে।'
+        if status == Shop.DOMAIN_DNS_OK:
+            return True, ('DNS মিলেছে। এখন SSL (https-এর তালা) বসছে, সাধারণত এক-দুই মিনিট লাগে। '
+                          'একটু পর আবার "যাচাই করুন" চাপুন।')
+        if why:
+            return False, f'{domain}: {why}। তারপর আবার "যাচাই করুন" চাপুন।'
+        return False, (f'{domain} এখনো আমাদের দিকে আসছে না। DNS-এ রেকর্ড ঠিকমতো দিয়েছেন কিনা দেখুন; '
+                       'DNS বদলাতে কখনো ১–২ ঘণ্টা লাগে।')
+    if current == 'cloudflare':
         try:
             status, why = _cloudflare_check(domain, poke=poke)
         except CloudflareError as exc:
@@ -221,34 +407,47 @@ def change(shop, new_domain):
     old = shop.custom_domain
     if old and old != new_domain:
         cf_delete(old)
+    _forget_ask(old)
+    _forget_ask(new_domain)
     Shop.objects.filter(pk=shop.pk).update(custom_domain=new_domain or None, custom_domain_note='',
                                            custom_domain_status=Shop.DOMAIN_PENDING, custom_domain_checked_at=None)
     shop.custom_domain, shop.custom_domain_status, shop.custom_domain_note = new_domain or None, Shop.DOMAIN_PENDING, ''
     shop.custom_domain_checked_at = None
-    if new_domain and cloudflare_ready():
-        return verify(shop, poke=False)
+    if new_domain and automatic():
+        return verify(shop, poke=False)    # DNS আগেই দেওয়া থাকলে সাথে সাথে চালু
     return None
 
 
 # ---------------------------------------------------------------- প্রতিদিন (store/views_cron.py)
-def refresh_all(limit=300):
+def refresh_all(limit=300, budget=20):
     """
-    যেসব দোকানে নিজের ডোমেইন আছে, Cloudflare থেকে অবস্থা আবার পড়া। নতুন চালু হলে সেলারকে SMS; আগে চালু ছিল কিন্তু
+    যেসব দোকানে নিজের ডোমেইন আছে, অবস্থা আবার দেখা (Cloudflare থেকে পড়া, বা Lightsail-এ নিজে DNS/https মেলানো)। নতুন চালু হলে সেলারকে SMS; আগে চালু ছিল কিন্তু
     এখন CNAME আর আসছে না (DNS সরানো, ডোমেইনের মেয়াদ শেষ) হলে চালু থেকে নামিয়ে SMS — দোকান তখন সাবডোমেইনে চলে।
     SSL নবায়নের সময় কিছুক্ষণ "pending" দেখাতে পারে, তাই চালু ডোমেইন শুধু CNAME না মিললে নামে।
     """
-    if not cloudflare_ready():
+    current = mode()
+    if current == 'manual':
         return {'skipped': 'no token'}
+    if current == 'proxy' and not edge_up():
+        log.warning('custom domains: %s is not answering, daily check skipped', cname_target())
+        return {'error': f'{cname_target()} সাড়া দিচ্ছে না'}
     from .plans import has_custom_domain
     counts = {'checked': 0, 'live': 0, 'down': 0}
     shops = (Shop.objects.exclude(custom_domain__isnull=True).exclude(custom_domain='')
-             .order_by('custom_domain_checked_at')[:limit])
+             .order_by(F('custom_domain_checked_at').asc(nulls_first=True))[:limit])
+    started = time.monotonic()
     for shop in shops:
         if not has_custom_domain(shop):
             continue
+        if current == 'proxy' and time.monotonic() - started > budget:
+            counts['more'] = True               # প্রতিটা https যাচাইয়ে কয়েক সেকেন্ড — বাকিগুলো কাল (পুরনো আগে)
+            break
         old = shop.custom_domain_status
         try:
-            status, why = _cloudflare_check(shop.custom_domain, create=True)
+            if current == 'proxy':
+                status, why = _edge_refresh(shop.custom_domain, old)
+            else:
+                status, why = _cloudflare_check(shop.custom_domain, create=True)
         except CloudflareError as exc:
             counts['error'] = str(exc)[:200]
             break                                  # Cloudflare নিজেই সমস্যায় — কাল আবার
@@ -278,8 +477,8 @@ def _tell(shop, text):
 
 # ---------------------------------------------------------------- HQ (টোকেন ছাড়া চালালে)
 def pending_for_master():
-    """মালিকের প্যানেলে: DNS মিলেছে কিন্তু এখনো হাতে চালু করা হয়নি এমন ডোমেইন। Cloudflare থাকলে কিছুই হাতে লাগে না।"""
-    if cloudflare_ready():
+    """মালিকের প্যানেলে: DNS মিলেছে কিন্তু এখনো হাতে চালু করা হয়নি এমন ডোমেইন। Cloudflare বা Lightsail থাকলে কিছুই হাতে লাগে না।"""
+    if automatic():
         return Shop.objects.none()
     return Shop.objects.filter(custom_domain__isnull=False, custom_domain_status=Shop.DOMAIN_DNS_OK).exclude(custom_domain='')
 

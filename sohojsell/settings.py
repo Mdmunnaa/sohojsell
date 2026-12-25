@@ -57,6 +57,12 @@ if IS_PRODUCTION:
 CLOUDFLARE_API_TOKEN = os.environ.get('CLOUDFLARE_API_TOKEN', '').strip()
 CLOUDFLARE_ZONE_ID = os.environ.get('CLOUDFLARE_ZONE_ID', '').strip()
 CUSTOM_DOMAIN_TARGET = os.environ.get('CUSTOM_DOMAIN_TARGET', '').strip().lower()   # সেলার CNAME যেখানে দেবে
+# অথবা AWS Lightsail-এর Caddy (deploy/edge/README.md): Worker-এর Secret DOMAIN_PROXY_SECRET (কন্টেইনারেও আসে) দিলেই চালু।
+# CUSTOM_DOMAIN_IP = Lightsail-এর static IP (খালি ডোমেইনের A রেকর্ড; না দিলে shops.sellpunch.com থেকে খুঁজে নেয়)।
+# দুটোই থাকলে Lightsail; CUSTOM_DOMAIN_MODE=cloudflare দিলে Cloudflare for SaaS (store/domains.py: mode)।
+DOMAIN_PROXY_SECRET = os.environ.get('DOMAIN_PROXY_SECRET', '').strip()
+CUSTOM_DOMAIN_IP = os.environ.get('CUSTOM_DOMAIN_IP', '').strip()
+CUSTOM_DOMAIN_MODE = os.environ.get('CUSTOM_DOMAIN_MODE', '').strip().lower()
 
 RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
 # মূল সাইটের ঠিকানা (ড্যাশবোর্ড যেখানে খোলে), যেমন cf.sellpunch.com। না দিলে Render-এর ঠিকানা।

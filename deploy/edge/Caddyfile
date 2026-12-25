@@ -1,0 +1,65 @@
+# /etc/caddy/Caddyfile -- SellPunch: সেলারদের নিজের ডোমেইন, AWS Lightsail (deploy/edge/README.md)।
+# setup.sh এই ফাইলটা হুবহু বসায় (দুটো এক কিনা store/test_domain_proxy.py দেখে) -- বদলালে দুই জায়গায় একসাথে বদলান।
+#
+# পথ: কাস্টমার → www.rahimfashion.com (DNS: CNAME → shops.sellpunch.com, DNS only) → এই Caddy (SSL এখানে) →
+#     https://sellpunch.com (Cloudflare Worker, cloudflare/src/edge.ts) → Django কন্টেইনার।
+# মানগুলো /etc/caddy/sellpunch-edge.env থেকে ({$...}):
+#   SP_PROXY_KEY   গোপন চাবি -- Cloudflare Worker-এর Secret DOMAIN_PROXY_SECRET-এর সাথে হুবহু এক
+#   SP_APP_HOST    sellpunch.com
+#   SP_EDGE_HOST   shops.sellpunch.com (এই সার্ভারের নিজের ঠিকানা)
+#   SP_ACME_EMAIL  Let's Encrypt-এর নোটিশ যে ইমেইলে যাবে
+{
+	email {$SP_ACME_EMAIL}
+	# নতুন ডোমেইনের সার্টিফিকেট আনার আগে জিজ্ঞেস: "এটা কি কোনো দোকানের?" -- না হলে আনে না (store/domains.py: edge_allows)
+	on_demand_tls {
+		ask https://{$SP_APP_HOST}/internal/domains/ask/?key={$SP_PROXY_KEY}
+	}
+	servers {
+		# HTTP/3 (UDP) বন্ধ -- ফায়ারওয়ালে UDP 443 খোলা নেই
+		protocols h1 h2
+	}
+}
+
+# এই সার্ভারের নিজের ঠিকানা: Django-র দৈনিক যাচাই /healthz দেখে বোঝে Caddy চালু কিনা; বাকি সব মূল সাইটে
+{$SP_EDGE_HOST} {
+	handle /healthz {
+		respond "ok" 200
+	}
+	handle {
+		redir https://{$SP_APP_HOST}{uri} 302
+	}
+}
+
+# সেলারদের ডোমেইন -- প্রথম ভিজিটে নিজে থেকে Let's Encrypt সার্টিফিকেট, তারপর ৯০ দিন পরপর নিজে নবায়ন
+https:// {
+	tls {
+		on_demand
+	}
+
+	@internal path /internal/*
+	respond @internal 404
+
+	reverse_proxy https://{$SP_APP_HOST} {
+		# Cloudflare sellpunch.com হিসেবেই চেনে; আসল ডোমেইন আর কাস্টমারের IP আলাদা হেডারে, চাবি মিললে Worker সেটা মানে
+		header_up Host {$SP_APP_HOST}
+		header_up X-SP-Host {host}
+		header_up X-SP-Client-IP {remote_host}
+		header_up X-SP-Proxy-Key {$SP_PROXY_KEY}
+		transport http {
+			dial_timeout 10s
+			response_header_timeout 120s
+		}
+	}
+
+	log {
+		output file /var/log/caddy/shops-access.log {
+			roll_size 20MiB
+			roll_keep 5
+		}
+	}
+}
+
+# HTTP (পোর্ট ৮০): সব https-এ। Let's Encrypt-এর যাচাই (/.well-known/acme-challenge/) Caddy নিজে আগেই সামলায়।
+http:// {
+	redir https://{host}{uri} 308
+}

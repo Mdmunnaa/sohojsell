@@ -162,7 +162,7 @@ def website_settings(request):
     delivery.zones_for(shop)   # নতুন দোকানে সাধারণ দুটো এলাকা বানিয়ে রাখে
     from . import domains
     if (tab == 'domain' and shop.custom_domain and shop.custom_domain_status != Shop.DOMAIN_LIVE
-            and has_custom_domain(shop) and domains.cloudflare_ready()):
+            and has_custom_domain(shop) and domains.mode() == 'cloudflare'):
         # SSL বসতে কয়েক মিনিট লাগে — পাতা খুললেই Cloudflare থেকে অবস্থা নতুন করে পড়া (মিনিটে একবারের বেশি না)
         from datetime import timedelta
         from django.utils import timezone
@@ -178,7 +178,9 @@ def website_settings(request):
         'design_options': list(DESIGNS.items()),
         'custom_domain_allowed': has_custom_domain(shop),
         'cname_target': domains.cname_target(),
-        'domain_auto': domains.cloudflare_ready(),
+        'domain_auto': domains.automatic(),
+        'domain_mode': domains.mode(),
+        'dns_records': domains.dns_records(shop.custom_domain) if shop.custom_domain else [],
         'subdomain_host': f"{shop.slug}.{getattr(settings, 'STORE_BASE_DOMAIN', '') or 'sellpunch.com'}",
         'dns_name': domains.dns_name(shop.custom_domain) if shop.custom_domain else 'www',
         'banners': Banner.objects.filter(shop=shop).order_by('-id'),
