@@ -234,9 +234,11 @@ def edge_up():
     """Lightsail-এর Caddy চালু কিনা (shops.sellpunch.com/healthz) — বন্ধ থাকলে প্রতিদিনের মিলানো বাদ, কাউকে "নেমে গেছে" SMS না।"""
     import requests
     try:
-        return requests.get(f'https://{cname_target()}/healthz', timeout=(5, 10), allow_redirects=False).status_code == 200
+        response = requests.get(f'https://{cname_target()}/healthz', timeout=(5, 10), allow_redirects=False)
     except requests.RequestException:
         return False
+    # deploy/edge/Caddyfile-এর লেখা — DNS অন্য সার্ভারে (যেমন পুরনো Render) থাকলে সেটার /healthz-কে "চালু" ধরা হতো না
+    return response.status_code == 200 and 'sellpunch-edge' in (response.text or '')
 
 
 def _edge_refresh(domain, old):

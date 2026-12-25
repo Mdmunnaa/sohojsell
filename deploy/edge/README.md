@@ -35,8 +35,12 @@ Edumi-র AWS অ্যাকাউন্টেই বানালে ক্র�
 1. AWS → **Lightsail** → **Create instance**।
 2. **Location:** Singapore (ap-southeast-1) — বা Edumi যেখানে আছে।
 3. **Platform:** Linux → **Blueprint:** OS Only → **Ubuntu 24.04 LTS**।
-4. **Add launch script** খুলে এই রিপোর `deploy/edge/setup.sh` ফাইলের **পুরোটা** পেস্ট করুন। কিছু বদলাতে হবে না —
-   চাবি সার্ভার নিজে বানাবে।
+4. **Advanced settings → Add launch script**-এ এটুকু পেস্ট করুন (রিপো public, তাই সার্ভার নিজেই `setup.sh` নামিয়ে চালায়;
+   কিছু বদলাতে হবে না — চাবি সার্ভার নিজে বানায়):
+   ```
+   #!/bin/bash
+   curl -fsSL https://raw.githubusercontent.com/Mdmunnaa/sohojsell/main/deploy/edge/setup.sh -o /root/sellpunch-edge-setup.sh && bash /root/sellpunch-edge-setup.sh
+   ```
 5. **Plan:** public IPv4 সহ **$5** (512 MB)। **Name:** `sellpunch-domains` → **Create instance**।
 
 প্রথম চালুতে স্ক্রিপ্ট নিজে চলে (৩–৫ মিনিট): Caddy বসানো, সেটিং, `sellpunch-edge` কমান্ড।
@@ -57,9 +61,9 @@ sudo sellpunch-edge key
 
 ৬৪ অক্ষরের একটা লেখা আসবে — মাউস দিয়ে সিলেক্ট করে **Copy from terminal**।
 
-> `sellpunch-edge: command not found` এলে স্ক্রিপ্ট এখনো চলছে বা চলেনি: `sudo tail -n 30 /var/log/cloud-init-output.log`
-> দেখুন। launch script ছাড়া বানালে: `cat > setup.sh` লিখে Enter, ফাইলটা পেস্ট, Enter, তারপর **Ctrl+D**, তারপর
-> `sudo bash setup.sh`। আবার চালালেও ক্ষতি নেই — আগের চাবিই থাকে।
+> `sellpunch-edge: command not found` এলে স্ক্রিপ্ট এখনো চলছে বা চলেনি: `cloud-init status` (`done` হওয়া পর্যন্ত অপেক্ষা),
+> তারপর `sudo tail -n 30 /var/log/cloud-init-output.log`। launch script ছাড়া বানালে উপরের `curl ... && bash ...` লাইনটা
+> `sudo` দিয়ে নিজে চালান। আবার চালালেও ক্ষতি নেই — আগের চাবিই থাকে।
 
 ## ধাপ ৪ — Cloudflare Worker-এ চাবি
 
@@ -92,8 +96,8 @@ SSH-এ:
 sudo sellpunch-edge status
 ```
 
-`https://shops.sellpunch.com/healthz: OK` দেখালে সব ঠিক। `NOT YET` দেখালে ৫ মিনিট পর আবার দেখুন; তবুও না হলে
-`sudo systemctl restart caddy`।
+`DNS ... (points here)` আর `https://shops.sellpunch.com/healthz on this server: OK` দেখালে সব ঠিক। DNS বদলানোর পর
+`NOT YET` দেখালে ৫ মিনিট পর আবার দেখুন; তবুও না হলে `sudo systemctl restart caddy`।
 
 একটা আসল ডোমেইন দিয়ে পরীক্ষা (দোকানে লাগানো থাকতে হবে):
 
@@ -104,6 +108,11 @@ sudo sellpunch-edge check www.rahimfashion.com
 প্রথম লাইনে `HTTP 200`, পরে `x-sp-edge: 1` এলে পুরো পথ কাজ করছে। তারপর সেলারের ড্যাশবোর্ডে "যাচাই করুন"।
 
 ---
+
+## সার্ভারের সেটিং হালনাগাদ
+
+রিপোতে `Caddyfile`/`setup.sh` বদলালে (দুটো একসাথে) push করে সার্ভারে ধাপ ১-এর `curl ... && bash ...` লাইনটা `sudo` দিয়ে
+আবার চালান। চাবি একই থাকে, Caddy নতুন সেটিং নেয়, চালু সার্টিফিকেটগুলোও থাকে।
 
 ## পরে Cloudflare for SaaS চালু হলে
 

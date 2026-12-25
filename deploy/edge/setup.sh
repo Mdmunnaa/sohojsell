@@ -111,7 +111,7 @@ cat > /etc/caddy/Caddyfile.new <<'CADDYFILE'
 # এই সার্ভারের নিজের ঠিকানা: Django-র দৈনিক যাচাই /healthz দেখে বোঝে Caddy চালু কিনা; বাকি সব মূল সাইটে
 {$SP_EDGE_HOST} {
 	handle /healthz {
-		respond "ok" 200
+		respond "sellpunch-edge ok" 200
 	}
 	handle {
 		redir https://{$SP_APP_HOST}{uri} 302
@@ -178,12 +178,20 @@ case "${1:-status}" in
     status)
         systemctl --no-pager --lines=0 status caddy | head -n 3
         edge=$(value SP_EDGE_HOST)
-        printf 'Public IP: %s\n' "$(curl -fsS --max-time 10 https://checkip.amazonaws.com || echo unknown)"
-        printf 'DNS of %s: %s\n' "$edge" "$(getent ahostsv4 "$edge" | awk 'NR==1{print $1}')"
-        if curl -fsS --max-time 10 "https://$edge/healthz" >/dev/null 2>&1; then
-            echo "https://$edge/healthz: OK (certificate works)"
+        ip=$(curl -fsS --max-time 10 https://checkip.amazonaws.com || echo unknown)
+        dns=$(getent ahostsv4 "$edge" | awk 'NR==1{print $1}')
+        printf 'Public IP of this server: %s\n' "$ip"
+        if [ "$dns" = "$ip" ]; then
+            printf 'DNS of %s: %s (points here)\n' "$edge" "$dns"
         else
-            echo "https://$edge/healthz: NOT YET (is the DNS record pointing here? wait 5 min, then: sudo systemctl restart caddy)"
+            printf 'DNS of %s: %s -- NOT this server yet (Cloudflare DNS: A %s, DNS only)\n' "$edge" "${dns:-none}" "$ip"
+        fi
+        # এই সার্ভারের Caddy-কেই জিজ্ঞেস (--resolve), DNS অন্য জায়গায় থাকলেও ভুল "OK" আসে না
+        body=$(curl -fsS --max-time 15 --resolve "$edge:443:127.0.0.1" "https://$edge/healthz" 2>/dev/null || true)
+        if [[ $body == *sellpunch-edge* ]]; then
+            echo "https://$edge/healthz on this server: OK (certificate works)"
+        else
+            echo "https://$edge/healthz on this server: NOT YET (needs the DNS above; after changing it wait 5 min, then: sudo systemctl restart caddy)"
         fi ;;
     check)
         domain=${2:?usage: sellpunch-edge check www.example.com}

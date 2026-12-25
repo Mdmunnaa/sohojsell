@@ -31,6 +31,7 @@ class FakeNet:
     def __init__(self):
         self.dns = {'shops.sellpunch.com': {EDGE_IP}}
         self.edge_up = True
+        self.edge_body = 'sellpunch-edge ok'
         self.sites = {}             # ডোমেইন → 'ok' | 'ssl' | 'nomark' | 'down'
         self.fetched = []
 
@@ -43,7 +44,7 @@ class FakeNet:
         if host == 'shops.sellpunch.com':
             if not self.edge_up:
                 raise requests.ConnectionError('edge down')
-            return SimpleNamespace(status_code=200, headers={})
+            return SimpleNamespace(status_code=200, headers={}, text=self.edge_body)
         state = self.sites.get(host, 'down')
         if state == 'ssl':
             raise requests.exceptions.SSLError('certificate verify failed')
@@ -193,6 +194,9 @@ class CustomDomainProxyTests(ShopTestMixin, TestCase):
             self.net.edge_up = False
             self.assertIn('error', domains.refresh_all())
             self.net.edge_up = True
+            self.net.edge_body = 'OK'                      # DNS এখনো অন্য সার্ভারে (পুরনো Render-এর /healthz)
+            self.assertIn('error', domains.refresh_all())
+            self.net.edge_body = 'sellpunch-edge ok'
             # DNS আর https ঠিক — চালু + SMS
             self.net.dns['www.rahimfashion.com'] = {EDGE_IP}
             self.net.sites['www.rahimfashion.com'] = 'ok'
@@ -249,7 +253,7 @@ class EdgeKitTests(TestCase):
         for name in ('SP_PROXY_KEY', 'SP_APP_HOST', 'SP_EDGE_HOST', 'SP_ACME_EMAIL'):
             self.assertIn('{$%s}' % name, self.caddyfile)
             self.assertIn(f'{name}=${name}', self.setup)               # env ফাইলে লেখা হয়
-        self.assertIn('respond "ok" 200', self.caddyfile)              # domains.edge_up এটা দেখে
+        self.assertIn('respond "sellpunch-edge ok" 200', self.caddyfile)   # domains.edge_up এটা দেখে
         self.assertIn('/healthz', self.caddyfile)
 
     def test_setup_script_is_valid_bash(self):
