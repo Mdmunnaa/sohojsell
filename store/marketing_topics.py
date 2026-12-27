@@ -271,4 +271,230 @@ TOPICS = [
             ],
         },
     },
+
+    # ------------------------------------------------------------------ ট্রেড লাইসেন্স ছাড়া পেমেন্ট গেটওয়ে
+    # সত্যতা: টাকা আসে প্ল্যাটফর্মের PayStation অ্যাকাউন্টে, ফি STOREFRONT_PAYMENT_FEE_PERCENT (২.৫), তোলা ৭ দিন পর আর
+    # কমপক্ষে ৳৫,০০০ (store/shop_payments.py), সব প্যাকেজে (store/payments.py: online_payment_available)। বাইরের তথ্য
+    # (bKash, shurjoPay-এর আবেদনে ট্রেড লাইসেন্স; PayStation বাংলাদেশ ব্যাংকের PSO) ডিসেম্বর ২০২৬-এ তাদের প্রকাশিত পাতা থেকে।
+    {
+        'slug': 'payment-gateway-without-trade-license', 'icon': 'bi-credit-card-2-front', 'image': 'payout',
+        'image_en': 'payout', 'phone': 'pay-phone', 'phone_en': 'pay-phone-en',
+        'related': ['online-shop', 'courier-integration', 'facebook-page-website', 'landing-page'],
+        'bn': {
+            'nav': 'ট্রেড লাইসেন্স ছাড়া পেমেন্ট গেটওয়ে',
+            'title': 'ট্রেড লাইসেন্স ছাড়া পেমেন্ট গেটওয়ে — ওয়েবসাইটে bKash, Nagad, কার্ড',
+            'description': 'ট্রেড লাইসেন্স বা নিজের মার্চেন্ট অ্যাকাউন্ট ছাড়াই দোকানের ওয়েবসাইটে bKash, Nagad, Rocket আর '
+                           'কার্ডে টাকা নিন। প্রতি পেমেন্টে ২.৫% ফি, টাকা আসে আপনার bKash, Nagad বা ব্যাংকে।',
+            'h1': '<em>ট্রেড লাইসেন্স ছাড়াই</em> ওয়েবসাইটে bKash, Nagad আর কার্ডে টাকা নিন',
+            'lead': 'নিজের নামে পেমেন্ট গেটওয়ে বা bKash মার্চেন্ট অ্যাকাউন্ট নিতে সাধারণত ট্রেড লাইসেন্স, ব্যাংক অ্যাকাউন্ট আর '
+                    'কাগজপত্র লাগে — নতুন ব্যবসায় যা অনেকের থাকে না। SellPunch-এ দোকান খুললে আপনার ওয়েবসাইটের চেকআউটেই '
+                    'কাস্টমার bKash, Nagad, Rocket বা কার্ডে টাকা দিতে পারে। টাকা আসে SellPunch-এর গেটওয়ে PayStation দিয়ে '
+                    '(বাংলাদেশ ব্যাংকের লাইসেন্সপ্রাপ্ত), ফি কেটে পাঠানো হয় আপনার bKash, Nagad, Rocket বা ব্যাংকে।',
+            'points': [
+                ('bi-patch-check-fill', 'নিজের ট্রেড লাইসেন্স বা মার্চেন্ট অ্যাকাউন্ট লাগে না',
+                 'গেটওয়ের চুক্তি, কাগজপত্র আর ওয়েবসাইটে বসানোর কাজ SellPunch-এর। আপনি শুধু বলে দেন টাকা কোন bKash, '
+                 'Nagad, Rocket নম্বর বা ব্যাংক অ্যাকাউন্টে পাবেন।'),
+                ('bi-credit-card-2-front', 'bKash, Nagad, Rocket আর কার্ড',
+                 'কাস্টমার চেকআউট থেকে পেমেন্টের পাতায় গিয়ে নিজের সুবিধামতো দেয় — মোবাইল ব্যাংকিং বা কার্ড। '
+                 'টাকা সফল হলে অর্ডার নিজে থেকে আপনার ড্যাশবোর্ডে আসে।'),
+                ('bi-shield-exclamation', 'ডেলিভারি চার্জ আগে নিয়ে ভুয়া অর্ডার কমান',
+                 'চারটা নিয়মের একটা বাছুন: শুধু ক্যাশ অন ডেলিভারি, কাস্টমার বেছে নেবে, ডেলিভারি চার্জ আগে আর বাকিটা '
+                 'ডেলিভারিতে, অথবা পুরো টাকা আগে।'),
+                ('bi-cash-coin', '২.৫% ফি, কাস্টমারের কাছে বাড়তি এক টাকাও না',
+                 'প্রতি সফল পেমেন্ট থেকে ২.৫% কাটে, গেটওয়ের চার্জ এর মধ্যেই। চালু করতে আলাদা খরচ নেই, আর ক্যাশ অন '
+                 'ডেলিভারিতে কোনো ফি নেই।'),
+                ('bi-wallet2', '৭ দিন পর নিজের অ্যাকাউন্টে',
+                 'প্রতিটা পেমেন্ট ৭ দিন পর তোলা যায়। ৳৫,০০০ জমলে তোলার অনুরোধ দিন — যাচাই করে পাঠানো হয়, পাঠালে SMS '
+                 'আর TrxID পাবেন।'),
+                ('bi-receipt', 'প্রতিটা টাকার হিসাব এক পাতায়',
+                 '"অনলাইনের টাকা" পাতায় প্রতিটা পেমেন্ট: অর্ডার নম্বর, কীভাবে দিল, ফি কত, আপনার কত, আর কবে তোলা যাবে।'),
+                ('bi-shield-check', 'ভুয়া "পেমেন্ট সফল" দেখিয়ে লাভ নেই',
+                 'প্রতিটা পেমেন্ট আমাদের সার্ভার PayStation-এর সাথে মিলিয়ে তবেই অর্ডারে যোগ করে। একই পেমেন্ট দুবার কাটে না।'),
+                ('bi-arrow-repeat', 'কাস্টমার মাঝপথে চলে গেলেও টাকা আসে',
+                 'অর্ডারের পাতা থেকে পেমেন্টের লিংক কপি করে Messenger বা WhatsApp-এ পাঠান। কাস্টমার পরে দিলেও অর্ডার নিজে '
+                 'কনফার্ম হয়, আর কুরিয়ার শুধু বাকি টাকাটা তোলে।'),
+            ],
+            'steps': [
+                ('দোকান খুলুন', 'দোকানের নাম আর পছন্দের ঠিকানা দিয়ে ১ মিনিটে ওয়েবসাইট চালু করুন, প্রোডাক্ট তুলুন।'),
+                ('পেমেন্ট চালু করুন', 'ওয়েবসাইট → পেমেন্ট ট্যাবে সুইচ চালু করুন, টাকা নেওয়ার নিয়ম বাছুন, আর টাকা কোন '
+                 'নম্বরে বা অ্যাকাউন্টে যাবে লিখুন।'),
+                ('টাকা তুলুন', 'অর্ডারের টাকা ৭ দিন পর তোলা যায়। ৳৫,০০০ জমলে "অনলাইনের টাকা" পাতা থেকে অনুরোধ দিন।'),
+            ],
+            'compare': {
+                'title': 'নিজের নামে গেটওয়ে বনাম SellPunch-এর ওয়েবসাইটে অনলাইন পেমেন্ট',
+                'cols': ['নিজের নামে গেটওয়ে বা bKash মার্চেন্ট', 'SellPunch-এর ওয়েবসাইটে'],
+                'rows': [
+                    ('ট্রেড লাইসেন্স', 'সাধারণত লাগে — bKash-এর অনলাইন ব্যবসার আবেদন আর shurjoPay-এর মতো গেটওয়ে চায়',
+                     'লাগে না'),
+                    ('কাগজপত্র আর অনুমোদন', 'আবেদন, NID, ব্যাংক অ্যাকাউন্ট আর ব্যবসার তথ্য যাচাইয়ের পর চালু',
+                     'পেমেন্ট ট্যাবে একটা সুইচ — সাথে সাথে চালু'),
+                    ('ওয়েবসাইটে বসানো', 'ডেভেলপার বা প্লাগইন দিয়ে নিজে করতে হয়', 'চেকআউটে আগে থেকেই বসানো'),
+                    ('কাস্টমার যেভাবে দেয়', 'গেটওয়ে যা যা দেয়', 'bKash, Nagad, Rocket বা কার্ড'),
+                    ('খরচ', 'গেটওয়ের নিজের চার্জ, প্রতিষ্ঠানভেদে আলাদা', 'প্রতি পেমেন্টে ২.৫%, গেটওয়ের চার্জসহ'),
+                    ('টাকা কোথায় যায়', 'নিজের ব্যবসার ব্যাংক বা মার্চেন্ট অ্যাকাউন্টে',
+                     'নিজের bKash, Nagad, Rocket বা ব্যাংকে — ৭ দিন পর, ৳৫,০০০ জমলে'),
+                    ('অর্ডারের সাথে মেলানো', 'আলাদা করে মেলাতে হয়',
+                     'টাকা এলেই অর্ডার কনফার্ম, কুরিয়ারে শুধু বাকি টাকা যায়'),
+                ],
+                'note': 'নিজের গেটওয়ের শর্ত আর চার্জ প্রতিষ্ঠানভেদে আলাদা; এখানে ২০২৬ সালে তাদের প্রকাশিত আবেদনের শর্ত দেখে '
+                        'লেখা। আবেদনের আগে তাদের ওয়েবসাইটে সর্বশেষ নিয়ম মিলিয়ে নিন।',
+            },
+            'guide': [
+                ('ট্রেড লাইসেন্স না থাকলে মানুষ সাধারণত যা করে', [
+                    'অনেকে কাস্টমারকে ব্যক্তিগত bKash নম্বর দিয়ে Send Money করতে বলেন, তারপর TrxID মিলিয়ে অর্ডার কনফার্ম '
+                    'করেন। শুরুতে চলে, কিন্তু অর্ডার বাড়লে প্রতিটা টাকা হাতে মেলাতে হয়, ভুল TrxID বা বানানো স্ক্রিনশট ধরা '
+                    'কঠিন হয়, আর কার্ডে টাকা দিতে চাওয়া কাস্টমার ফিরে যায়।',
+                    'bKash নিজেই বলে, ট্রেড লাইসেন্স না থাকলে ব্যবসার জন্য "Personal Retail Account" খোলা যায়। তাতেও টাকা '
+                    'মেলানো আর অর্ডারের সাথে যোগ করার কাজটা আপনার।',
+                    'নিজের নামে গেটওয়ে নিতে চাইলে সাধারণত ট্রেড লাইসেন্স, NID, ব্যাংক অ্যাকাউন্ট আর ওয়েবসাইট বা পেজের তথ্য '
+                    'দিয়ে আবেদন করতে হয়, অনুমোদনের পর ওয়েবসাইটে কোড বা প্লাগইন বসাতে হয়।',
+                    'SellPunch-এ এর কোনোটাই লাগে না: দোকানের ওয়েবসাইটেই অনলাইন পেমেন্ট তৈরি থাকে, কাস্টমার নিজে টাকা দেয়, '
+                    'আর টাকা এলে অর্ডার নিজে থেকে কনফার্ম হয়।',
+                ]),
+                ('গেটওয়ে বাছার আগে দেখুন: বাংলাদেশ ব্যাংকের লাইসেন্স আছে কিনা', [
+                    'বাংলাদেশ ব্যাংক লাইসেন্স ছাড়া চলা অনলাইন পেমেন্ট প্ল্যাটফর্মে লেনদেন না করতে সতর্ক করেছে, আর এমন '
+                    'প্ল্যাটফর্মে ই-কমার্সের টাকা আটকে যাওয়ার ঘটনাও ঘটেছে। কোনো গেটওয়ে নেওয়ার আগে দেখে নিন সেটা বাংলাদেশ '
+                    'ব্যাংকের লাইসেন্সপ্রাপ্ত PSO বা PSP কিনা।',
+                    'SellPunch-এ কাস্টমারের টাকা আসে PayStation দিয়ে — Service Hub Limited-এর এই গেটওয়ে বাংলাদেশ ব্যাংকের '
+                    'লাইসেন্সপ্রাপ্ত Payment System Operator (PSO)।',
+                ]),
+                ('ট্রেড লাইসেন্স কি তাহলে একেবারেই লাগবে না?', [
+                    'SellPunch-এ দোকান খোলা আর ওয়েবসাইটে অনলাইন পেমেন্ট নেওয়ার জন্য আপনার ট্রেড লাইসেন্স লাগে না। তবে ব্যবসা '
+                    'নিয়মিত হলে আইন অনুযায়ী ট্রেড লাইসেন্স করে নেওয়া ভালো — ব্যবসার নামে ব্যাংক অ্যাকাউন্ট খুলতে আর ব্যাংক '
+                    'লোন পেতেও এটা লাগে। ট্রেড লাইসেন্স দেয় আপনার এলাকার সিটি কর্পোরেশন, পৌরসভা বা ইউনিয়ন পরিষদ।',
+                    'ই-কমার্স আর Facebook-এ ব্যবসার জন্য সরকারের DBID (ডিজিটাল বিজনেস আইডেন্টিটি) নিয়েও জেনে রাখুন — '
+                    'বিস্তারিত অনলাইন ব্যবসা শুরুর গাইডে।',
+                ]),
+            ],
+            'faq': [
+                ('ট্রেড লাইসেন্স ছাড়া কি ওয়েবসাইটে অনলাইন পেমেন্ট নেওয়া যায়?',
+                 'হ্যাঁ, SellPunch-এর দোকানে। আপনার নিজের ট্রেড লাইসেন্স, মার্চেন্ট অ্যাকাউন্ট বা গেটওয়ে লাগে না — কাস্টমারের '
+                 'টাকা আসে SellPunch-এর PayStation গেটওয়ে দিয়ে, ফি কেটে আপনার bKash, Nagad, Rocket বা ব্যাংকে পাঠানো হয়।'),
+                ('অনলাইন পেমেন্টে কত ফি?',
+                 'প্রতি সফল পেমেন্টে ২.৫%, গেটওয়ের চার্জ এর মধ্যেই ধরা। কাস্টমার পণ্যের দামের বাইরে কিছু দেয় না, আর ক্যাশ '
+                 'অন ডেলিভারিতে কোনো ফি নেই।'),
+                ('টাকা কবে আর কীভাবে পাব?',
+                 'প্রতিটা পেমেন্ট ৭ দিন পর তোলা যায়, আর কমপক্ষে ৳৫,০০০ জমলে তোলার অনুরোধ দেওয়া যায়। যাচাইয়ের পর আপনার '
+                 'দেওয়া bKash, Nagad, Rocket বা ব্যাংক অ্যাকাউন্টে পাঠানো হয়, পাঠালে SMS যায়।'),
+                ('কোন প্যাকেজে অনলাইন পেমেন্ট আছে?',
+                 'সব প্যাকেজে, ৩০ দিনের ফ্রি ট্রায়ালেও। ওয়েবসাইট → পেমেন্ট ট্যাবে সুইচ চালু করে নিয়ম বাছলেই চেকআউটে দেখায়।'),
+                ('ব্যক্তিগত bKash নম্বরে Send Money নিলে সমস্যা কী?',
+                 'চলে, কিন্তু প্রতিটা টাকা হাতে মেলাতে হয়, ভুয়া স্ক্রিনশট ধরা কঠিন, আর কার্ডে দিতে চাওয়া কাস্টমার পারে না। '
+                 'SellPunch-এ টাকা আর অর্ডার নিজে থেকে মেলে।'),
+                ('PayStation কি নিরাপদ?',
+                 'PayStation বাংলাদেশ ব্যাংকের লাইসেন্সপ্রাপ্ত পেমেন্ট গেটওয়ে (Payment System Operator)। আমাদের সার্ভার '
+                 'প্রতিটা পেমেন্ট PayStation-এর সাথে মিলিয়ে তবেই অর্ডারে যোগ করে।'),
+            ],
+        },
+        'en': {
+            'nav': 'Payment gateway without trade license',
+            'title': 'Payment Gateway Without Trade License in Bangladesh — bKash, Card',
+            'description': 'Take bKash, Nagad, Rocket and card payments on your shop website without a trade license or your '
+                           'own merchant account. 2.5% fee per payment, paid out to your bKash, Nagad or bank.',
+            'h1': 'Take bKash, Nagad and card payments <em>without a trade license</em>',
+            'lead': 'Getting your own payment gateway or bKash merchant account in Bangladesh usually needs a trade license, a '
+                    'bank account and paperwork — which many new businesses do not have yet. On SellPunch, customers pay by '
+                    'bKash, Nagad, Rocket or card right at your website checkout. The money comes through SellPunch\'s gateway, '
+                    'PayStation (licensed by Bangladesh Bank), and is sent to your bKash, Nagad, Rocket or bank account after the fee.',
+            'points': [
+                ('bi-patch-check-fill', 'No trade license or merchant account of your own',
+                 'The gateway contract, paperwork and checkout setup are on SellPunch. You only tell us which bKash, Nagad, '
+                 'Rocket number or bank account should receive your money.'),
+                ('bi-credit-card-2-front', 'bKash, Nagad, Rocket and cards',
+                 'Customers go from checkout to the payment page and pay the way they like — mobile banking or card. Once paid, '
+                 'the order lands in your dashboard by itself.'),
+                ('bi-shield-exclamation', 'Cut fake orders with an advance delivery charge',
+                 'Pick one of four rules: cash on delivery only, customer chooses, delivery charge now and the rest on delivery, '
+                 'or the full amount in advance.'),
+                ('bi-cash-coin', '2.5% fee, nothing extra for the customer',
+                 'Each successful payment carries a 2.5% fee that includes the gateway charge. No setup cost, and no fee on '
+                 'cash on delivery.'),
+                ('bi-wallet2', 'In your own account after 7 days',
+                 'Each payment can be withdrawn 7 days later. Request a payout once BDT 5,000 is available — it is checked and '
+                 'sent, and you get an SMS with the transaction ID.'),
+                ('bi-receipt', 'Every taka on one page',
+                 'The online payments page lists each payment: order number, how the customer paid, the fee, your share and '
+                 'when it can be withdrawn.'),
+                ('bi-shield-check', 'Fake "payment successful" screens do not work',
+                 'Our server checks every payment with PayStation before adding it to an order, and the same payment is never '
+                 'taken twice.'),
+                ('bi-arrow-repeat', 'Paid even if the customer left halfway',
+                 'Copy the payment link from the order page and send it on Messenger or WhatsApp. When the customer pays, the '
+                 'order confirms itself and the courier only collects what is left.'),
+            ],
+            'steps': [
+                ('Open your shop', 'Enter a shop name and the address you want; your website is live in a minute. Add products.'),
+                ('Turn on payments', 'In Website → Payment, switch online payments on, pick a rule and enter where the money '
+                 'should go.'),
+                ('Withdraw', 'Order payments can be withdrawn after 7 days. Once BDT 5,000 is available, request a payout.'),
+            ],
+            'compare': {
+                'title': 'Your own gateway vs online payments on a SellPunch website',
+                'cols': ['Your own gateway or bKash merchant', 'On a SellPunch website'],
+                'rows': [
+                    ('Trade license', "Usually required — bKash's online business application and gateways such as shurjoPay "
+                     'ask for one', 'Not needed'),
+                    ('Paperwork and approval', 'Application, NID, bank account and business details checked first',
+                     'One switch in the Payment tab — live at once'),
+                    ('Adding it to your website', 'Done by you with a developer or plugin', 'Already built into checkout'),
+                    ('How customers pay', 'Whatever the gateway offers', 'bKash, Nagad, Rocket or card'),
+                    ('Cost', "The gateway's own charges, which vary", '2.5% per payment, gateway charge included'),
+                    ('Where the money goes', 'Your business bank or merchant account',
+                     'Your own bKash, Nagad, Rocket or bank — after 7 days, once BDT 5,000 is available'),
+                    ('Matching money to orders', 'Done separately', 'Order confirms when paid; the courier collects only the rest'),
+                ],
+                'note': "Each gateway's terms and charges differ; this table reflects the application requirements they published "
+                        'in 2026. Check the latest rules on their websites before applying.',
+            },
+            'guide': [
+                ('What people usually do without a trade license', [
+                    'Many sellers give customers a personal bKash number to Send Money to, then match the transaction ID by hand '
+                    'before confirming the order. It works at first, but as orders grow every payment has to be checked manually, '
+                    'wrong transaction IDs and edited screenshots are hard to catch, and customers who want to pay by card walk away.',
+                    'bKash itself says that without a trade license you can open a Personal Retail Account for business. You '
+                    'still match the money to orders yourself.',
+                    'Your own gateway usually means applying with a trade license, NID, bank account and your website or page '
+                    'details, then adding code or a plugin to your website once approved.',
+                    'On SellPunch none of that is needed: online payment is built into your shop website, customers pay on their '
+                    'own, and the order confirms itself when the money arrives.',
+                ]),
+                ('Before choosing a gateway: check for a Bangladesh Bank licence', [
+                    'Bangladesh Bank has warned the public against online payment platforms operating without its licence, and '
+                    'ecommerce money has been stuck on such platforms before. Before you use any gateway, check that it is a '
+                    'Bangladesh Bank licensed PSO or PSP.',
+                    "SellPunch takes customer payments through PayStation — Service Hub Limited's gateway, a Payment System "
+                    'Operator (PSO) licensed by Bangladesh Bank.',
+                ]),
+                ('So is a trade license never needed?', [
+                    'You do not need a trade license to open a SellPunch shop or take online payments on its website. But once '
+                    'the business is regular, getting a trade license under the law is wise — you also need one to open a bank '
+                    'account in the business name or get a bank loan. Trade licenses are issued by your city corporation, '
+                    'municipality or union parishad.',
+                    'For ecommerce and Facebook businesses, also look at the government DBID (Digital Business Identity) — '
+                    'see our guide to starting an online business.',
+                ]),
+            ],
+            'faq': [
+                ('Can I take online payments on my website without a trade license?',
+                 'Yes, on a SellPunch shop. You need no trade license, merchant account or gateway of your own — customer '
+                 "payments come through SellPunch's PayStation gateway and are sent to your bKash, Nagad, Rocket or bank "
+                 'account after the fee.'),
+                ('What is the fee for online payments?',
+                 '2.5% per successful payment, including the gateway charge. Customers pay nothing on top of the price, and '
+                 'cash on delivery has no fee.'),
+                ('When and how do I get the money?',
+                 'Each payment can be withdrawn 7 days later, and you can request a payout once at least BDT 5,000 is '
+                 'available. After a check it is sent to your bKash, Nagad, Rocket or bank account, with an SMS.'),
+                ('Which plans include online payments?',
+                 'Every plan, including the 30-day free trial. Turn it on in Website → Payment and pick a rule; it shows at '
+                 'checkout straight away.'),
+                ('What is wrong with taking Send Money to a personal bKash number?',
+                 'It works, but every payment has to be matched by hand, fake screenshots are hard to catch, and customers who '
+                 'want to pay by card cannot. On SellPunch, payments and orders match themselves.'),
+                ('Is PayStation safe?',
+                 'PayStation is a payment gateway licensed by Bangladesh Bank as a Payment System Operator. Our server checks '
+                 'every payment with PayStation before adding it to an order.'),
+            ],
+        },
+    },
 ]

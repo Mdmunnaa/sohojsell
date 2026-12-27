@@ -56,6 +56,9 @@ FEATURES = [
                  'চাইলে হোম স্ক্রিনে SellPunch অ্যাপ হিসেবেও বসাতে পারেন, Play Store লাগে না।'),
                 ('পরে নিজের ডোমেইন (.com) লাগানো যাবে?',
                  'Premium আর Platinum প্যাকেজে নিজের ডোমেইন যুক্ত করা যায়। তার আগ পর্যন্ত yourshop.sellpunch.com ঠিকানা ফ্রি।'),
+                ('ট্রেড লাইসেন্স ছাড়া ওয়েবসাইটে bKash বা কার্ডে টাকা নেওয়া যাবে?',
+                 'হ্যাঁ। চেকআউটেই কাস্টমার bKash, Nagad, Rocket বা কার্ডে টাকা দিতে পারে — নিজের ট্রেড লাইসেন্স, মার্চেন্ট '
+                 'অ্যাকাউন্ট বা গেটওয়ে লাগে না। প্রতি পেমেন্টে ২.৫% ফি কেটে টাকা আপনার bKash, Nagad, Rocket বা ব্যাংকে পাঠানো হয়।'),
             ],
         },
         'en': {
@@ -104,6 +107,9 @@ FEATURES = [
                  'to your home screen as an app, no Play Store needed.'),
                 ('Can I use my own .com domain later?',
                  'Yes, on the Premium and Platinum plans. Until then your yourshop.sellpunch.com address is free.'),
+                ('Can I take bKash or card payments without a trade license?',
+                 'Yes. Customers pay by bKash, Nagad, Rocket or card at checkout — you need no trade license, merchant account '
+                 'or gateway of your own. After a 2.5% fee per payment, the money is sent to your bKash, Nagad, Rocket or bank.'),
             ],
         },
     },
@@ -1056,7 +1062,9 @@ INDUSTRIES = [
                  'হ্যাঁ। কোড বা ডিজাইন জানতে হয় না — ৪টা তৈরি ডিজাইন থেকে একটা বাছুন, লোগো আর ব্যানার দিন। Facebook চালাতে '
                  'পারলেই পারবেন।'),
                 ('ট্রেড লাইসেন্স ছাড়া শুরু করা যায়?',
-                 'SellPunch-এ সাইনআপের জন্য ট্রেড লাইসেন্স লাগে না; ব্যবসা বড় হলে আইন অনুযায়ী লাইসেন্স করে নেওয়া ভালো।'),
+                 'SellPunch-এ সাইনআপের জন্য ট্রেড লাইসেন্স লাগে না। ওয়েবসাইটে bKash, Nagad, Rocket বা কার্ডে অনলাইন পেমেন্ট '
+                 'নিতেও নিজের ট্রেড লাইসেন্স বা মার্চেন্ট অ্যাকাউন্ট লাগে না — টাকা আসে SellPunch-এর গেটওয়ে দিয়ে। ব্যবসা বড় হলে '
+                 'আইন অনুযায়ী লাইসেন্স করে নেওয়া ভালো।'),
                 ('কেনার আগে দেখে নেওয়া যায়?',
                  'হ্যাঁ — লাইভ ডেমো দোকানে ঢুকে পুরো ড্যাশবোর্ড চালিয়ে দেখুন, অ্যাকাউন্ট খুলতে হয় না।'),
             ],
@@ -1111,8 +1119,10 @@ INDUSTRIES = [
                 ('Can I do it without knowing how to build websites?',
                  'Yes. No code or design skills — pick one of 4 ready-made designs and add your logo and banner. If you can use '
                  'Facebook you can use SellPunch.'),
-                ('Can I start without a trade licence?',
-                 'Signing up to SellPunch does not need a trade licence; as the business grows, getting one under the law is wise.'),
+                ('Can I start without a trade license?',
+                 'Signing up to SellPunch does not need a trade license. Taking bKash, Nagad, Rocket or card payments on your '
+                 "website does not need your own trade license or merchant account either — the money comes through SellPunch's "
+                 'gateway. As the business grows, getting a trade license under the law is wise.'),
                 ('Can I try it before paying?',
                  'Yes — open the live demo shop and use the whole dashboard, no account needed.'),
             ],
