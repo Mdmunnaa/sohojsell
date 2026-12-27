@@ -47,6 +47,9 @@
 	"keep_vars": true,
 	"vars": {
 		"PRIMARY_HOST": "sellpunch.com",
+		// সেলারদের নিজের ডোমেইনের Lightsail সার্ভারের স্থায়ী IP (../deploy/edge/README.md) — খালি ডোমেইনের A রেকর্ডে এটাই দেখায়।
+		// Secret DOMAIN_PROXY_SECRET না থাকলে এটা কিছুই বদলায় না।
+		"CUSTOM_DOMAIN_IP": "13.250.194.142",
 		// "true" থাকলে প্রতি ৫ মিনিটে সার্ভারকে জাগিয়ে রাখে, কাস্টমারকে অপেক্ষা করতে হয় না
 		"KEEP_WARM": "true"
 	},
