@@ -216,9 +216,11 @@ def _edge_check(domain):
         return Shop.DOMAIN_PENDING, f'ডোমেইনে পুরনো AAAA রেকর্ড আছে ({stray[0]}), সেটা মুছে দিন'
     import requests
     try:
-        response = requests.get(f'https://{domain}/healthz/', timeout=(8, 30), allow_redirects=False,
+        # প্রথম ঢোকায় Caddy Let's Encrypt থেকে সার্টিফিকেট আনে — হাতমেলানো তখন ১০–২০ সেকেন্ড আটকে থাকে, তাই লম্বা সময়
+        # (দুটো মিলিয়ে gunicorn-এর ৬০ সেকেন্ডের মধ্যে)
+        response = requests.get(f'https://{domain}/healthz/', timeout=(25, 25), allow_redirects=False,
                                 headers={'User-Agent': 'SellPunch domain check'})
-    except requests.exceptions.SSLError:
+    except (requests.exceptions.SSLError, requests.exceptions.Timeout):
         return Shop.DOMAIN_DNS_OK, 'SSL এখনো তৈরি হয়নি'
     except requests.RequestException as exc:
         log.warning('edge check %s failed: %s', domain, exc)

@@ -48,6 +48,8 @@ class FakeNet:
         state = self.sites.get(host, 'down')
         if state == 'ssl':
             raise requests.exceptions.SSLError('certificate verify failed')
+        if state == 'slow':                     # Caddy তখনো Let's Encrypt থেকে সার্টিফিকেট আনছে
+            raise requests.exceptions.ConnectTimeout('timed out')
         if state == 'down':
             raise requests.ConnectionError('refused')
         headers = {} if state == 'nomark' else {domains.EDGE_MARK_HEADER: '1'}
@@ -137,6 +139,9 @@ class CustomDomainProxyTests(ShopTestMixin, TestCase):
         self.assertIn('SSL এখনো তৈরি হয়নি', page)
         self.assertEqual(self._status(), 'dns_ok')
         self.assertIn('আবার &quot;যাচাই করুন&quot; চাপুন', page)
+        self.net.sites['www.rahimfashion.com'] = 'slow'
+        self.assertIn('SSL এখনো তৈরি হয়নি', self._verify())
+        self.assertEqual(self._status(), 'dns_ok')
         # পুরো পথ কাজ করছে (Worker-এর X-SP-Edge: 1) → চালু
         self.net.sites['www.rahimfashion.com'] = 'ok'
         page = self._verify()
