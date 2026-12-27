@@ -99,7 +99,7 @@ Facebook কানেক্ট আর PayStation পেমেন্টও ধা
 
 **কিছু গোলমাল হলে (১ মিনিটে Render-এ ফেরা):**
 - রেকর্ডগুলো আগে ধূসর (DNS only) ছিল → আবার **DNS only** করে দিন।
-- আগে থেকেই কমলা ছিল → Worker sellpunch → Settings → **Domains & Routes** থেকে `sellpunch.com/*`, `www…`, `*.sellpunch.com/*` আর `*/*` মুছুন।
+- আগে থেকেই কমলা ছিল → Worker sellpunch → Settings → **Domains & Routes** থেকে `sellpunch.com/*`, `www…` আর `*.sellpunch.com/*` মুছুন (Cloudflare for SaaS চালু থাকলে `*/*`-ও)।
 
 **৭ দিন পর** সব ঠিক থাকলে Render → sohojsell → Settings → **Suspend**। তার আগে Master HQ-তে দেখুন কোনো দোকান
 নিজের ডোমেইন (www.yourshop.com) চালাচ্ছে কিনা — চালালে নিচের "Premium-এর নিজের ডোমেইন" আগে করতে হবে।
@@ -170,8 +170,8 @@ Free প্ল্যানের zone-এও চলে, আলাদা কর�
 5. **Secrets:** Workers & Pages → sellpunch → Settings → **Variables and Secrets** —
    `CLOUDFLARE_API_TOKEN` = ধাপ ৩-এর টোকেন (Secret), `CLOUDFLARE_ZONE_ID` = ধাপ ৪-এর আইডি।
    (`CUSTOM_DOMAIN_TARGET` না দিলে `shops.sellpunch.com` ধরে নেয়।)
-6. **Route:** `wrangler.jsonc`-এ `*/*` route আছে, পরের deploy-এ নিজে বসে। Worker → Settings → Domains & Routes-এ
-   `*/*` দেখা গেলে ঠিক আছে।
+6. **Route:** `wrangler.jsonc`-এর `routes`-এ `{ "pattern": "*/*", "zone_name": "sellpunch.com" }` যোগ করে push করুন
+   (SaaS চালুর আগে Cloudflare এটা মানে না, তাই এখন নেই)। Worker → Settings → Domains & Routes-এ `*/*` দেখা গেলে ঠিক আছে।
 
 **যাচাই:** নিজের একটা ডোমেইনে (বা সাবডোমেইনে, যেমন `test.আপনারডোমেইন.com`) `CNAME → shops.sellpunch.com` দিন,
 একটা Premium/ট্রায়াল দোকানে সেটা লিখে সেভ করুন, কয়েক মিনিট পর "যাচাই করুন"। চালু হলে সেই ঠিকানায় দোকান খুলবে,
