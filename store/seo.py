@@ -90,17 +90,25 @@ def sitemap_xml(shop, request):
     return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
 
 
+# দোকানের ওয়েবসাইটের যে ঠিকানাগুলো শুধু পেজের ভেতরের কাজের (POST বা JSON) — পাতার JS-এ এদের ঠিকানা লেখা থাকে,
+# Google সেখান থেকে তুলে GET করে 405 পায় আর Search Console "Blocked due to other 4xx issue" দেখায়। তাই ঘুরতে মানা।
+SHOP_PRIVATE_PATHS = ('/place-order/', '/order/', '/t/', '/checkout-draft/', '/coupon/', '/live/state/',
+                      '/live/claim/', '/live/wait/', '/live/leave/', '/payment/return/')
+
+
 def robots_txt(shop, request):
     sitemap = request.build_absolute_uri(storefront_link(shop, 'storefront_sitemap', request=request))
-    return ('User-agent: *\nAllow: /\nDisallow: /place-order/\nDisallow: /order/\nDisallow: /t/\n'
-            'Disallow: /checkout-draft/\n' + f'Sitemap: {sitemap}\n')
+    lines = ['User-agent: *', 'Allow: /'] + [f'Disallow: {path}' for path in SHOP_PRIVATE_PATHS]
+    return '\n'.join(lines) + f'\nSitemap: {sitemap}\n'
 
 
 # ---------------------------------------------------------------- মূল সাইট (sellpunch.com) — দোকানের না
 MAIN_PRIVATE_PATHS = ('/accounts/', '/admin/', '/saas-master/', '/demo/', '/dashboard/', '/setup-shop/', '/pos/',
                       '/orders/', '/products/', '/customers/', '/reports/', '/dues/', '/website/', '/sms/', '/offers/',
                       '/landing/', '/purchases/', '/settings/', '/billing/', '/payment/', '/staff/', '/facebook/',
-                      '/internal/', '/app/')
+                      '/internal/', '/app/', '/order/', '/invoice/', '/courier/', '/master/', '/live-sale/',
+                      '/reviews/', '/suppliers/', '/expenses/', '/online-orders/', '/barcodes/', '/settlement/',
+                      '/banners/', '/categories/', '/messenger/', '/api/')
 MAIN_PUBLIC_PAGES = ('about', 'security', 'contact', 'privacy_policy', 'terms', 'refund_policy')
 
 
@@ -118,6 +126,8 @@ def main_robots_txt(request):
     # লগইন পাতা খোলা (নিজেই noindex বলে) — সব পাতা থেকে লিংক আছে, বন্ধ রাখলে Bing "Blocked by robots.txt" ভুল দেখায়
     lines = ['User-agent: *', 'Allow: /', 'Allow: /accounts/signup/', 'Allow: /accounts/login/']
     lines += [f'Disallow: {path}' for path in MAIN_PRIVATE_PATHS]
+    # দোকান /shop/<slug>/ ঠিকানাতেও খোলে — সেখানের কাজের ঠিকানাগুলোও বন্ধ
+    lines += [f'Disallow: /shop/*{path}' for path in SHOP_PRIVATE_PATHS]
     lines.append(f'Sitemap: {main_site_url(request)}/sitemap.xml')
     return '\n'.join(lines) + '\n'
 
