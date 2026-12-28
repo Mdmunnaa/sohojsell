@@ -1,10 +1,25 @@
 <!-- meta
-title: How to Start an Online Business in Bangladesh — 10-Step Guide (2026)
-description: Start an online business in Bangladesh in 10 steps: choosing products, pricing for profit, Facebook page, website, courier, payments without a trade license, DBID and your first customers.
+title: How to Start an Online Business in Bangladesh: What You Need
+description: What you need to start an online business in Bangladesh — products, money, Facebook page, website, courier, papers — in one checklist, then 10 steps to the first sale.
 -->
-# How to Start an Online Business in Bangladesh — a 10-Step Guide
+# How to Start an Online Business in Bangladesh — What You Need, in 10 Steps
 
-You can start an online business from home in Bangladesh with little money — yet many people give up within the first few months. Three reasons come up again and again: the price never covered delivery and returns, orders became chaos, and fake orders ate the profit. This guide walks through ten steps from the idea to the first sale, based on how selling online actually works in Bangladesh.
+You can start an online business from home in Bangladesh with little money — yet many people give up within the first few months. Three reasons come up again and again: the price never covered delivery and returns, orders became chaos, and fake orders ate the profit. This guide starts with a one-glance checklist of what you need, then walks through ten steps from the idea to the first sale, based on how selling online actually works in Bangladesh.
+
+## What you need to start an online business — at a glance
+
+| What you need | Needed from day one? | Where to get it |
+|---|---|---|
+| Products to sell, and money to buy stock | Yes | Wholesale markets, makers, or your own handmade goods (steps 1–2) |
+| A smartphone and internet | Yes | A computer is not required |
+| National ID card (NID) | Yes | Couriers, bKash and DBID all ask for it |
+| A Facebook page | Yes | Free, takes ten minutes (step 4) |
+| A website that takes orders | Best from the start | [Ready in 1 minute on SellPunch](/en/features/online-shop/), 30 days free (step 5) |
+| A courier merchant account | Yes | Steadfast, Pathao, RedX — free to open (step 6) |
+| A way to get paid | Yes | Cash on delivery; for online payments, [a bKash merchant account or a gateway](/en/blog/bkash-merchant-account/) (step 7) |
+| DBID | Government registration for online businesses | Apply with your NID (step 8) |
+| Trade license | Not needed on day one | Useful as you grow, for banks and merchant services (step 8) |
+| A ledger or accounting software | From the first day | [How to keep shop accounts](/en/blog/dokaner-hisab-rakhar-niyom/) (step 10) |
 
 ## 1. Decide what to sell
 

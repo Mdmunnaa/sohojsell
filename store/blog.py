@@ -26,6 +26,15 @@ FAQ_HEADING = {'bn': 'প্রশ্ন ও উত্তর', 'en': 'Frequently
 
 # ক্রমটাই ব্লগের তালিকার ক্রম। features = যে ফিচার, ব্যবসার ধরন বা খোঁজার পাতায় (slug, store/marketing.py) এই লেখার লিংক দেখাবে।
 POSTS = [
+    {'slug': 'bkash-merchant-account', 'icon': 'bi-wallet2', 'date': '2026-12-28', 'updated': '2026-12-28',
+     'features': ['payment-gateway-without-trade-license', 'online-shop', 'facebook-page-website', 'new-business',
+                  'home-business']},
+    {'slug': 'facebook-ad-landing-page', 'icon': 'bi-layout-text-window', 'date': '2026-12-28', 'updated': '2026-12-28',
+     'features': ['landing-page', 'facebook-page-website', 'clothing', 'cosmetics', 'gadgets']},
+    {'slug': 'dokaner-hisab-rakhar-niyom', 'icon': 'bi-journal-text', 'date': '2026-12-28', 'updated': '2026-12-28',
+     'features': ['accounting', 'due-book', 'pos-software', 'inventory', 'grocery', 'gadgets', 'books']},
+    {'slug': 'online-business-idea', 'icon': 'bi-stars', 'date': '2026-12-28', 'updated': '2026-12-28',
+     'features': ['new-business', 'home-business', 'online-shop', 'clothing', 'cosmetics', 'books']},
     {'slug': 'facebook-live-sell', 'icon': 'bi-broadcast-pin', 'date': '2026-12-24', 'updated': '2026-12-24',
      'features': ['live-selling', 'clothing', 'cosmetics', 'facebook-page-website', 'home-business']},
     {'slug': 'ecommerce-website-price-bangladesh', 'icon': 'bi-cash-stack', 'date': '2026-12-02', 'updated': '2026-12-15',
@@ -34,8 +43,8 @@ POSTS = [
     {'slug': 'free-ecommerce-website', 'icon': 'bi-gift', 'date': '2026-12-02', 'updated': '2026-12-15',
      'features': ['online-shop', 'facebook-page-website', 'new-business', 'home-business', 'clothing', 'cosmetics',
                   'website-500-taka', 'readymade-ecommerce-website']},
-    {'slug': 'online-business-shuru', 'icon': 'bi-rocket-takeoff', 'date': '2026-12-02', 'updated': '2026-12-27',
-     'features': ['online-shop', 'facebook-page-website', 'courier-integration', 'new-business', 'home-business',
+    {'slug': 'online-business-shuru', 'icon': 'bi-rocket-takeoff', 'date': '2026-12-02', 'updated': '2026-12-28',
+     'features': ['new-business', 'home-business', 'online-shop', 'facebook-page-website', 'courier-integration',
                   'payment-gateway-without-trade-license']},
     {'slug': 'pos-software-price-bangladesh', 'icon': 'bi-upc-scan', 'date': '2026-12-02', 'updated': '2026-12-15',
      'features': ['pos-software', 'inventory', 'due-book', 'grocery', 'gadgets', 'books']},
@@ -114,8 +123,10 @@ def all_posts(lang='bn'):
 
 
 def for_feature(slug, lang='bn'):
-    """এই ফিচার পাতায় যেসব লেখার লিংক দেখাবে।"""
-    return [p for p in all_posts(lang) if slug in p.get('features', [])]
+    """এই ফিচার পাতায় যেসব লেখার লিংক দেখাবে — যে লেখার features-এ পাতাটা যত আগে, সেটা তত আগে (সমান হলে POSTS-এর ক্রম)।
+    পাতায় প্রথম ৩টা দেখায়, তাই নতুন লেখা যোগ করলে মূল লেখা যেন সরে না যায়।"""
+    posts = [p for p in all_posts(lang) if slug in p.get('features', [])]
+    return sorted(posts, key=lambda p: p['features'].index(slug))
 
 
 def _body_markdown(slug, lang):
