@@ -31,6 +31,16 @@ def _with_query(request, path):
     return f'{path}?{query}' if query else path
 
 
+# নিজের ডোমেইনে পাঠানো ৩০১ (Google-এর জন্য স্থায়ী), কিন্তু ব্রাউজার মনে রাখে মাত্র ১ ঘণ্টা। Cache-Control ছাড়া ব্রাউজার ৩০১
+# চিরকাল মনে রাখে — সেলার পরে ডোমেইন সরালে বা বদলালে আগের কাস্টমাররা পুরনো ডোমেইনেই যেতে থাকত, দোকান খুলত না।
+OWN_DOMAIN_REDIRECT_SECONDS = 3600
+
+
+def _to_own_domain(url):
+    response = HttpResponsePermanentRedirect(url)
+    response['Cache-Control'] = f'max-age={OWN_DOMAIN_REDIRECT_SECONDS}'
+    return response
+
 class ShopSubdomainMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
@@ -56,7 +66,7 @@ class ShopSubdomainMiddleware:
                 own = live_domain(shop)
                 if own and request.method in ('GET', 'HEAD') and not request.path_info.startswith(PASSTHROUGH_PREFIXES):
                     # নিজের ডোমেইন চালু: পাতাগুলো একটাই ঠিকানায় (Google-এ দুই কপি না), পুরনো লিংকও কাজ করে
-                    return HttpResponsePermanentRedirect(f'https://{own}' + _with_query(request, request.path))
+                    return _to_own_domain(f'https://{own}' + _with_query(request, request.path))
                 return self._serve_shop(request, shop)
         elif self._may_be_custom_domain(host, base):
             bare = host[4:] if host.startswith('www.') else host
@@ -65,7 +75,7 @@ class ShopSubdomainMiddleware:
                 own = live_domain(shop)
                 if own and own != host and request.method in ('GET', 'HEAD'):
                     # www ছাড়া/সহ অন্য রূপে এলে সেলার যেটা লাগিয়েছেন সেখানে
-                    return HttpResponsePermanentRedirect(f'https://{own}' + _with_query(request, request.path))
+                    return _to_own_domain(f'https://{own}' + _with_query(request, request.path))
                 if own:
                     return self._serve_shop(request, shop)
                 # এখনো চালু হয়নি, বা প্যাকেজে নিজের ডোমেইন নেই → সাবডোমেইনে

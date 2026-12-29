@@ -540,6 +540,7 @@ class PlanLimitsTests(ShopTestMixin, TestCase):
             # www ছাড়া রূপে এলে সেলার যেটা লাগিয়েছেন সেখানে
             twin = self.client.get('/p/?x=1', HTTP_HOST='rahim.com')
             self.assertEqual((twin.status_code, twin['Location']), (301, 'https://www.rahim.com/p/?x=1'))
+            self.assertEqual(twin['Cache-Control'], 'max-age=3600')     # ব্রাউজার চিরকাল মনে রাখবে না
             missing = self.client.get('/', HTTP_HOST='www.nobody.com')
             self.assertEqual(missing.status_code, 404)
             self.assertIn('এই ঠিকানায় কোনো দোকান নেই', missing.content.decode())
@@ -8317,6 +8318,8 @@ class CustomDomainCloudflareTests(ShopTestMixin, TestCase):
         Shop.objects.filter(pk=self.shop.pk).update(custom_domain='www.rahimfashion.com', custom_domain_status='live')
         moved = self.client.get('/product/5/?ref=fb', HTTP_HOST='rahim.sellpunch.com')
         self.assertEqual((moved.status_code, moved['Location']), (301, 'https://www.rahimfashion.com/product/5/?ref=fb'))
+        # ৩০১ ব্রাউজার ১ ঘণ্টাই মনে রাখে — সেলার ডোমেইন সরালে আগের কাস্টমাররা আবার সাবডোমেইনে দোকান পায়
+        self.assertEqual(moved['Cache-Control'], 'max-age=3600')
         self.assertEqual(self.client.get('/', HTTP_HOST='www.rahimfashion.com').status_code, 200)
         home = self.client.get('/', HTTP_HOST='www.rahimfashion.com').content.decode()
         self.assertIn('<link rel="canonical" href="http://www.rahimfashion.com/">', home)
