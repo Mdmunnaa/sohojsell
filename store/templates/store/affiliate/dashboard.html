@@ -1,0 +1,340 @@
+{% extends 'store/public_base.html' %}
+{% load bangla %}
+{% block title %}অ্যাফিলিয়েট — {{ member.name }} | {{ site.name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block extra_css %}
+<style>
+.afd{max-width:1080px;margin:28px auto 0;padding:0 16px}
+.afd-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.afd-head h1{font-size:clamp(24px,3vw,30px);font-weight:800;margin:0}
+.afd-head p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.afd-head .links{display:flex;gap:8px;flex-wrap:wrap}
+.afd-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:100px;border:1.5px solid var(--border);background:#fff;color:var(--ink2);font-weight:700;font-size:13.5px;text-decoration:none}
+.afd-pill:hover{border-color:var(--brand);color:var(--brand)}
+.afd-card{background:#fff;border:1px solid var(--border);border-radius:18px;box-shadow:0 2px 14px rgba(13,13,26,.04);padding:22px 24px;margin-bottom:18px}
+.afd-card h2{font-size:18px;font-weight:800;margin:0 0 4px}
+.afd-card .hint{color:var(--muted);font-size:14px;margin:0 0 14px;line-height:1.6}
+.afd-alert{display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:14px 16px;margin-bottom:18px;font-size:14.5px;line-height:1.6}
+.afd-alert i{font-size:19px;margin-top:1px}
+.afd-alert.warn{background:#FFFBEB;border:1px solid #FDE68A;color:#78350F}
+.afd-alert.warn i{color:#B45309}
+.afd-alert.bad{background:#FEF2F2;border:1px solid #FECACA;color:#7F1D1D}
+.afd-alert.good{background:#ECFDF5;border:1px solid #BBF7D0;color:#14532D}
+.afd-alert.good i{color:#15803D}
+.afd-alert a{font-weight:700;color:inherit}
+.afd-alert ol{margin:6px 0 0;padding-left:20px}
+
+/* লিংক — পাতার মূল জিনিস */
+.afd-link{background:var(--ink);color:#fff;border:0;padding:24px}
+.afd-link .lbl{font-size:13.5px;font-weight:700;color:rgba(255,255,255,.65);margin-bottom:8px}
+.afd-copy{display:flex;gap:8px;align-items:stretch}
+.afd-copy output{flex:1;min-width:0;display:flex;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 16px;font-size:clamp(16px,2.4vw,21px);font-weight:800;letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'Plus Jakarta Sans',sans-serif}
+.afd-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:12px;padding:0 18px;min-height:46px;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.afd-btn.brand{background:var(--grad);color:#fff}
+.afd-btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18)}
+.afd-btn.ghost:hover{background:rgba(255,255,255,.16);color:#fff}
+.afd-btn.line{background:#fff;color:var(--ink);border:1.5px solid var(--border)}
+.afd-btn.line:hover{border-color:var(--brand);color:var(--brand)}
+.afd-share{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.afd-share .afd-btn{min-height:40px;font-size:14px;padding:0 14px}
+.afd-link .note{margin:14px 0 0;font-size:13.5px;color:rgba(255,255,255,.7);line-height:1.6}
+.afd-other{margin-top:16px;border-top:1px solid rgba(255,255,255,.14);padding-top:14px}
+.afd-other summary{cursor:pointer;font-weight:700;font-size:14.5px;color:rgba(255,255,255,.85)}
+.afd-other .row2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.afd-other select{flex:1;min-width:220px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;padding:10px 12px;font:inherit;font-size:14.5px}
+.afd-other select option{color:var(--ink)}
+.afd-other output{display:block;margin-top:8px;font-size:13.5px;color:rgba(255,255,255,.75);word-break:break-all}
+
+.afd-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.afd-kpi{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 18px}
+.afd-kpi .k{font-size:13.5px;font-weight:700;color:var(--muted)}
+.afd-kpi .v{font-size:26px;font-weight:800;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.afd-kpi .f{font-size:13px;color:var(--muted);line-height:1.5}
+.afd-kpi.main{border-color:#BBF7D0;background:#F0FDF4}
+.afd-kpi.main .v{color:#15803D}
+
+.afd-tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.afd-tbl th{font-size:13px;color:var(--muted);font-weight:700;text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+.afd-tbl td{padding:12px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+.afd-tbl tr:last-child td{border-bottom:0}
+.afd-tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.afd-tbl .meta{display:block;font-size:12.5px;color:var(--muted)}
+.afd-tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:100px;padding:3px 10px;white-space:nowrap}
+.afd-tag.trial{background:#EFF6FF;color:#1D4ED8}
+.afd-tag.paid,.afd-tag.ready{background:#ECFDF5;color:#15803D}
+.afd-tag.off,.afd-tag.cancelled{background:#F3F4F6;color:#4B5563}
+.afd-tag.wait{background:#FFFBEB;color:#B45309}
+.afd-tag.sent{background:#EEF2FF;color:#4338CA}
+.afd-empty{text-align:center;color:var(--muted);padding:22px 10px;font-size:14.5px;line-height:1.6}
+.afd-empty b{display:block;color:var(--ink);font-size:15.5px;margin-bottom:2px}
+
+.afd-posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.afd-post{border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.afd-post h3{font-size:14.5px;font-weight:800;margin:0}
+.afd-post p{white-space:pre-line;font-size:14px;line-height:1.65;color:var(--ink2);margin:0;flex:1;word-break:break-word}
+.afd-post .afd-btn{min-height:38px;font-size:14px;align-self:flex-start;padding:0 14px}
+
+.afd-split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.afd-mini{width:100%;font-size:14px;border-collapse:collapse}
+.afd-mini td,.afd-mini th{padding:8px 6px;border-bottom:1px solid var(--border);text-align:left}
+.afd-mini th{font-size:12.5px;color:var(--muted)}
+.afd-mini .num{text-align:right}
+.afd-form label{font-weight:700;font-size:14px;color:var(--ink2);margin-bottom:6px;display:block}
+.afd-form .form-control,.afd-form .form-select{border-radius:10px;padding:10px 13px;border:1px solid #dfe1ea;background:#fafafd;font-size:15px}
+.afd-form .form-control:focus,.afd-form .form-select:focus{border-color:var(--brand);box-shadow:0 0 0 .22rem rgba(214,58,47,.16);background:#fff}
+.afd-form .err{color:#dc3545;font-size:13px;margin-top:4px}
+.afd-save{border:0;border-radius:12px;padding:12px 22px;font-weight:800;color:#fff;background:var(--grad)}
+.afd-foot{font-size:13.5px;color:var(--muted);text-align:center;margin:8px 0 0;line-height:1.7}
+.afd-foot a{color:var(--brand-dark);font-weight:700}
+
+@media(max-width:900px){.afd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.afd-posts,.afd-split{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .afd-card{padding:18px 16px}
+  .afd-copy{flex-direction:column}
+  .afd-share .afd-btn{flex:1 1 auto}
+  .afd-tbl thead{display:none}
+  .afd-tbl,.afd-tbl tbody,.afd-tbl tr,.afd-tbl td{display:block;width:100%}
+  .afd-tbl tr{border-bottom:1px solid var(--border);padding:8px 0}
+  .afd-tbl tr:last-child{border-bottom:0}
+  .afd-tbl td{border:0;padding:3px 0;text-align:left}
+  .afd-tbl td.num{text-align:left}
+  .afd-tbl td[data-label]::before{content:attr(data-label) ": ";color:var(--muted);font-size:13px}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="afd">
+  <div class="afd-head">
+    <div>
+      <h1>অ্যাফিলিয়েট</h1>
+      <p>{{ member.name }} · প্রতিটা পেমেন্টের {{ rate|bn }}%, প্রথম {{ months|bn }} মাস</p>
+    </div>
+    <div class="links">
+      {% if has_shop %}<a class="afd-pill" href="{% url 'dashboard' %}"><i class="bi bi-shop"></i> দোকানের ড্যাশবোর্ড</a>{% endif %}
+      <a class="afd-pill" href="{% url 'affiliate_program' %}#rules" target="_blank" rel="noopener"><i class="bi bi-journal-text"></i> নিয়ম</a>
+      <a class="afd-pill" href="#settings"><i class="bi bi-gear"></i> সেটিংস</a>
+    </div>
+  </div>
+
+  {% if messages %}{% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show rounded-3 small" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="বন্ধ"></button></div>
+  {% endfor %}{% endif %}
+
+  {% if not member.is_active %}
+  <div class="afd-alert bad"><i class="bi bi-slash-circle" aria-hidden="true"></i><span><b>আপনার অ্যাফিলিয়েট অ্যাকাউন্ট বন্ধ আছে।</b> লিংক এখন কাজ করছে না, নতুন কমিশনও হবে না।{% if member.blocked_reason %} কারণ: {{ member.blocked_reason }}।{% endif %} জানতে চাইলে <a href="{% url 'contact' %}">যোগাযোগ করুন</a>।</span></div>
+  {% elif welcome %}
+  <div class="afd-alert good"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span><b>আপনার লিংক তৈরি।</b> শুরু করতে:
+    <ol><li>নিচের লিংক কপি করুন।</li><li>তৈরি করা পোস্টগুলোর একটা আপনার পেজ বা গ্রুপে দিন।</li>{% if not member.payout_account %}<li><a href="#settings">টাকা নেওয়ার নম্বর</a> দিয়ে রাখুন।</li>{% endif %}</ol></span></div>
+  {% endif %}
+
+  <section class="afd-card afd-link" aria-labelledby="mylink">
+    <div class="lbl" id="mylink">আপনার লিংক</div>
+    <div class="afd-copy">
+      <output id="aff-link" data-copy="{{ link }}">{{ link_display }}</output>
+      <button type="button" class="afd-btn brand" data-copy-from="aff-link"><i class="bi bi-copy"></i> <span>কপি করুন</span></button>
+    </div>
+    <div class="afd-share">
+      <a class="afd-btn ghost" href="https://www.facebook.com/sharer/sharer.php?u={{ link|urlencode:'' }}" target="_blank" rel="noopener"><i class="bi bi-facebook"></i> Facebook-এ শেয়ার</a>
+      <a class="afd-btn ghost" href="https://wa.me/?text={{ posts.0.1|urlencode:'' }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp-এ পাঠান</a>
+      <button type="button" class="afd-btn ghost" data-share="{{ link }}" hidden><i class="bi bi-share"></i> অন্য অ্যাপে</button>
+    </div>
+    <p class="note">এই লিংকে এসে দোকান খুললে নতুন দোকান {{ trial_link|bn }} দিন ফ্রি পায়। ক্লিকের পর একই ফোন বা কম্পিউটারে ৬০ দিন মনে থাকে।</p>
+    <details class="afd-other">
+      <summary>অন্য কোনো পাতার লিংক চান?</summary>
+      <div class="row2">
+        <select id="aff-target" aria-label="কোন পাতা">{% for url, label in targets %}<option value="{{ url }}">{{ label }}</option>{% endfor %}</select>
+        <button type="button" class="afd-btn ghost" data-copy-select="aff-target"><i class="bi bi-copy"></i> <span>কপি</span></button>
+      </div>
+      <output id="aff-target-url">{{ targets.0.0 }}</output>
+    </details>
+  </section>
+
+  <div class="afd-kpis">
+    <div class="afd-kpi main"><div class="k">তোলা যাবে</div><div class="v">{{ money.available|taka }}</div>
+      <div class="f">{% if money.available >= min_payout %}{{ next_payout|bn_day }}-এর মধ্যে পাঠানো হবে{% else %}৳{{ min_payout|floatformat:0|bn }} হলে পাঠানো হয়{% endif %}</div></div>
+    <div class="afd-kpi"><div class="k">অপেক্ষায়</div><div class="v">{{ money.on_hold|taka }}</div>
+      <div class="f">{% if money.next_release %}প্রথমটা তোলা যাবে {{ money.next_release|bn_day }}{% else %}প্রতিটা কমিশন {{ hold_days|bn }} দিন পর তোলা যায়{% endif %}</div></div>
+    <div class="afd-kpi"><div class="k">মোট আয়</div><div class="v">{{ money.earned|taka }}</div>
+      <div class="f">পাঠানো হয়েছে {{ money.paid|taka }}</div></div>
+    <div class="afd-kpi"><div class="k">দোকান</div><div class="v">{{ stats.shops|bn }}</div>
+      <div class="f">পেইড {{ stats.paying|bn }} · ৩০ দিনে ক্লিক {{ stats.clicks_30|bn }}</div></div>
+  </div>
+
+  {% if not member.payout_account %}
+  <div class="afd-alert warn"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><span>টাকা পাঠানোর নম্বর এখনো দেননি। <a href="#settings">bKash, Nagad বা Rocket নম্বর দিন</a>, নাহলে কমিশন জমা থাকলেও পাঠানো যাবে না।</span></div>
+  {% endif %}
+
+  <section class="afd-card" aria-labelledby="shops-h">
+    <h2 id="shops-h">আপনার লিংকে আসা দোকান</h2>
+    <p class="hint">দোকান প্যাকেজ কিনলে প্রথম পেমেন্ট থেকে {{ months|bn }} মাস প্রতিটা পেমেন্টে কমিশন।</p>
+    {% if shops %}
+    <table class="afd-tbl">
+      <thead><tr><th>দোকান</th><th>যোগ দিয়েছে</th><th>অবস্থা</th><th class="num">আপনার আয়</th><th>কমিশন চলবে</th></tr></thead>
+      <tbody>
+      {% for s in shops %}
+        <tr>
+          <td><b>{{ s.name }}</b><span class="meta">{{ s.slug }}.{{ site.store_domain|default:'sellpunch.com' }}</span></td>
+          <td data-label="যোগ দিয়েছে">{{ s.joined|bn_day }}</td>
+          <td data-label="অবস্থা"><span class="afd-tag {{ s.tone }}">{{ s.state }}</span></td>
+          <td class="num" data-label="আপনার আয়">{{ s.earned|taka }}</td>
+          <td data-label="কমিশন চলবে">{% if s.until %}{{ s.until|bn_day }} পর্যন্ত{% else %}<span class="meta">প্রথম পেমেন্টের পর থেকে {{ months|bn }} মাস</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="afd-empty"><b>এখনো কোনো দোকান আসেনি</b>লিংকটা শেয়ার করুন। কেউ লিংকে এসে দোকান খুললেই এখানে দেখাবে।</div>
+    {% endif %}
+  </section>
+
+  <section class="afd-card" aria-labelledby="comm-h">
+    <h2 id="comm-h">কমিশন</h2>
+    <p class="hint">প্রতিটা কমিশন {{ hold_days|bn }} দিন অপেক্ষায় থাকে (দোকান টাকা ফেরত নিলে বাতিল হয়), তারপর তোলা যায়।</p>
+    {% if commissions %}
+    <table class="afd-tbl">
+      <thead><tr><th>তারিখ</th><th>দোকান</th><th>প্যাকেজ</th><th class="num">দোকান দিয়েছে</th><th class="num">আপনার কমিশন</th><th>অবস্থা</th></tr></thead>
+      <tbody>
+      {% for c in commissions %}
+        <tr>
+          <td>{{ c.created_at|bn_day }}</td>
+          <td data-label="দোকান">{{ c.shop_name }}</td>
+          <td data-label="প্যাকেজ">{{ c.plan_name }}{% if c.days %}<span class="meta">{{ c.days|bn }} দিন</span>{% endif %}</td>
+          <td class="num" data-label="দোকান দিয়েছে">{{ c.base_amount|taka }}</td>
+          <td class="num" data-label="আপনার কমিশন"><b>{{ c.amount|taka }}</b></td>
+          <td data-label="অবস্থা">
+            {% if c.status == 'paid' %}<span class="afd-tag sent">পাঠানো হয়েছে</span>{% if c.payout %}<span class="meta">{{ c.payout.paid_at|bn_day }}</span>{% endif %}
+            {% elif c.status == 'cancelled' %}<span class="afd-tag cancelled">বাতিল</span>{% if c.cancel_reason %}<span class="meta">{{ c.cancel_reason }}</span>{% endif %}
+            {% elif c.available_on <= today %}<span class="afd-tag ready">তোলা যাবে</span>
+            {% else %}<span class="afd-tag wait">অপেক্ষায়</span><span class="meta">{{ c.available_on|bn_day }} থেকে তোলা যাবে</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="afd-empty"><b>এখনো কোনো কমিশন নেই</b>আপনার লিংকে আসা দোকান প্যাকেজ কিনলেই এখানে যোগ হবে।</div>
+    {% endif %}
+  </section>
+
+  {% if payouts %}
+  <section class="afd-card" aria-labelledby="pay-h">
+    <h2 id="pay-h">পাঠানো টাকা</h2>
+    <table class="afd-tbl">
+      <thead><tr><th>তারিখ</th><th class="num">টাকা</th><th>কোথায়</th><th>লেনদেন নম্বর</th></tr></thead>
+      <tbody>
+      {% for p in payouts %}
+        <tr><td>{{ p.paid_at|bn_day }}</td><td class="num" data-label="টাকা"><b>{{ p.amount|taka }}</b></td><td data-label="কোথায়">{{ p.method }} {{ p.account }}</td><td data-label="লেনদেন নম্বর">{{ p.reference }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  <section class="afd-card" aria-labelledby="posts-h">
+    <h2 id="posts-h">শেয়ার করার জন্য তৈরি পোস্ট</h2>
+    <p class="hint">আপনার লিংকসহ লেখা। কপি করে নিজের পেজ, গ্রুপ বা WhatsApp-এ দিন; চাইলে নিজের মতো বদলে নিন। মিথ্যা প্রতিশ্রুতি দেবেন না।</p>
+    <div class="afd-posts">
+      {% for title, body in posts %}
+      <div class="afd-post"><h3>{{ title }}</h3><p id="post-{{ forloop.counter }}" data-copy="{{ body }}">{{ body }}</p>
+        <button type="button" class="afd-btn line" data-copy-from="post-{{ forloop.counter }}"><i class="bi bi-copy"></i> <span>কপি করুন</span></button></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="afd-split">
+    <section class="afd-card" id="settings" aria-labelledby="set-h">
+      <h2 id="set-h">সেটিংস</h2>
+      <p class="hint">লিংকের নাম ({{ member.code }}) বদলানো যায় না, কারণ পুরনো লিংক তখন কাজ করবে না।</p>
+      <form method="post" action="{% url 'affiliate_settings' %}" class="afd-form" novalidate>
+        {% csrf_token %}
+        {% with f=settings_form %}
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label for="s_name">আপনার নাম</label>
+            <input type="text" id="s_name" name="name" value="{{ f.name.value|default:'' }}" class="form-control" required>
+            {% for e in f.name.errors %}<div class="err">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-sm-6">
+            <label for="s_promote">কোথায় শেয়ার করেন</label>
+            <input type="text" id="s_promote" name="promote_how" value="{{ f.promote_how.value|default:'' }}" class="form-control" maxlength="300">
+          </div>
+          <div class="col-sm-4">
+            <label for="s_method">টাকা নেবেন</label>
+            <select id="s_method" name="payout_method" class="form-select">{% for value, label in f.fields.payout_method.choices %}<option value="{{ value }}"{% if f.payout_method.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            {% for e in f.payout_method.errors %}<div class="err">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-sm-4">
+            <label for="s_account">নম্বর</label>
+            <input type="tel" id="s_account" name="payout_account" value="{{ f.payout_account.value|default:'' }}" class="form-control" placeholder="01712345678">
+            {% for e in f.payout_account.errors %}<div class="err">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-sm-4">
+            <label for="s_acname">অ্যাকাউন্টের নাম</label>
+            <input type="text" id="s_acname" name="payout_account_name" value="{{ f.payout_account_name.value|default:'' }}" class="form-control" maxlength="120">
+          </div>
+        </div>
+        {% endwith %}
+        <button type="submit" class="afd-save mt-3">সেভ করুন</button>
+      </form>
+    </section>
+
+    <section class="afd-card" aria-labelledby="rate-h">
+      <h2 id="rate-h">কোন প্যাকেজে কত পান</h2>
+      <table class="afd-mini">
+        <thead><tr><th>প্যাকেজ</th><th class="num">প্রতি মাসে</th><th class="num">বাৎসরিক প্যাকেজে</th></tr></thead>
+        <tbody>{% for e in examples %}<tr><td>{{ e.plan }}</td><td class="num">{{ e.month_cut|taka }}</td><td class="num">{{ e.year_cut|taka }}</td></tr>{% endfor %}</tbody>
+      </table>
+      <p class="hint mt-3 mb-0">টাকা পাঠানো হয় প্রতি মাসের ১–৭ তারিখে, তোলার যোগ্য জমা ৳{{ min_payout|floatformat:0|bn }} বা বেশি হলে। কম হলে পরের মাসের সাথে যোগ হয়।</p>
+    </section>
+  </div>
+
+  <p class="afd-foot">কোনো দোকান আপনার লিংকে এসেছিল কিন্তু এখানে দেখাচ্ছে না? <a href="{% url 'contact' %}">সাপোর্টে জানান</a>, যাচাই করে যোগ করে দেওয়া হবে।</p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  function copy(text, btn) {
+    function done() {
+      var label = btn.querySelector('span');
+      if (!label) return;
+      var old = label.textContent;
+      label.textContent = 'কপি হয়েছে';
+      setTimeout(function () { label.textContent = old; }, 1600);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+    } else { fallback(text); done(); }
+  }
+  function fallback(text) {
+    var area = document.createElement('textarea');
+    area.value = text; area.setAttribute('readonly', ''); area.style.position = 'fixed'; area.style.opacity = '0';
+    document.body.appendChild(area); area.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(area);
+  }
+  document.querySelectorAll('[data-copy-from]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var source = document.getElementById(btn.getAttribute('data-copy-from'));
+      copy(source.getAttribute('data-copy') || source.textContent, btn);
+    });
+  });
+  var select = document.getElementById('aff-target');
+  var shown = document.getElementById('aff-target-url');
+  if (select && shown) {
+    select.addEventListener('change', function () { shown.textContent = select.value; });
+    document.querySelector('[data-copy-select]').addEventListener('click', function () { copy(select.value, this); });
+  }
+  var share = document.querySelector('[data-share]');
+  if (share && navigator.share) {
+    share.hidden = false;
+    share.addEventListener('click', function () {
+      navigator.share({ title: '{{ site.name }}', url: share.getAttribute('data-share') }).catch(function () {});
+    });
+  }
+})();
+</script>
+{% endblock %}

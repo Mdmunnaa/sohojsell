@@ -1,0 +1,174 @@
+{% extends 'store/public_base.html' %}
+{% load bangla %}
+{% block title %}অ্যাফিলিয়েট হিসেবে যোগ দিন | {{ site.name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block meta_description %}{{ site.name }}-এর অ্যাফিলিয়েট হয়ে নিজের লিংক নিন। আপনার লিংকে আসা দোকানের প্রথম {{ months|bn }} মাসের প্রতিটা পেমেন্টের {{ rate|bn }}% আপনার।{% endblock %}
+
+{% block extra_css %}
+<style>
+.aj-wrap{padding:40px 16px 8px}
+.aj-card{max-width:980px;margin:0 auto;background:#fff;border-radius:22px;box-shadow:0 20px 44px rgba(13,13,26,.08);overflow:hidden;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.aj-side{background:var(--ink);color:#fff;padding:44px 38px;display:flex;flex-direction:column;gap:22px}
+.aj-side h2{font-size:24px;font-weight:800;line-height:1.35;margin:0}
+.aj-side h2 span{color:#FF8A7A}
+.aj-points{list-style:none;padding:0;margin:0;display:grid;gap:16px}
+.aj-points li{display:grid;grid-template-columns:28px 1fr;gap:10px;font-size:15px;line-height:1.6;color:rgba(255,255,255,.82)}
+.aj-points li b{color:#fff;display:block;font-size:15.5px}
+.aj-points i{font-size:19px;color:#FF8A7A;margin-top:1px}
+.aj-side .aj-rules{margin-top:auto;font-size:14px;color:rgba(255,255,255,.7)}
+.aj-side .aj-rules a{color:#fff;font-weight:700}
+.aj-form{padding:38px 40px}
+.aj-form h1{font-size:26px;font-weight:800;margin:0 0 6px}
+.aj-form .sub{color:var(--muted);font-size:14.5px;margin:0 0 22px}
+.aj-form label{font-weight:700;font-size:14px;color:var(--ink2);margin-bottom:6px;display:block}
+.aj-form .opt{font-weight:500;color:var(--muted)}
+.aj-form .form-control,.aj-form .form-select{border-radius:10px;padding:11px 14px;border:1px solid #dfe1ea;background-color:#fafafd;font-size:15px}
+.aj-form .form-control:focus,.aj-form .form-select:focus{border-color:var(--brand);box-shadow:0 0 0 .22rem rgba(214,58,47,.16);background-color:#fff}
+.aj-form .is-invalid{border-color:#dc3545!important}
+.aj-code{display:flex;align-items:stretch;border:1px solid #dfe1ea;border-radius:10px;background:#fafafd;overflow:hidden}
+.aj-code:focus-within{border-color:var(--brand);box-shadow:0 0 0 .22rem rgba(214,58,47,.16);background:#fff}
+.aj-code span{padding:11px 2px 11px 14px;color:var(--muted);white-space:nowrap;font-weight:600;font-size:15px}
+.aj-code input{border:0;background:transparent;padding:11px 14px 11px 0;flex:1;min-width:0;outline:none;font-weight:700;font-size:15px}
+.aj-err{color:#dc3545;font-size:13px;margin-top:4px}
+.aj-help{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.55}
+.aj-group{border-top:1px solid var(--border);padding-top:18px;margin-top:6px}
+.aj-group h2{font-size:15.5px;font-weight:800;margin:0 0 4px}
+.aj-group p{font-size:13.5px;color:var(--muted);margin:0 0 12px}
+.aj-who{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:11px 14px;font-size:14px;line-height:1.55;margin-bottom:18px}
+.aj-who i{color:var(--brand);font-size:17px;margin-top:1px}
+.aj-form .aj-agree{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.55;font-weight:500;color:var(--ink)}
+.aj-agree input{width:19px;height:19px;margin-top:2px;flex:0 0 auto;accent-color:var(--brand)}
+.aj-agree a{color:var(--brand-dark);font-weight:700}
+.aj-submit{width:100%;border:0;border-radius:12px;padding:14px;font-weight:800;font-size:16px;color:#fff;background:var(--grad);box-shadow:0 8px 22px rgba(214,58,47,.28)}
+.aj-submit:hover{filter:brightness(1.04)}
+.aj-foot{text-align:center;font-size:14px;color:var(--muted);margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.aj-foot a{color:var(--brand-dark);font-weight:700;text-decoration:none}
+.hp-field{position:absolute;left:-5000px}
+@media(max-width:860px){.aj-card{grid-template-columns:1fr}.aj-side{padding:28px 24px;gap:16px}.aj-side .aj-rules{margin-top:0}}
+@media(max-width:576px){.aj-form{padding:28px 20px}.aj-wrap{padding-top:24px}}
+</style>
+{% endblock %}
+
+{% block messages %}{% endblock %}
+
+{% block content %}
+<div class="aj-wrap">
+  <div class="aj-card">
+    <aside class="aj-side">
+      <h2>{{ site.name }}-এর কথা বলুন, প্রতিটা পেমেন্টের <span>{{ rate|bn }}%</span> আপনার</h2>
+      <ul class="aj-points">
+        <li><i class="bi bi-cash-coin" aria-hidden="true"></i><span><b>{{ months|bn }} মাস ধরে কমিশন</b>আপনার লিংকে আসা দোকান যতবার প্যাকেজের টাকা দেয়, প্রতিবার।</span></li>
+        <li><i class="bi bi-wallet2" aria-hidden="true"></i><span><b>মাসে একবার bKash, Nagad বা Rocket-এ</b>কমিশন {{ hold_days|bn }} দিন পর তোলার যোগ্য, জমা ৳{{ min_payout|bn }} হলেই পাঠানো হয়।</span></li>
+        <li><i class="bi bi-gift-fill" aria-hidden="true"></i><span><b>আপনার লিংকে {{ trial_link|bn }} দিন ফ্রি</b>সাধারণ ট্রায়াল {{ trial_base|bn }} দিন; আপনার লিংকে এলে {{ trial_extra|bn }} দিন বেশি, তাই বোঝানো সহজ।</span></li>
+        <li><i class="bi bi-graph-up-arrow" aria-hidden="true"></i><span><b>সব হিসাব নিজের পাতায়</b>ক্লিক, কোন দোকান খুলল, কে পেইড, কোন কমিশন কবে তোলা যাবে।</span></li>
+      </ul>
+      <p class="aj-rules">যোগ দেওয়ার আগে <a href="{% url 'affiliate_program' %}#rules" target="_blank" rel="noopener">নিয়মগুলো</a> পড়ে নিন।</p>
+    </aside>
+
+    <div class="aj-form">
+      <h1>অ্যাফিলিয়েট হিসেবে যোগ দিন</h1>
+      <p class="sub">ফ্রি, এক মিনিট লাগে। যোগ দিলেই নিজের লিংক পাবেন।</p>
+
+      {% if messages %}{% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} rounded-3 small">{{ message }}</div>
+      {% endfor %}{% endif %}
+      {% if form.non_field_errors %}<div class="alert alert-danger rounded-3 small">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+
+      {% if user.is_authenticated %}
+      <div class="aj-who"><i class="bi bi-person-check" aria-hidden="true"></i><span>আপনি {{ user.phone_number }} নম্বর দিয়ে লগইন করা আছেন। এই অ্যাকাউন্টেই অ্যাফিলিয়েট যোগ হবে, আলাদা পাসওয়ার্ড লাগবে না।</span></div>
+      {% endif %}
+
+      <form method="post" action="{% url 'affiliate_join' %}" novalidate>
+        {% csrf_token %}
+        <div class="hp-field" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label for="id_name">আপনার নাম</label>
+            <input type="text" id="id_name" name="name" value="{{ form.name.value|default:'' }}" class="form-control{% if form.name.errors %} is-invalid{% endif %}" autocomplete="name" required>
+            {% for e in form.name.errors %}<div class="aj-err">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-sm-6">
+            <label for="id_phone">মোবাইল নম্বর</label>
+            <input type="tel" id="id_phone" name="phone" value="{{ form.phone.value|default:'' }}" class="form-control{% if form.phone.errors %} is-invalid{% endif %}" placeholder="01712345678" autocomplete="tel" required>
+            {% for e in form.phone.errors %}<div class="aj-err">{{ e }}{% if not user.is_authenticated and 'লগইন' in e %} <a href="{% url 'login' %}?next={% url 'affiliate_join' %}">লগইন করুন</a>{% endif %}</div>{% endfor %}
+            {% if not user.is_authenticated %}<div class="aj-help">এই নম্বর দিয়েই লগইন করবেন।</div>{% endif %}
+          </div>
+        </div>
+
+        {% if not user.is_authenticated %}
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label for="id_password">পাসওয়ার্ড</label>
+            <input type="password" id="id_password" name="password" class="form-control{% if form.password.errors %} is-invalid{% endif %}" placeholder="কমপক্ষে ৬ অক্ষর" autocomplete="new-password" required>
+            {% for e in form.password.errors %}<div class="aj-err">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-sm-6">
+            <label for="id_password2">আবার পাসওয়ার্ড</label>
+            <input type="password" id="id_password2" name="password2" class="form-control{% if form.password2.errors %} is-invalid{% endif %}" placeholder="আবার লিখুন" autocomplete="new-password" required>
+            {% for e in form.password2.errors %}<div class="aj-err">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="mb-3">
+          <label for="id_code">লিংকের নাম <span class="opt">(ঐচ্ছিক)</span></label>
+          <div class="aj-code{% if form.code.errors %} is-invalid{% endif %}"><span>{{ site.store_domain|default:'sellpunch.com' }}/a/</span><input type="text" id="id_code" name="code" value="{{ form.code.value|default:'' }}" placeholder="apnar-nam" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24"></div>
+          {% for e in form.code.errors %}<div class="aj-err">{{ e }}</div>{% endfor %}
+          <div class="aj-help">ছোট হাতের ইংরেজি অক্ষর, সংখ্যা আর হাইফেন। খালি রাখলে নাম থেকে বানিয়ে দেওয়া হবে। পরে বদলানো যায় না, তাই ভেবে দিন।</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="id_promote_how">কোথায় শেয়ার করবেন <span class="opt">(ঐচ্ছিক)</span></label>
+          <input type="text" id="id_promote_how" name="promote_how" value="{{ form.promote_how.value|default:'' }}" class="form-control" maxlength="300" placeholder="যেমন: আমার Facebook পেজ, YouTube চ্যানেল, ট্রেনিং সেন্টার">
+        </div>
+
+        <div class="aj-group mb-3">
+          <h2>টাকা নেবেন যেভাবে</h2>
+          <p>এখন না দিলেও চলবে, প্রথম টাকা পাঠানোর আগে দিলেই হবে।</p>
+          <div class="row g-3">
+            <div class="col-sm-4">
+              <label for="id_payout_method">মাধ্যম</label>
+              <select id="id_payout_method" name="payout_method" class="form-select{% if form.payout_method.errors %} is-invalid{% endif %}">
+                {% for value, label in form.fields.payout_method.choices %}<option value="{{ value }}"{% if form.payout_method.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+              {% for e in form.payout_method.errors %}<div class="aj-err">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-4">
+              <label for="id_payout_account">নম্বর</label>
+              <input type="tel" id="id_payout_account" name="payout_account" value="{{ form.payout_account.value|default:'' }}" class="form-control{% if form.payout_account.errors %} is-invalid{% endif %}" placeholder="01712345678">
+              {% for e in form.payout_account.errors %}<div class="aj-err">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-4">
+              <label for="id_payout_account_name">অ্যাকাউন্টের নাম</label>
+              <input type="text" id="id_payout_account_name" name="payout_account_name" value="{{ form.payout_account_name.value|default:'' }}" class="form-control" maxlength="120">
+            </div>
+          </div>
+        </div>
+
+        <label class="aj-agree mb-3" for="id_agree"><input type="checkbox" id="id_agree" name="agree" value="1"{% if form.agree.value %} checked{% endif %} required><span>অ্যাফিলিয়েটের <a href="{% url 'affiliate_program' %}#rules" target="_blank" rel="noopener">নিয়মগুলো</a> পড়েছি আর মেনে চলব। নিজের দোকান নিজে রেফার করব না, স্প্যাম বা মিথ্যা প্রতিশ্রুতি দেব না।</span></label>
+        {% for e in form.agree.errors %}<div class="aj-err mb-2">{{ e }}</div>{% endfor %}
+
+        <button type="submit" class="aj-submit"><i class="bi bi-link-45deg me-1"></i> যোগ দিন, লিংক নিন</button>
+      </form>
+
+      {% if not user.is_authenticated %}
+      <p class="aj-foot">আগে থেকে {{ site.name }} অ্যাকাউন্ট আছে? <a href="{% url 'login' %}?next={% url 'affiliate_join' %}">লগইন করে যোগ দিন</a></p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var input = document.getElementById('id_code');
+  if (!input) return;
+  input.addEventListener('input', function () {
+    var clean = input.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').slice(0, 24);
+    if (clean !== input.value) input.value = clean;
+  });
+})();
+</script>
+{% endblock %}

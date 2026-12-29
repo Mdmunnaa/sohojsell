@@ -108,7 +108,8 @@ MAIN_PRIVATE_PATHS = ('/accounts/', '/admin/', '/saas-master/', '/demo/', '/dash
                       '/landing/', '/purchases/', '/settings/', '/billing/', '/payment/', '/staff/', '/facebook/',
                       '/internal/', '/app/', '/order/', '/invoice/', '/courier/', '/master/', '/live-sale/',
                       '/reviews/', '/suppliers/', '/expenses/', '/online-orders/', '/barcodes/', '/settlement/',
-                      '/banners/', '/categories/', '/messenger/', '/api/')
+                      '/banners/', '/categories/', '/messenger/', '/api/',
+                      '/a/', '/affiliate/join/', '/affiliate/me/')     # অ্যাফিলিয়েটের লিংক আর নিজের পাতা; /affiliate/ খোলা
 MAIN_PUBLIC_PAGES = ('about', 'security', 'contact', 'privacy_policy', 'terms', 'refund_policy')
 
 
@@ -170,6 +171,7 @@ def main_sitemap_xml(request):
                      '<priority>0.8</priority></url>' for url in (url_bn, url_en)]
         else:
             rows.append(f'<url><loc>{escape(url_bn)}</loc>{lastmod}<changefreq>monthly</changefreq><priority>0.8</priority></url>')
+    rows += pair(reverse('affiliate_program'), reverse('affiliate_program_en'), 'monthly', '0.6')
     rows += [f'<url><loc>{escape(base + reverse(name))}</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>'
              for name in MAIN_PUBLIC_PAGES]
     return ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
@@ -459,6 +461,19 @@ def main_llms_txt(request):
                          f"(Bangla: {base}{reverse('blog_post', args=[post['slug']])})")
         else:
             lines.append(f"- [{post['title']}]({base}{reverse('blog_post', args=[post['slug']])}) (Bangla): {post['summary']}")
+    from . import affiliates as aff
+    from .plans import TRIAL_DAYS
+    lines += [
+        '', '## Affiliate program (earn by recommending ' + site + ')',
+        f"- Anyone can join free, no store of their own needed: {base}{reverse('affiliate_program_en')} "
+        f"(Bangla: {base}{reverse('affiliate_program')}).",
+        f"- {int(aff.RATE)}% of every plan payment a referred store makes for its first {aff.COMMISSION_MONTHS} months "
+        '(monthly or yearly plans); no commission on SMS purchases or on payments from the store\'s own customers.',
+        f"- Stores that sign up through an affiliate link get a {aff.trial_days()}-day free trial instead of {TRIAL_DAYS}. "
+        f"A click is remembered for {aff.COOKIE_DAYS} days.",
+        f"- Commission is withdrawable after {aff.HOLD_DAYS} days and paid monthly (1st–{aff.PAYOUT_LAST_DAY}th) to "
+        f"bKash, Nagad or Rocket once BDT {int(aff.MIN_PAYOUT)} is available.",
+    ]
     lines += [
         '', '## Pages',
         f'- [Home (Bangla)]({base}/)', f"- [Home (English)]({base}{reverse('landing_page_en')})",

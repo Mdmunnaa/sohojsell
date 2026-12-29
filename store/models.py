@@ -127,6 +127,9 @@ class Shop(models.Model):
     # কোন দোকানের ওয়েবসাইটের "SellPunch দিয়ে বানানো" ব্যানার থেকে সাইনআপ করেছে (store/referrals.py)
     referred_by = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, editable=False,
                                     related_name='referred_shops')
+    # কোন অ্যাফিলিয়েটের লিংক (sellpunch.com/a/<কোড>/) থেকে এসে দোকান খুলেছে — কমিশন তার (store/affiliates.py)
+    affiliate = models.ForeignKey('Affiliate', null=True, blank=True, on_delete=models.SET_NULL, editable=False,
+                                  related_name='shops')
     # মেয়াদ শেষের পরের SMS (store/retention.py): কোন মেয়াদের জন্য, কোন ধাপ (১/৭/৩০/৬০/৮০ দিন), কবে গেছে
     expiry_warn_end = models.DateField(null=True, blank=True, editable=False)
     expiry_warn_stage = models.PositiveSmallIntegerField(default=0, editable=False)
@@ -1249,6 +1252,11 @@ class HQAuditLog(models.Model):
         'notice': 'প্ল্যাটফর্ম নোটিশ',
         'broadcast': 'সেলারদের SMS',
         'settings': 'সিস্টেম সেটিংস',
+        'aff_pay': 'অ্যাফিলিয়েটকে টাকা পাঠানো',
+        'aff_cancel': 'অ্যাফিলিয়েটের কমিশন বাতিল',
+        'aff_block': 'অ্যাফিলিয়েট বন্ধ/চালু',
+        'aff_code': 'অ্যাফিলিয়েটের লিংক বদল',
+        'aff_shop': 'অ্যাফিলিয়েটের দোকান যোগ/সরানো',
     }
 
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
@@ -1549,3 +1557,98 @@ class LiveClaim(models.Model):
 
     def __str__(self):
         return f'{self.item} · {self.get_status_display()}'
+
+
+# ============================================================
+# অ্যাফিলিয়েট প্রোগ্রাম (store/affiliates.py) — কারো লিংকে এসে দোকান খুলে প্যাকেজ কিনলে প্রথম ১২ মাস প্রতিটা
+# পেমেন্টের ২৫% তার। কমিশন ৩০ দিন আটকে থাকে (রিফান্ডের জন্য), তারপর মাসে একবার bKash/Nagad-এ, কমপক্ষে ৳৫০০।
+# ============================================================
+class Affiliate(models.Model):
+    ACTIVE, BLOCKED = 'active', 'blocked'
+    STATUS_CHOICES = ((ACTIVE, 'চালু'), (BLOCKED, 'বন্ধ'))
+    PAYOUT_METHOD_CHOICES = [('bKash', 'bKash'), ('Nagad', 'Nagad'), ('Rocket', 'Rocket')]
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='affiliate')
+    # লিংকের নাম: sellpunch.com/a/<code>/ — ছোট হাতের ইংরেজি, সংখ্যা, হাইফেন
+    code = models.CharField(max_length=24, unique=True)
+    name = models.CharField(max_length=100)
+    phone = models.CharField(max_length=20)
+    promote_how = models.CharField(max_length=300, blank=True, default='',
+                                   help_text='কোথায় প্রচার করবেন: Facebook পেজ, YouTube, ট্রেনিং সেন্টার…')
+    payout_method = models.CharField(max_length=10, choices=PAYOUT_METHOD_CHOICES, blank=True, default='')
+    payout_account = models.CharField(max_length=20, blank=True, default='', help_text='যে নম্বরে টাকা যাবে')
+    payout_account_name = models.CharField(max_length=120, blank=True, default='')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=ACTIVE, db_index=True)
+    blocked_reason = models.CharField(max_length=200, blank=True, default='')
+    clicks = models.PositiveIntegerField(default=0, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.name} ({self.code})'
+
+    @property
+    def is_active(self):
+        return self.status == self.ACTIVE
+
+
+class AffiliateClickDay(models.Model):
+    """লিংকে দিনে কয়টা ক্লিক — শুধু সংখ্যা, কে ক্লিক করেছে তা রাখা হয় না।"""
+    affiliate = models.ForeignKey(Affiliate, on_delete=models.CASCADE, related_name='click_days')
+    day = models.DateField()
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['affiliate', 'day'], name='aff_click_day_unique')]
+
+
+class AffiliatePayout(models.Model):
+    """অ্যাফিলিয়েটকে পাঠানো টাকা — Master HQ থেকে লেনদেন নম্বরসহ লেখা হয়, তখনকার জমা সব কমিশন এতে যায়।"""
+    affiliate = models.ForeignKey(Affiliate, on_delete=models.CASCADE, related_name='payouts')
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    method = models.CharField(max_length=10, blank=True, default='')
+    account = models.CharField(max_length=20, blank=True, default='')
+    reference = models.CharField(max_length=64, blank=True, default='', help_text='bKash/Nagad-এর লেনদেন নম্বর')
+    paid_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name='+')
+
+    class Meta:
+        ordering = ['-paid_at']
+
+    def __str__(self):
+        return f'{self.affiliate.name} ← ৳{self.amount}'
+
+
+class AffiliateCommission(models.Model):
+    EARNED, PAID, CANCELLED = 'earned', 'paid', 'cancelled'
+    STATUS_CHOICES = ((EARNED, 'জমা'), (PAID, 'পাঠানো হয়েছে'), (CANCELLED, 'বাতিল'))
+
+    affiliate = models.ForeignKey(Affiliate, on_delete=models.CASCADE, related_name='commissions')
+    # দোকান মুছে গেলেও (৯০ দিনের নিয়ম) কমিশনের হিসাব থাকে — নাম আলাদা করে লেখা
+    shop = models.ForeignKey(Shop, on_delete=models.SET_NULL, null=True, blank=True, related_name='affiliate_commissions')
+    shop_name = models.CharField(max_length=200, blank=True, default='')
+    # একটা পেমেন্টে একটাই কমিশন (callback আর IPN একসাথে এলেও)
+    payment = models.OneToOneField(OnlinePayment, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name='affiliate_commission')
+    plan_name = models.CharField(max_length=50, blank=True, default='')
+    days = models.PositiveIntegerField(default=0)
+    base_amount = models.DecimalField(max_digits=10, decimal_places=2, help_text='দোকান কত দিয়েছে')
+    rate = models.DecimalField(max_digits=5, decimal_places=2, help_text='শতাংশ')
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=EARNED, db_index=True)
+    # এই তারিখ থেকে তোলা যায় (পেমেন্টের ৩০ দিন পর)
+    available_on = models.DateField()
+    payout = models.ForeignKey(AffiliatePayout, on_delete=models.SET_NULL, null=True, blank=True,
+                               related_name='commissions')
+    cancel_reason = models.CharField(max_length=200, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [models.Index(fields=['affiliate', 'status', 'available_on'], name='aff_comm_due')]
+
+    def __str__(self):
+        return f'{self.affiliate.code} · {self.shop_name} · ৳{self.amount}'

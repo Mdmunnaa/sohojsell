@@ -21,6 +21,7 @@ from . import views_dues
 from . import views_stock
 from . import views_demo
 from . import hq_views
+from . import hq_affiliates, views_affiliate
 
 def favicon(request):
     from django.shortcuts import redirect
@@ -82,6 +83,13 @@ urlpatterns = [
     path('en/blog/<slug:slug>/', views_blog.blog_post_en, name='blog_post_en'),
     path('guide/', views_guides.guide_index, name='guide_index'),
     path('guide/<slug:slug>/', views_guides.guide_detail, name='guide_detail'),
+    # অ্যাফিলিয়েট প্রোগ্রাম (store/affiliates.py): লিংক, পাবলিক পাতা, যোগ দেওয়া, নিজের পাতা
+    path('a/<str:code>/', views_affiliate.go, name='affiliate_go'),
+    path('affiliate/', views_affiliate.program, name='affiliate_program'),
+    path('en/affiliate/', views_affiliate.program_en, name='affiliate_program_en'),
+    path('affiliate/join/', views_affiliate.join, name='affiliate_join'),
+    path('affiliate/me/', views_affiliate.dashboard, name='affiliate_dashboard'),
+    path('affiliate/me/settings/', views_affiliate.save_settings, name='affiliate_settings'),
     path('llms-full.txt', views.site_llms_full, name='site_llms_full'),
     re_path(r'^(?P<key>[0-9a-f]{32})\.txt$', views.indexnow_key, name='indexnow_key'),
 
@@ -205,6 +213,9 @@ urlpatterns = [
     path('saas-master/errors/', hq_views.errors, name='hq_errors'),
     path('saas-master/search/', hq_views.search, name='hq_search'),
     path('saas-master/settings/', hq_views.system_settings, name='master_settings'),
+    path('saas-master/affiliates/', hq_affiliates.affiliate_list, name='hq_affiliates'),
+    path('saas-master/affiliates/<int:affiliate_id>/', hq_affiliates.affiliate_detail, name='hq_affiliate'),
+    path('saas-master/affiliates/<int:affiliate_id>/action/', hq_affiliates.affiliate_action, name='hq_affiliate_action'),
     path('saas-master/recharge-sms/', hq_views.recharge_sms, name='recharge_sms'),
 
     # Barcode System

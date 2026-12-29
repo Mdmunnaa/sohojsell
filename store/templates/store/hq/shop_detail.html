@@ -73,7 +73,7 @@
           <dt>মেয়াদ শেষ</dt><dd>{% if end %}{{ end|date:"d M Y" }} — {% if days_left < 0 %}<span class="st st-locked">{{ days_over }} দিন আগে শেষ</span>{% elif days_left == 0 %}<span class="st st-warn">আজ শেষ</span>{% else %}<span class="st {% if days_left <= 7 %}st-warn{% else %}st-ok{% endif %}">আর {{ days_left }} দিন</span>{% endif %}{% else %}<span class="faint">তারিখ নেই</span>{% endif %}</dd>
           <dt>ওয়েবসাইট</dt><dd>{% if shop.is_suspended %}<span class="st st-suspended">বন্ধ করা</span>{% elif site_closes and site_closes < today %}<span class="st st-locked">বন্ধ ({{ site_closes|date:"d M Y" }} থেকে)</span>{% elif site_closes %}<span class="st st-warn">চালু, {{ site_closes|date:"d M Y" }}-এর পর বন্ধ</span>{% else %}<span class="st st-ok">চালু</span>{% endif %}</dd>
           <dt>পেইড হয়েছে কখনো</dt><dd>{% if shop.is_paid %}হ্যাঁ{% else %}না{% endif %}</dd>
-          <dt>কোথা থেকে এসেছে</dt><dd>{% if shop.referred_by %}<a href="{% url 'hq_shop' shop.referred_by_id %}">{{ shop.referred_by.name }}</a>-এর ওয়েবসাইটের ব্যানার থেকে{% else %}<span class="faint">জানা নেই</span>{% endif %}</dd>
+          <dt>কোথা থেকে এসেছে</dt><dd>{% if shop.affiliate %}অ্যাফিলিয়েট <a href="{% url 'hq_affiliate' shop.affiliate_id %}">{{ shop.affiliate.name }}</a> ({{ shop.affiliate.code }})-এর লিংকে{% elif shop.referred_by %}<a href="{% url 'hq_shop' shop.referred_by_id %}">{{ shop.referred_by.name }}</a>-এর ওয়েবসাইটের ব্যানার থেকে{% else %}<span class="faint">জানা নেই</span>{% endif %}</dd>
           {% if referred_count %}<dt>এর ব্যানার থেকে সাইনআপ</dt><dd>{{ referred_count|hq_num }}টা দোকান</dd>{% endif %}
         </dl>
       </div>

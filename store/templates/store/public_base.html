@@ -103,7 +103,11 @@ body{font-family:'Plus Jakarta Sans','Hind Siliguri',sans-serif;background:var(-
     </nav>
     <div class="ss-cta">
       {% if user.is_authenticated %}
+        {% if user.affiliate and not user.shop and not user.is_superuser %}
+        <a href="{% url 'affiliate_dashboard' %}" class="ss-btn-brand"><i class="bi bi-person-heart"></i> আমার অ্যাফিলিয়েট পাতা</a>
+        {% else %}
         <a href="{% url 'dashboard' %}" class="ss-btn-brand"><i class="bi bi-speedometer2"></i> ড্যাশবোর্ড</a>
+        {% endif %}
       {% else %}
         <a href="{% url 'login' %}" class="ss-btn-ghost">লগইন</a>
         <a href="{% url 'signup' %}" class="ss-btn-brand"><i class="bi bi-rocket-takeoff-fill"></i> ৩০ দিন ফ্রি শুরু করুন</a>
@@ -120,7 +124,11 @@ body{font-family:'Plus Jakarta Sans','Hind Siliguri',sans-serif;background:var(-
     <a href="{% url 'landing_page' %}#app">অ্যাপ ডাউনলোড</a>
     <a href="{% url 'guide_index' %}">গাইড</a>
     {% if user.is_authenticated %}
+      {% if user.affiliate and not user.shop and not user.is_superuser %}
+      <a href="{% url 'affiliate_dashboard' %}" style="color:var(--brand);font-weight:700;">আমার অ্যাফিলিয়েট পাতা</a>
+      {% else %}
       <a href="{% url 'dashboard' %}" style="color:var(--brand);font-weight:700;">ড্যাশবোর্ড</a>
+      {% endif %}
     {% else %}
       <a href="{% url 'login' %}" style="color:var(--brand);font-weight:700;">লগইন</a>
       <a href="{% url 'signup' %}" class="ss-btn-brand justify-content-center mt-1">৩০ দিন ফ্রি শুরু করুন</a>
@@ -165,6 +173,7 @@ body{font-family:'Plus Jakarta Sans','Hind Siliguri',sans-serif;background:var(-
         <div class="ss-footer-links">
           <a href="{% url 'landing_page' %}#features">যা যা আছে</a>
           <a href="{% url 'landing_page' %}#pricing">দাম</a>
+          <a href="{% url 'affiliate_program' %}">অ্যাফিলিয়েট প্রোগ্রাম</a>
         </div>
       </div>
       <div>

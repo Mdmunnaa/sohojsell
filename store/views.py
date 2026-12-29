@@ -80,7 +80,8 @@ def _home(request, lang):
     if request.user.is_authenticated:
         if request.user.is_superuser:
             return redirect('master_dashboard')
-        return redirect('dashboard')
+        from .affiliates import home_url
+        return redirect(home_url(request.user) or 'dashboard')
     from . import referrals, seo
     from .sms import sms_rate
     referrals.remember(request)
@@ -266,9 +267,11 @@ def setup_shop(request):
         except IntegrityError:
             form.add_error('subdomain', 'এই ঠিকানা এইমাত্র অন্য কেউ নিয়েছে, অন্যটা বেছে নিন।')
         else:
-            from . import referrals
+            from . import affiliates, referrals
+            from .templatetags.bangla import bn
             referrals.apply(request, new_shop)
-            messages.success(request, "দোকান তৈরি হয়েছে! ৩০ দিন Premium-এর সব সুবিধা ফ্রি।")
+            days = affiliates.trial_days() if affiliates.apply(request, new_shop) else plans.TRIAL_DAYS
+            messages.success(request, f"দোকান তৈরি হয়েছে! {bn(days)} দিন Premium-এর সব সুবিধা ফ্রি।")
             return redirect('dashboard')
 
     return render(request, 'store/setup_shop.html', {'form': form})

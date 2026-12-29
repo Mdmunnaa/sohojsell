@@ -205,9 +205,22 @@ def complete_payment(invoice_number, paid_amount, trx_id, method=''):
         payment.payment_method = (method or '')[:40]
         payment.completed_at = timezone.now()
         payment.save(update_fields=['status', 'trx_id', 'payment_method', 'completed_at'])
+        if payment.kind == OnlinePayment.KIND_PLAN:
+            record_affiliate_commission(payment)
 
     logger.info('Online payment completed: %s (%s)', invoice_number, payment.plan_name)
     return 'ok', payment, message
+
+
+def record_affiliate_commission(payment):
+    """অ্যাফিলিয়েটের লিংকে আসা দোকানের প্যাকেজের টাকা → কমিশন (store/affiliates.py)। এখানে কিছু ভাঙলেও পেমেন্ট আটকায় না।"""
+    from . import affiliates
+    try:
+        with transaction.atomic():
+            return affiliates.on_plan_payment(payment)
+    except Exception:  # noqa: BLE001
+        logger.exception('Affiliate commission failed for %s', payment.invoice_number)
+        return None
 
 
 def recheck_pending(shop, limit=2, timeout=4):

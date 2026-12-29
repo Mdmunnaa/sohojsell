@@ -37,20 +37,23 @@ def signup(request):
     if setting is not None and not setting.signups_open:       # Master HQ → সিস্টেম সেটিংস থেকে বন্ধ
         return render(request, 'accounts/signup.html', {'signups_closed': True}, status=403 if request.method == 'POST' else 200)
 
-    from store import referrals
+    from store import affiliates, referrals
     referrals.remember(request)              # দোকানের ওয়েবসাইটের "SellPunch দিয়ে বানানো" ব্যানার থেকে এলে
     form = ShopSignupForm(request.POST or None)
+    # অ্যাফিলিয়েটের লিংকে এসেছেন (store/affiliates.py): ট্রায়াল ৩০-এর বদলে ৪৫ দিন — পাতাতেই দেখানো
+    via = affiliates.from_request(request)
+    context = {'form': form, 'via_affiliate': via, 'trial_days': affiliates.trial_days() if via else _trial_days()}
     if request.method == 'POST':
         if _rate_limited('signup', request, limit=20, window_seconds=3600):
             messages.error(request, 'অনেকবার চেষ্টা হয়েছে। এক ঘণ্টা পর আবার চেষ্টা করুন।')
-            return render(request, 'accounts/signup.html', {'form': form}, status=429)
+            return render(request, 'accounts/signup.html', context, status=429)
         just_made = _just_signed_up(request.POST)
         if just_made is not None:
             # আগের চাপে অ্যাকাউন্ট তৈরি হয়েছিল, কিন্তু উত্তরটা পথে হারিয়ে গেছে (নেট বা সার্ভার এক মুহূর্ত কেটে গেলে)।
             # একই নম্বর-পাসওয়ার্ড-সাবডোমেইনে আবার চাপলে "নম্বর আগে থেকেই আছে" না দেখিয়ে সোজা ড্যাশবোর্ডে।
             login(request, just_made, backend='django.contrib.auth.backends.ModelBackend')
             messages.success(request, f"স্বাগতম! {just_made.shop.name}-এর অ্যাকাউন্ট তৈরি হয়েছে, "
-                                      "৩০ দিন Premium-এর সব সুবিধা ফ্রি।")
+                                      f"{_bn(just_made.shop.days_remaining())} দিন Premium-এর সব সুবিধা ফ্রি।")
             return redirect('dashboard')
         if form.is_valid():
             data = form.cleaned_data
@@ -60,17 +63,29 @@ def signup(request):
                     shop = Shop.objects.create(user=user, name=data['shop_name'], slug=data['subdomain'],
                                                phone=data['phone'])
                 referrals.apply(request, shop)
+                came_via = affiliates.apply(request, shop)       # লিংকে এলে দোকান তার নামে, ট্রায়াল ৪৫ দিন
             except IntegrityError:
                 # একই মুহূর্তে অন্য কেউ একই সাবডোমেইন বা নম্বর নিয়ে ফেললে
                 form.add_error(None, 'এই সাবডোমেইন বা নম্বর এইমাত্র অন্য কেউ নিয়েছে, আবার চেষ্টা করুন।')
             else:
                 # allauth যোগ হওয়ার পর দুটো auth backend আছে, তাই কোনটা দিয়ে লগইন সেটা বলে দিতে হয়
                 login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+                days = affiliates.trial_days() if came_via else _trial_days()
                 messages.success(request, f"স্বাগতম! {data['shop_name']}-এর অ্যাকাউন্ট তৈরি হয়েছে, "
-                                          "৩০ দিন Premium-এর সব সুবিধা ফ্রি।")
+                                          f"{_bn(days)} দিন Premium-এর সব সুবিধা ফ্রি।")
                 return redirect('dashboard')
 
-    return render(request, 'accounts/signup.html', {'form': form})
+    return render(request, 'accounts/signup.html', context)
+
+
+def _trial_days():
+    from store.plans import TRIAL_DAYS
+    return TRIAL_DAYS
+
+
+def _bn(number):
+    from store.templatetags.bangla import bn
+    return bn(number)
 
 
 JUST_SIGNED_UP_MINUTES = 30
@@ -114,10 +129,20 @@ def check_subdomain(request):
     return JsonResponse({'ok': True, 'value': cleaned, 'message': 'খালি আছে'})
 
 
+def _safe_next(request):
+    """?next=/affiliate/join/ — শুধু নিজের সাইটের ঠিকানা (অন্য সাইটে পাঠানো যায় না)।"""
+    from django.utils.http import url_has_allowed_host_and_scheme
+    target = (request.POST.get('next') or request.GET.get('next') or '').strip()
+    if target.startswith('/') and url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()},
+                                                                   require_https=request.is_secure()):
+        return target
+    return None
+
+
 def user_login(request):
     from store.views_app import home_for     # অ্যাপ/লগইনের পর কোথা থেকে শুরু: ড্যাশবোর্ড, বা POS-এর লোক হলে POS
     if request.user.is_authenticated:
-        return redirect(home_for(request))
+        return redirect(_safe_next(request) or home_for(request))
 
     if request.method == 'POST':
         from .forms import normalize_bd_mobile
@@ -136,7 +161,7 @@ def user_login(request):
             ratelimit.clear('login-phone', phone)
             login(request, user)
             messages.success(request, "আবার স্বাগতম!")
-            return redirect(home_for(request))
+            return redirect(_safe_next(request) or home_for(request))
         ratelimit.hit('login-phone', phone, LOGIN_WINDOW)
         ratelimit.hit('login-ip', ip, LOGIN_WINDOW)
         messages.error(request, "মোবাইল নম্বর বা পাসওয়ার্ড ভুল।")

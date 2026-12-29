@@ -564,6 +564,11 @@
       <a href="{% url 'guide_index' %}" class="sb-link" target="_blank" rel="noopener">
         <i class="bi bi-question-circle"></i> <span class="sb-text-hide">গাইড ও সাহায্য</span>
       </a>
+      {% if not request.user.is_superuser and not request.user.is_shop_staff %}
+      <a href="{% url 'affiliate_dashboard' %}" class="sb-link">
+        <i class="bi bi-person-heart"></i> <span class="sb-text-hide">অ্যাফিলিয়েট — আয় করুন</span>
+      </a>
+      {% endif %}
       {% if ai_help %}
       <a href="#aiHelp" class="sb-link" role="button" data-bs-toggle="modal" data-bs-target="#aiHelp" onclick="sbClose()">
         <i class="bi bi-robot"></i> <span class="sb-text-hide">AI-কে জিজ্ঞেস করুন</span>

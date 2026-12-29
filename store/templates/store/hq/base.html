@@ -274,6 +274,7 @@ dialog.dlg::backdrop { background: rgba(8, 15, 30, .55); }
     <div class="grp">টাকা</div>
     <a href="{% url 'master_billing' %}" class="{% if active == 'payments' %}on{% endif %}"><i class="bi bi-receipt"></i>পেমেন্টের খাতা{% if nav.legacy %}<span class="count">{{ nav.legacy }}</span>{% endif %}</a>
     <a href="{% url 'master_settlements' %}" class="{% if active == 'settlements' %}on{% endif %}"><i class="bi bi-cash-stack"></i>সেলারদের টাকা{% if nav.settle %}<span class="count">{{ nav.settle }}</span>{% endif %}</a>
+    <a href="{% url 'hq_affiliates' %}" class="{% if active == 'affiliates' %}on{% endif %}"><i class="bi bi-person-heart"></i>অ্যাফিলিয়েট{% if nav.affiliates %}<span class="count" title="টাকা পাঠাতে হবে">{{ nav.affiliates }}</span>{% endif %}</a>
     <a href="{% url 'hq_sms' %}" class="{% if active == 'sms' %}on{% endif %}"><i class="bi bi-chat-left-text"></i>SMS</a>
     <div class="grp">প্ল্যাটফর্ম</div>
     <a href="{% url 'hq_notices' %}" class="{% if active == 'notices' %}on{% endif %}"><i class="bi bi-megaphone"></i>সেলারদের নোটিশ</a>

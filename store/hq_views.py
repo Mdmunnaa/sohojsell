@@ -230,11 +230,13 @@ def shop_action(request, shop_id):
             shop.is_paid = True
             shop.save(update_fields=['valid_until', 'subscription_plan', 'is_paid'])
             if amount > 0:
-                OnlinePayment.objects.create(
+                manual = OnlinePayment.objects.create(
                     shop=shop, kind=OnlinePayment.KIND_PLAN, plan_name=plan, days=days, amount=amount,
                     invoice_number=f'HQ-{shop.pk}-{secrets.token_hex(6).upper()}', environment='manual',
                     trx_id=reference, payment_method='হাতে (Master HQ)', status=OnlinePayment.STATUS_COMPLETED,
                     completed_at=timezone.now())
+                from .payments import record_affiliate_commission
+                record_affiliate_commission(manual)       # অ্যাফিলিয়েটের লিংকে আসা দোকান হলে কমিশন
         detail = f'{plan}, {days} দিন — নতুন মেয়াদ {shop.valid_until:%d-%m-%Y}' + (f', ৳{amount:.0f} নেওয়া' if amount else '')
         hq.log_action(request, 'extend', shop, detail)
         messages.success(request, f'{shop.name}: {detail}।')

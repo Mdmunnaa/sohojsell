@@ -169,7 +169,8 @@ def home_for(request):
         return reverse('master_dashboard')
     if pos_first(request):
         return reverse('pos')
-    return reverse('dashboard')
+    from .affiliates import home_url
+    return home_url(request.user) or reverse('dashboard')     # দোকান নেই, শুধু অ্যাফিলিয়েট → তার পাতা
 
 
 def app_start(request):

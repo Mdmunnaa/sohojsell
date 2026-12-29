@@ -80,6 +80,7 @@
 
             <form method="POST" action="">
                 {% csrf_token %}
+                {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
 
                 <div class="mb-3">
                     <label class="form-label fw-bold text-secondary small" for="login-phone">মোবাইল নম্বর</label>

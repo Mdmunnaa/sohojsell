@@ -1,0 +1,164 @@
+{% extends 'store/hq/base.html' %}
+{% load hq_tags %}
+{% block title %}{{ person.name }} — অ্যাফিলিয়েট{% endblock %}
+{% block extra_css %}
+.title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.row-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row-form .input { width: auto; flex: 1; min-width: 140px; }
+.cancel-form { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; margin-top: 6px; }
+.cancel-form .input { width: 150px; min-height: 28px; height: 28px; padding: 2px 8px; font-size: 13px; }
+.danger-zone { border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); }
+{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="crumb"><a href="{% url 'hq_affiliates' %}">অ্যাফিলিয়েট</a><i class="bi bi-chevron-right"></i>{{ person.code }}</div>
+    <div class="title-row"><h1>{{ person.name }}</h1>{% if person.status == 'blocked' %}<span class="st st-suspended">বন্ধ</span>{% else %}<span class="st st-ok">চালু</span>{% endif %}</div>
+    <p class="sub">যোগ দিয়েছে {{ person.created_at|date:"d M Y" }} ({{ person.created_at|ago }}) · লগইন {{ person.user.phone_number }}{% if own_shop %} · নিজের দোকান <a href="{% url 'hq_shop' own_shop.pk %}">{{ own_shop.name }}</a>{% endif %}</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{{ link }}" target="_blank" rel="noopener"><i class="bi bi-link-45deg"></i>/a/{{ person.code }}/</a>
+  </div>
+</div>
+
+{% if person.status == 'blocked' %}
+<div class="callout bad"><b>এই অ্যাকাউন্ট বন্ধ।</b> লিংক কাজ করছে না, নতুন কমিশন হচ্ছে না।{% if person.blocked_reason %} কারণ: {{ person.blocked_reason }}{% endif %}</div>
+{% endif %}
+
+<div class="kpis" style="--n: 4">
+  <div class="kpi"><div class="label">তোলা যাবে</div><div class="value">{{ money.available|hq_taka }}</div><div class="foot">{% if money.available >= min_payout %}পাঠানো যাবে{% else %}{{ min_payout|hq_taka }} হলে পাঠানো হয়{% endif %}</div></div>
+  <div class="kpi"><div class="label">অপেক্ষায়</div><div class="value">{{ money.on_hold|hq_taka }}</div><div class="foot">{% if money.next_release %}পরেরটা {{ money.next_release|date:"d M" }}{% else %}—{% endif %}</div></div>
+  <div class="kpi"><div class="label">মোট কমিশন</div><div class="value">{{ money.earned|hq_taka }}</div><div class="foot">পাঠানো {{ money.paid|hq_taka }} · বাতিল {{ money.cancelled|hq_taka }}</div></div>
+  <div class="kpi"><div class="label">দোকান / ক্লিক</div><div class="value">{{ stats.shops|hq_num }} / {{ stats.clicks|hq_num }}</div><div class="foot">পেইড {{ stats.paying|hq_num }} · ৩০ দিনে ক্লিক {{ stats.clicks_30|hq_num }}</div></div>
+</div>
+
+<div class="cols-wide">
+  <div>
+    <section class="panel flush">
+      <div class="panel-head"><h2>লিংকে আসা দোকান</h2></div>
+      <div class="tbl-wrap"><table class="tbl stack">
+        <thead><tr><th>দোকান</th><th>অবস্থা</th><th class="num">কমিশন</th><th class="num">কমিশন চলবে</th><th class="num"></th></tr></thead>
+        <tbody>
+        {% for s in shops %}
+          <tr>
+            <td><a class="strong" href="{% url 'hq_shop' s.pk %}">{{ s.name }}</a><div class="meta">{{ s.slug }} · যোগ {{ s.joined|date:"d M Y" }}</div></td>
+            <td>{{ s.state }}</td>
+            <td class="num strong">{{ s.earned|hq_taka }}</td>
+            <td class="num meta">{% if s.until %}{{ s.until|date:"d M Y" }}{% else %}—{% endif %}</td>
+            <td class="num"><form method="post" action="{% url 'hq_affiliate_action' person.pk %}" class="inline" data-confirm="{{ s.name }} এই অ্যাফিলিয়েটের নাম থেকে সরাবেন? আগের কমিশন যেমন আছে থাকবে, নতুন কমিশন হবে না।">{% csrf_token %}<input type="hidden" name="action" value="detach"><input type="hidden" name="shop" value="{{ s.pk }}"><button class="btn btn-xs btn-ghost-danger" type="submit">সরান</button></form></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5"><div class="empty">এখনো কোনো দোকান আসেনি।</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="panel flush">
+      <div class="panel-head"><h2>কমিশন</h2><span class="hint">রিফান্ড হলে বা ভুয়া মনে হলে বাতিল করুন (শুধু না-পাঠানো)</span></div>
+      <div class="tbl-wrap"><table class="tbl stack">
+        <thead><tr><th>দোকান / পেমেন্ট</th><th>অবস্থা</th><th class="num">দোকান দিয়েছে</th><th class="num">কমিশন</th></tr></thead>
+        <tbody>
+        {% for c in commissions %}
+          <tr>
+            <td>{% if c.shop_id %}<a href="{% url 'hq_shop' c.shop_id %}">{{ c.shop_name }}</a>{% else %}{{ c.shop_name }}{% endif %}<div class="meta">{{ c.plan_name }}, {{ c.days }} দিন · {{ c.created_at|date:"d M Y" }}{% if c.payment_id %} · <span class="mono">{{ c.payment.invoice_number }}</span>{% endif %}</div></td>
+            <td>{% if c.status == 'paid' %}<span class="st st-ok">পাঠানো</span><div class="meta">{{ c.payout.reference }}</div>{% elif c.status == 'cancelled' %}<span class="st st-muted">বাতিল</span><div class="meta">{{ c.cancel_reason }}</div>{% elif c.available_on <= today %}<span class="st st-ok">তোলা যাবে</span>{% else %}<span class="st st-warn">অপেক্ষায়</span><div class="meta">{{ c.available_on|date:"d M" }} থেকে</div>{% endif %}</td>
+            <td class="num">{{ c.base_amount|hq_taka }}</td>
+            <td class="num strong">{{ c.amount|hq_taka }}
+              {% if c.status == 'earned' %}
+              <form method="post" action="{% url 'hq_affiliate_action' person.pk %}" class="cancel-form" data-confirm="{{ c.amount|hq_taka }}-এর এই কমিশন বাতিল করবেন?">{% csrf_token %}
+                <input type="hidden" name="action" value="cancel"><input type="hidden" name="commission" value="{{ c.pk }}">
+                <input class="input" type="text" name="reason" placeholder="কারণ (যেমন রিফান্ড)" aria-label="কারণ">
+                <button class="btn btn-xs btn-ghost-danger" type="submit">বাতিল</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4"><div class="empty">এখনো কোনো কমিশন নেই।</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="panel flush">
+      <div class="panel-head"><h2>পাঠানো টাকা</h2></div>
+      <div class="tbl-wrap"><table class="tbl stack">
+        <thead><tr><th>কবে</th><th>কোথায়</th><th>লেনদেন</th><th class="num">টাকা</th></tr></thead>
+        <tbody>
+        {% for p in payouts %}
+          <tr><td class="meta">{{ p.paid_at|date:"d M Y, h:i A" }}{% if p.created_by %}<div class="meta">{{ p.created_by.phone_number }}</div>{% endif %}</td><td class="mono">{{ p.method }} {{ p.account }}</td><td class="mono">{{ p.reference }}</td><td class="num strong">{{ p.amount|hq_taka }}</td></tr>
+        {% empty %}
+          <tr><td colspan="4"><div class="empty">এখনো কিছু পাঠানো হয়নি।</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <div>
+    <section class="panel">
+      <div class="panel-head"><h2>টাকা পাঠান</h2></div>
+      <div class="panel-body">
+        <dl class="kv">
+          <dt>মাধ্যম</dt><dd>{% if person.payout_account %}{{ person.payout_method }} <span class="mono">{{ person.payout_account }}</span>{% else %}<span class="st st-warn">নম্বর দেননি</span>{% endif %}</dd>
+          {% if person.payout_account_name %}<dt>নাম</dt><dd>{{ person.payout_account_name }}</dd>{% endif %}
+          <dt>যোগাযোগ</dt><dd><a href="tel:{{ person.phone }}">{{ person.phone }}</a></dd>
+          {% if person.promote_how %}<dt>প্রচার</dt><dd>{{ person.promote_how }}</dd>{% endif %}
+        </dl>
+        {% if money.available >= min_payout and person.payout_account %}
+        <form method="post" action="{% url 'hq_affiliate_action' person.pk %}" class="row-form" style="margin-top: 12px" data-confirm="{{ person.name }}-কে {{ money.available|hq_taka }} পাঠিয়েছেন?">{% csrf_token %}
+          <input type="hidden" name="action" value="pay">
+          <input class="input" type="text" name="reference" placeholder="লেনদেন নম্বর" required aria-label="লেনদেন নম্বর">
+          <button class="btn btn-sm btn-primary" type="submit">{{ money.available|hq_taka }} পাঠানো হয়েছে</button>
+        </form>
+        {% else %}
+        <p class="help" style="margin-top: 10px">তোলার যোগ্য জমা {{ min_payout|hq_taka }} হলে আর নম্বর থাকলে এখান থেকে লেখা যাবে।</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>দোকান যোগ করুন</h2></div>
+      <div class="panel-body">
+        <p class="help">লিংকে এসেছিল কিন্তু ট্র্যাক হয়নি (অন্য ফোন থেকে খুলেছে)? যাচাই করে দোকানটা এর নামে দিন। পরের পেমেন্ট থেকে কমিশন হবে।</p>
+        <form method="post" action="{% url 'hq_affiliate_action' person.pk %}" class="row-form" style="margin-top: 10px">{% csrf_token %}
+          <input type="hidden" name="action" value="attach">
+          <input class="input" type="text" name="shop" placeholder="সাবডোমেইন বা মালিকের মোবাইল" required aria-label="দোকান">
+          <button class="btn btn-sm" type="submit">যোগ করুন</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>লিংকের নাম</h2></div>
+      <div class="panel-body">
+        <p class="help">বদলালে পুরনো লিংক আর কাজ করবে না — অ্যাফিলিয়েটকে জানিয়ে দিন।</p>
+        <form method="post" action="{% url 'hq_affiliate_action' person.pk %}" class="row-form" style="margin-top: 10px" data-confirm="লিংক বদলাবেন? পুরনো /a/{{ person.code }}/ আর কাজ করবে না।">{% csrf_token %}
+          <input type="hidden" name="action" value="code">
+          <input class="input" type="text" name="code" value="{{ person.code }}" required aria-label="লিংকের নাম">
+          <button class="btn btn-sm" type="submit">বদলান</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel danger-zone">
+      <div class="panel-head"><h2>{% if person.status == 'blocked' %}আবার চালু{% else %}অ্যাকাউন্ট বন্ধ{% endif %}</h2></div>
+      <div class="panel-body">
+        {% if person.status == 'blocked' %}
+        <form method="post" action="{% url 'hq_affiliate_action' person.pk %}" data-confirm="আবার চালু করবেন? আগে বাতিল হওয়া কমিশন ফেরত আসবে না।">{% csrf_token %}
+          <input type="hidden" name="action" value="unblock"><button class="btn btn-sm" type="submit">আবার চালু করুন</button>
+        </form>
+        {% else %}
+        <p class="help">নিয়ম ভাঙলে (নিজের দোকান রেফার, স্প্যাম, মিথ্যা প্রতিশ্রুতি)। লিংক বন্ধ হবে আর না-পাঠানো সব কমিশন বাতিল হবে।</p>
+        <form method="post" action="{% url 'hq_affiliate_action' person.pk %}" class="row-form" style="margin-top: 10px" data-confirm="{{ person.name }}-এর অ্যাকাউন্ট বন্ধ করবেন? না-পাঠানো সব কমিশন বাতিল হবে।">{% csrf_token %}
+          <input type="hidden" name="action" value="block">
+          <input class="input" type="text" name="reason" placeholder="কারণ" required aria-label="কারণ">
+          <button class="btn btn-sm btn-danger" type="submit">বন্ধ করুন</button>
+        </form>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
