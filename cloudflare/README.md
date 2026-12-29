@@ -149,6 +149,8 @@ Render-এর build.sh যা করত, Cloudflare-এ কোথায় হ�
 
 ## Premium-এর নিজের ডোমেইন (www.yourshop.com) — Cloudflare for SaaS
 
+> **এখন চালু (২৯ ডিসেম্বর ২০২৬ থেকে):** Cloudflare for SaaS (কেস 02508745-এ চালু করেছে)। `wrangler.jsonc`-এ `CUSTOM_DOMAIN_MODE=cloudflare`, `CLOUDFLARE_ZONE_ID` আর `*/*` route; Secret `CLOUDFLARE_API_TOKEN` ড্যাশবোর্ডে। `shops.sellpunch.com` = `AAAA 100::` Proxied, আর সেটাই Fallback origin। Lightsail সার্ভারটা ব্যাকআপ হিসেবে চালু রাখা — ফিরতে হলে `CUSTOM_DOMAIN_MODE` = `proxy` আর `shops`-এর রেকর্ড আবার `A 13.250.194.142`, DNS only।
+
 সেলার ওয়েবসাইট → **নিজের ডোমেইন** ট্যাবে ডোমেইন লিখলেই Django সেটা Cloudflare-এ "custom hostname" হিসেবে যোগ করে
 (`store/domains.py`)। সেলার নিজের DNS-এ `CNAME www → shops.sellpunch.com` দিলে Cloudflare মিলিয়ে নেয় আর SSL বসায়,
 সাধারণত কয়েক মিনিটে চালু। ডোমেইন সরালে/বদলালে/দোকান মুছলে Cloudflare থেকেও মোছে। রোজ সকাল ১০টায় সব ডোমেইন
