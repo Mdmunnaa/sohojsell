@@ -1,7 +1,7 @@
 """
 Master HQ → অ্যাফিলিয়েট (নিয়ম store/affiliates.py)।
-- তালিকা: কাকে এই মাসে টাকা পাঠাতে হবে (তোলার যোগ্য জমা ৳৫০০+), সব অ্যাফিলিয়েট, মোট হিসাব
-- একজনের পাতা: দোকান, কমিশন, পাঠানো টাকা; টাকা পাঠানো লেখা, কমিশন বাতিল, বন্ধ/চালু, লিংক বদল, দোকান যোগ/সরানো
+- তালিকা: টাকা তোলার অনুরোধ (পাঠিয়ে লেনদেন নম্বর লিখুন, বা ফেরত দিন), সব অ্যাফিলিয়েট, মোট হিসাব
+- একজনের পাতা: দোকান, কমিশন, টাকা তোলা; কমিশন বাতিল/কাটা, বন্ধ/চালু, লিংক বদল, দোকান যোগ/সরানো
 """
 from decimal import Decimal
 
@@ -29,7 +29,8 @@ def _per_affiliate(ids, today):
     money = {row['affiliate']: row for row in AffiliateCommission.objects.filter(affiliate__in=ids).values(
         'affiliate').annotate(
         earned=Sum('amount', filter=~Q(status=AffiliateCommission.CANCELLED), default=ZERO),
-        available=Sum('amount', filter=Q(status=AffiliateCommission.EARNED, available_on__lte=today), default=ZERO),
+        available=Sum('amount', filter=Q(status=AffiliateCommission.EARNED, available_on__lte=today,
+                                         payout__isnull=True), default=ZERO),
         paid=Sum('amount', filter=Q(status=AffiliateCommission.PAID), default=ZERO))}
     return shops, money
 
@@ -53,21 +54,22 @@ def affiliate_list(request):
         row = money.get(person.pk, {})
         person.earned = row.get('earned', ZERO)
         person.available = row.get('available', ZERO)
-    due = affiliates.due_list(today)
+    due = list(affiliates.pending_withdrawals())
     totals = AffiliateCommission.objects.aggregate(
         earned=Sum('amount', filter=~Q(status=AffiliateCommission.CANCELLED), default=ZERO),
         paid=Sum('amount', filter=Q(status=AffiliateCommission.PAID), default=ZERO),
-        on_hold=Sum('amount', filter=Q(status=AffiliateCommission.EARNED, available_on__gt=today), default=ZERO))
+        unpaid=Sum('amount', filter=Q(status=AffiliateCommission.EARNED), default=ZERO))
     return render(request, 'store/hq/affiliates.html', {
         'active': 'affiliates', 'page_obj': page, 'q': q, 'status': status, 'query': _query_without_page(request),
-        'due': due, 'due_total': sum((amount for _, amount in due), ZERO), 'totals': totals,
+        'due': due, 'due_total': sum((payout.amount for payout in due), ZERO), 'totals': totals,
         'counts': {
             'all': Affiliate.objects.count(), 'active': Affiliate.objects.filter(status=Affiliate.ACTIVE).count(),
             'shops': Shop.objects.filter(affiliate__isnull=False).count(),
             'paying': Shop.objects.filter(affiliate__isnull=False, subscription_plan__in=PAID_PLANS, is_paid=True).count(),
         },
-        'min_payout': affiliates.MIN_PAYOUT, 'next_payout': affiliates.next_payout_day(today),
-        'payouts': AffiliatePayout.objects.select_related('affiliate').order_by('-paid_at')[:10],
+        'min_payout': affiliates.MIN_PAYOUT,
+        'payouts': AffiliatePayout.objects.exclude(status=AffiliatePayout.PENDING).select_related('affiliate')
+                                          .order_by('-requested_at')[:10],
     })
 
 
@@ -79,7 +81,8 @@ def affiliate_detail(request, affiliate_id):
         'stats': affiliates.stats(person), 'shops': affiliates.shop_rows(person),
         'commissions': person.commissions.select_related('payout', 'payment').order_by('-created_at')[:300],
         'today': timezone.localdate(),
-        'payouts': person.payouts.select_related('created_by').order_by('-paid_at'),
+        'payouts': person.payouts.select_related('created_by').order_by('-requested_at'),
+        'pending': affiliates.pending_withdrawal(person),
         'min_payout': affiliates.MIN_PAYOUT, 'link': affiliates.link(person, 'https://' + _host(request)),
         'own_shop': getattr(person.user, 'shop', None) if hasattr(person.user, 'shop') else None,
     })
@@ -114,18 +117,30 @@ def affiliate_action(request, affiliate_id):
     here = reverse('hq_affiliate', args=[person.pk])
     label = f'অ্যাফিলিয়েট {person.name} ({person.code})'
     try:
-        if action == 'pay':
-            payout = affiliates.pay(person, request.POST.get('reference'), by_user=request.user)
-            hq.log_action(request, 'aff_pay', None, f'{label}: ৳{payout.amount:.0f} → {payout.method} {payout.account}, '
-                                                    f'Trx {payout.reference}', shop_label=label)
-            messages.success(request, f'{person.name}: ৳{payout.amount:.0f} পাঠানো হয়েছে বলে লেখা হলো।')
+        if action in ('pay', 'reject'):
+            payout = get_object_or_404(AffiliatePayout, pk=request.POST.get('payout'), affiliate=person)
+            if action == 'pay':
+                affiliates.complete_withdrawal(payout, request.POST.get('reference'), by_user=request.user)
+                payout.refresh_from_db()
+                hq.log_action(request, 'aff_pay', None, f'{label}: ৳{payout.amount:.0f} → {payout.method} '
+                                                        f'{payout.account}, Trx {payout.reference}', shop_label=label)
+                messages.success(request, f'{person.name}: ৳{payout.amount:.0f} পাঠানো হয়েছে বলে লেখা হলো।')
+            else:
+                affiliates.reject_withdrawal(payout, request.POST.get('note'))
+                payout.refresh_from_db()
+                hq.log_action(request, 'aff_pay', None, f'{label}: ৳{payout.amount:.0f}-এর অনুরোধ ফেরত — {payout.note}',
+                              shop_label=label)
+                messages.success(request, f'{person.name}-এর অনুরোধ ফেরত দেওয়া হলো; টাকা আবার তোলার যোগ্য।')
             return redirect(reverse('hq_affiliates') if request.POST.get('back') == 'list' else here)
         if action == 'cancel':
             commission = get_object_or_404(AffiliateCommission, pk=request.POST.get('commission'), affiliate=person)
+            was_paid = commission.status == AffiliateCommission.PAID
             affiliates.cancel(commission, request.POST.get('reason'))
             hq.log_action(request, 'aff_cancel', commission.shop,
-                          f'{label}: ৳{commission.amount:.0f} ({commission.shop_name}) — {commission.cancel_reason}')
-            messages.success(request, f'৳{commission.amount:.0f}-এর কমিশন বাতিল হয়েছে।')
+                          f'{label}: ৳{commission.amount:.0f} ({commission.shop_name}) — '
+                          + ('আগে পাঠানো, পরের কমিশন থেকে কাটা' if was_paid else 'বাতিল'))
+            messages.success(request, f'৳{commission.amount:.0f}' + (' পরের কমিশন থেকে কেটে নেওয়া হবে।' if was_paid
+                                                                     else '-এর কমিশন বাতিল হয়েছে।'))
         elif action == 'block':
             n = affiliates.block(person, request.POST.get('reason'))
             hq.log_action(request, 'aff_block', None, f'{label}: বন্ধ — {person.blocked_reason}; {n}টা কমিশন বাতিল',
@@ -157,6 +172,6 @@ def affiliate_action(request, affiliate_id):
             messages.error(request, 'অজানা কাজ।')
     except ValidationError as exc:
         messages.error(request, ' '.join(exc.messages))
-        if action == 'pay' and request.POST.get('back') == 'list':
+        if action in ('pay', 'reject') and request.POST.get('back') == 'list':
             return redirect('hq_affiliates')
     return redirect(here)

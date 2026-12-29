@@ -26,8 +26,8 @@
 {% endif %}
 
 <div class="kpis" style="--n: 4">
-  <div class="kpi"><div class="label">তোলা যাবে</div><div class="value">{{ money.available|hq_taka }}</div><div class="foot">{% if money.available >= min_payout %}পাঠানো যাবে{% else %}{{ min_payout|hq_taka }} হলে পাঠানো হয়{% endif %}</div></div>
-  <div class="kpi"><div class="label">অপেক্ষায়</div><div class="value">{{ money.on_hold|hq_taka }}</div><div class="foot">{% if money.next_release %}পরেরটা {{ money.next_release|date:"d M" }}{% else %}—{% endif %}</div></div>
+  <div class="kpi"><div class="label">তোলা যাবে</div><div class="value">{{ money.available|hq_taka }}</div><div class="foot">{% if money.available >= min_payout %}অ্যাফিলিয়েট তুলতে পারেন{% else %}{{ min_payout|hq_taka }} হলে তুলতে পারবেন{% endif %}</div></div>
+  <div class="kpi"><div class="label">তোলার অনুরোধে</div><div class="value">{{ money.requested|hq_taka }}</div><div class="foot">{% if pending %}{{ pending.requested_at|ago }} — পাঠাতে হবে{% else %}কোনো অনুরোধ নেই{% endif %}</div></div>
   <div class="kpi"><div class="label">মোট কমিশন</div><div class="value">{{ money.earned|hq_taka }}</div><div class="foot">পাঠানো {{ money.paid|hq_taka }} · বাতিল {{ money.cancelled|hq_taka }}</div></div>
   <div class="kpi"><div class="label">দোকান / ক্লিক</div><div class="value">{{ stats.shops|hq_num }} / {{ stats.clicks|hq_num }}</div><div class="foot">পেইড {{ stats.paying|hq_num }} · ৩০ দিনে ক্লিক {{ stats.clicks_30|hq_num }}</div></div>
 </div>
@@ -55,21 +55,21 @@
     </section>
 
     <section class="panel flush">
-      <div class="panel-head"><h2>কমিশন</h2><span class="hint">রিফান্ড হলে বা ভুয়া মনে হলে বাতিল করুন (শুধু না-পাঠানো)</span></div>
+      <div class="panel-head"><h2>কমিশন</h2><span class="hint">রিফান্ড হলে বা ভুয়া মনে হলে বাতিল করুন; আগেই পাঠানো হলে পরের কমিশন থেকে কাটা যায়</span></div>
       <div class="tbl-wrap"><table class="tbl stack">
         <thead><tr><th>দোকান / পেমেন্ট</th><th>অবস্থা</th><th class="num">দোকান দিয়েছে</th><th class="num">কমিশন</th></tr></thead>
         <tbody>
         {% for c in commissions %}
           <tr>
             <td>{% if c.shop_id %}<a href="{% url 'hq_shop' c.shop_id %}">{{ c.shop_name }}</a>{% else %}{{ c.shop_name }}{% endif %}<div class="meta">{{ c.plan_name }}, {{ c.days }} দিন · {{ c.created_at|date:"d M Y" }}{% if c.payment_id %} · <span class="mono">{{ c.payment.invoice_number }}</span>{% endif %}</div></td>
-            <td>{% if c.status == 'paid' %}<span class="st st-ok">পাঠানো</span><div class="meta">{{ c.payout.reference }}</div>{% elif c.status == 'cancelled' %}<span class="st st-muted">বাতিল</span><div class="meta">{{ c.cancel_reason }}</div>{% elif c.available_on <= today %}<span class="st st-ok">তোলা যাবে</span>{% else %}<span class="st st-warn">অপেক্ষায়</span><div class="meta">{{ c.available_on|date:"d M" }} থেকে</div>{% endif %}</td>
+            <td>{% if c.amount < 0 %}<span class="st st-muted">কাটা</span><div class="meta">{{ c.cancel_reason }}</div>{% elif c.status == 'paid' %}<span class="st st-ok">পাঠানো</span><div class="meta">{{ c.payout.reference }}</div>{% elif c.status == 'cancelled' %}<span class="st st-muted">বাতিল</span><div class="meta">{{ c.cancel_reason }}</div>{% elif c.payout_id %}<span class="st st-warn">তোলার অনুরোধে</span>{% else %}<span class="st st-ok">তোলা যাবে</span>{% endif %}</td>
             <td class="num">{{ c.base_amount|hq_taka }}</td>
             <td class="num strong">{{ c.amount|hq_taka }}
-              {% if c.status == 'earned' %}
-              <form method="post" action="{% url 'hq_affiliate_action' person.pk %}" class="cancel-form" data-confirm="{{ c.amount|hq_taka }}-এর এই কমিশন বাতিল করবেন?">{% csrf_token %}
+              {% if c.amount > 0 and c.status != 'cancelled' %}
+              <form method="post" action="{% url 'hq_affiliate_action' person.pk %}" class="cancel-form" data-confirm="{% if c.status == 'paid' %}এই কমিশন আগেই পাঠানো — {{ c.amount|hq_taka }} পরের কমিশন থেকে কেটে নেবেন?{% else %}{{ c.amount|hq_taka }}-এর এই কমিশন বাতিল করবেন?{% endif %}">{% csrf_token %}
                 <input type="hidden" name="action" value="cancel"><input type="hidden" name="commission" value="{{ c.pk }}">
                 <input class="input" type="text" name="reason" placeholder="কারণ (যেমন রিফান্ড)" aria-label="কারণ">
-                <button class="btn btn-xs btn-ghost-danger" type="submit">বাতিল</button>
+                <button class="btn btn-xs btn-ghost-danger" type="submit">{% if c.status == 'paid' %}কেটে নিন{% else %}বাতিল{% endif %}</button>
               </form>
               {% endif %}
             </td>
@@ -82,14 +82,16 @@
     </section>
 
     <section class="panel flush">
-      <div class="panel-head"><h2>পাঠানো টাকা</h2></div>
+      <div class="panel-head"><h2>টাকা তোলা</h2></div>
       <div class="tbl-wrap"><table class="tbl stack">
-        <thead><tr><th>কবে</th><th>কোথায়</th><th>লেনদেন</th><th class="num">টাকা</th></tr></thead>
+        <thead><tr><th>অনুরোধ</th><th>কোথায়</th><th>অবস্থা</th><th class="num">টাকা</th></tr></thead>
         <tbody>
         {% for p in payouts %}
-          <tr><td class="meta">{{ p.paid_at|date:"d M Y, h:i A" }}{% if p.created_by %}<div class="meta">{{ p.created_by.phone_number }}</div>{% endif %}</td><td class="mono">{{ p.method }} {{ p.account }}</td><td class="mono">{{ p.reference }}</td><td class="num strong">{{ p.amount|hq_taka }}</td></tr>
+          <tr><td class="meta">{{ p.requested_at|date:"d M Y, h:i A" }}</td><td class="mono">{{ p.method }} {{ p.account }}</td>
+            <td>{% if p.status == 'paid' %}<span class="st st-ok">পাঠানো</span><div class="meta mono">{{ p.reference }} · {{ p.paid_at|date:"d M Y" }}{% if p.created_by %} · {{ p.created_by.phone_number }}{% endif %}</div>{% elif p.status == 'rejected' %}<span class="st st-muted">ফেরত</span><div class="meta">{{ p.note }}</div>{% else %}<span class="st st-warn">পাঠাতে হবে</span>{% endif %}</td>
+            <td class="num strong">{{ p.amount|hq_taka }}</td></tr>
         {% empty %}
-          <tr><td colspan="4"><div class="empty">এখনো কিছু পাঠানো হয়নি।</div></td></tr>
+          <tr><td colspan="4"><div class="empty">এখনো তোলার অনুরোধ আসেনি।</div></td></tr>
         {% endfor %}
         </tbody>
       </table></div>
@@ -98,7 +100,7 @@
 
   <div>
     <section class="panel">
-      <div class="panel-head"><h2>টাকা পাঠান</h2></div>
+      <div class="panel-head"><h2>{% if pending %}টাকা তোলার অনুরোধ{% else %}টাকা নেওয়ার নম্বর{% endif %}</h2></div>
       <div class="panel-body">
         <dl class="kv">
           <dt>মাধ্যম</dt><dd>{% if person.payout_account %}{{ person.payout_method }} <span class="mono">{{ person.payout_account }}</span>{% else %}<span class="st st-warn">নম্বর দেননি</span>{% endif %}</dd>
@@ -106,14 +108,20 @@
           <dt>যোগাযোগ</dt><dd><a href="tel:{{ person.phone }}">{{ person.phone }}</a></dd>
           {% if person.promote_how %}<dt>প্রচার</dt><dd>{{ person.promote_how }}</dd>{% endif %}
         </dl>
-        {% if money.available >= min_payout and person.payout_account %}
-        <form method="post" action="{% url 'hq_affiliate_action' person.pk %}" class="row-form" style="margin-top: 12px" data-confirm="{{ person.name }}-কে {{ money.available|hq_taka }} পাঠিয়েছেন?">{% csrf_token %}
-          <input type="hidden" name="action" value="pay">
+        {% if pending %}
+        <div class="callout" style="margin-top: 12px"><b>{{ pending.amount|hq_taka }}</b> পাঠাতে হবে: {{ pending.method }} <span class="mono">{{ pending.account }}</span>{% if pending.account_name %} ({{ pending.account_name }}){% endif %} · অনুরোধ {{ pending.requested_at|ago }}</div>
+        <form method="post" action="{% url 'hq_affiliate_action' person.pk %}" class="row-form" style="margin-top: 10px" data-confirm="{{ person.name }}-কে {{ pending.amount|hq_taka }} পাঠিয়েছেন?">{% csrf_token %}
+          <input type="hidden" name="action" value="pay"><input type="hidden" name="payout" value="{{ pending.pk }}">
           <input class="input" type="text" name="reference" placeholder="লেনদেন নম্বর" required aria-label="লেনদেন নম্বর">
-          <button class="btn btn-sm btn-primary" type="submit">{{ money.available|hq_taka }} পাঠানো হয়েছে</button>
+          <button class="btn btn-sm btn-primary" type="submit">পাঠানো হয়েছে</button>
+        </form>
+        <form method="post" action="{% url 'hq_affiliate_action' person.pk %}" class="row-form" style="margin-top: 8px" data-confirm="অনুরোধ ফেরত দেবেন? টাকা আবার তোলার যোগ্য জমায় যাবে।">{% csrf_token %}
+          <input type="hidden" name="action" value="reject"><input type="hidden" name="payout" value="{{ pending.pk }}">
+          <input class="input" type="text" name="note" placeholder="কারণ (যেমন ভুল নম্বর)" aria-label="কারণ">
+          <button class="btn btn-sm btn-ghost-danger" type="submit">ফেরত দিন</button>
         </form>
         {% else %}
-        <p class="help" style="margin-top: 10px">তোলার যোগ্য জমা {{ min_payout|hq_taka }} হলে আর নম্বর থাকলে এখান থেকে লেখা যাবে।</p>
+        <p class="help" style="margin-top: 10px">জমা {{ min_payout|hq_taka }} হলে অ্যাফিলিয়েট নিজে "টাকা তুলুন" চাপেন, তখন এখানে আর বাঁ পাশের মেনুতে দেখাবে।</p>
         {% endif %}
       </div>
     </section>

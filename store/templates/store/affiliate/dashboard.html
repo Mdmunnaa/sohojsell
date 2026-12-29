@@ -53,6 +53,8 @@
 .afd-kpi .f{font-size:13px;color:var(--muted);line-height:1.5}
 .afd-kpi.main{border-color:#BBF7D0;background:#F0FDF4}
 .afd-kpi.main .v{color:#15803D}
+.afd-withdraw{min-height:38px;font-size:14px;padding:0 16px;margin:4px 0 6px}
+.afd-kpi .f a{color:var(--brand-dark);font-weight:700}
 
 .afd-tbl{width:100%;border-collapse:collapse;font-size:14.5px}
 .afd-tbl th{font-size:13px;color:var(--muted);font-weight:700;text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
@@ -151,11 +153,18 @@
     </details>
   </section>
 
-  <div class="afd-kpis">
+  <div class="afd-kpis" id="money">
     <div class="afd-kpi main"><div class="k">তোলা যাবে</div><div class="v">{{ money.available|taka }}</div>
-      <div class="f">{% if money.available >= min_payout %}{{ next_payout|bn_day }}-এর মধ্যে পাঠানো হবে{% else %}৳{{ min_payout|floatformat:0|bn }} হলে পাঠানো হয়{% endif %}</div></div>
-    <div class="afd-kpi"><div class="k">অপেক্ষায়</div><div class="v">{{ money.on_hold|taka }}</div>
-      <div class="f">{% if money.next_release %}প্রথমটা তোলা যাবে {{ money.next_release|bn_day }}{% else %}প্রতিটা কমিশন {{ hold_days|bn }} দিন পর তোলা যায়{% endif %}</div></div>
+      {% if can_withdraw %}
+      <form method="post" action="{% url 'affiliate_withdraw' %}" data-confirm-text="{{ money.available|taka }} {{ member.payout_method }} {{ member.payout_account }} নম্বরে তুলবেন?">{% csrf_token %}
+        <button type="submit" class="afd-btn brand afd-withdraw"><i class="bi bi-wallet2"></i> টাকা তুলুন</button>
+      </form>
+      <div class="f">{{ member.payout_method }} {{ member.payout_account }}-এ যাবে</div>
+      {% elif pending %}<div class="f">আগের অনুরোধ পাঠানো হলে আবার তুলতে পারবেন</div>
+      {% elif not member.payout_account and money.available >= min_payout %}<div class="f"><a href="#settings">টাকা নেওয়ার নম্বর দিন</a>, তারপর তুলতে পারবেন</div>
+      {% else %}<div class="f">৳{{ min_payout|floatformat:0|bn }} হলেই তুলতে পারবেন</div>{% endif %}</div>
+    <div class="afd-kpi"><div class="k">তোলার অনুরোধে</div><div class="v">{{ money.requested|taka }}</div>
+      <div class="f">{% if pending %}{{ pending.requested_at|bn_day }}-এ অনুরোধ · {{ pending.method }} {{ pending.account }}{% else %}এখন কোনো অনুরোধ নেই{% endif %}</div></div>
     <div class="afd-kpi"><div class="k">মোট আয়</div><div class="v">{{ money.earned|taka }}</div>
       <div class="f">পাঠানো হয়েছে {{ money.paid|taka }}</div></div>
     <div class="afd-kpi"><div class="k">দোকান</div><div class="v">{{ stats.shops|bn }}</div>
@@ -191,7 +200,7 @@
 
   <section class="afd-card" aria-labelledby="comm-h">
     <h2 id="comm-h">কমিশন</h2>
-    <p class="hint">প্রতিটা কমিশন {{ hold_days|bn }} দিন অপেক্ষায় থাকে (দোকান টাকা ফেরত নিলে বাতিল হয়), তারপর তোলা যায়।</p>
+    <p class="hint">দোকানের টাকা ঢুকলেই কমিশন তোলার যোগ্য। দোকান কখনো টাকা ফেরত পেলে সেই কমিশন বাতিল হয় (আগেই তোলা হলে পরের কমিশন থেকে কাটা যায়)।</p>
     {% if commissions %}
     <table class="afd-tbl">
       <thead><tr><th>তারিখ</th><th>দোকান</th><th>প্যাকেজ</th><th class="num">দোকান দিয়েছে</th><th class="num">আপনার কমিশন</th><th>অবস্থা</th></tr></thead>
@@ -204,10 +213,11 @@
           <td class="num" data-label="দোকান দিয়েছে">{{ c.base_amount|taka }}</td>
           <td class="num" data-label="আপনার কমিশন"><b>{{ c.amount|taka }}</b></td>
           <td data-label="অবস্থা">
-            {% if c.status == 'paid' %}<span class="afd-tag sent">পাঠানো হয়েছে</span>{% if c.payout %}<span class="meta">{{ c.payout.paid_at|bn_day }}</span>{% endif %}
+            {% if c.amount < 0 %}<span class="afd-tag cancelled">কাটা</span><span class="meta">{{ c.cancel_reason }}</span>
+            {% elif c.status == 'paid' %}<span class="afd-tag sent">পাঠানো হয়েছে</span>{% if c.payout.paid_at %}<span class="meta">{{ c.payout.paid_at|bn_day }}</span>{% endif %}
             {% elif c.status == 'cancelled' %}<span class="afd-tag cancelled">বাতিল</span>{% if c.cancel_reason %}<span class="meta">{{ c.cancel_reason }}</span>{% endif %}
-            {% elif c.available_on <= today %}<span class="afd-tag ready">তোলা যাবে</span>
-            {% else %}<span class="afd-tag wait">অপেক্ষায়</span><span class="meta">{{ c.available_on|bn_day }} থেকে তোলা যাবে</span>{% endif %}
+            {% elif c.payout_id %}<span class="afd-tag wait">তোলার অনুরোধে</span>
+            {% else %}<span class="afd-tag ready">তোলা যাবে</span>{% endif %}
           </td>
         </tr>
       {% endfor %}
@@ -220,12 +230,13 @@
 
   {% if payouts %}
   <section class="afd-card" aria-labelledby="pay-h">
-    <h2 id="pay-h">পাঠানো টাকা</h2>
+    <h2 id="pay-h">টাকা তোলা</h2>
     <table class="afd-tbl">
-      <thead><tr><th>তারিখ</th><th class="num">টাকা</th><th>কোথায়</th><th>লেনদেন নম্বর</th></tr></thead>
+      <thead><tr><th>অনুরোধ</th><th class="num">টাকা</th><th>কোথায়</th><th>অবস্থা</th></tr></thead>
       <tbody>
       {% for p in payouts %}
-        <tr><td>{{ p.paid_at|bn_day }}</td><td class="num" data-label="টাকা"><b>{{ p.amount|taka }}</b></td><td data-label="কোথায়">{{ p.method }} {{ p.account }}</td><td data-label="লেনদেন নম্বর">{{ p.reference }}</td></tr>
+        <tr><td>{{ p.requested_at|bn_day }}</td><td class="num" data-label="টাকা"><b>{{ p.amount|taka }}</b></td><td data-label="কোথায়">{{ p.method }} {{ p.account }}</td>
+          <td data-label="অবস্থা">{% if p.status == 'paid' %}<span class="afd-tag sent">পাঠানো হয়েছে</span><span class="meta">{{ p.paid_at|bn_day }} · লেনদেন নম্বর {{ p.reference }}</span>{% elif p.status == 'rejected' %}<span class="afd-tag cancelled">ফেরত এসেছে</span><span class="meta">{{ p.note }} — টাকা আবার তোলার যোগ্য</span>{% else %}<span class="afd-tag wait">পাঠানো হবে</span>{% endif %}</td></tr>
       {% endfor %}
       </tbody>
     </table>
@@ -286,7 +297,7 @@
         <thead><tr><th>প্যাকেজ</th><th class="num">প্রতি মাসে</th><th class="num">বাৎসরিক প্যাকেজে</th></tr></thead>
         <tbody>{% for e in examples %}<tr><td>{{ e.plan }}</td><td class="num">{{ e.month_cut|taka }}</td><td class="num">{{ e.year_cut|taka }}</td></tr>{% endfor %}</tbody>
       </table>
-      <p class="hint mt-3 mb-0">টাকা পাঠানো হয় প্রতি মাসের ১–৭ তারিখে, তোলার যোগ্য জমা ৳{{ min_payout|floatformat:0|bn }} বা বেশি হলে। কম হলে পরের মাসের সাথে যোগ হয়।</p>
+      <p class="hint mt-3 mb-0">দোকানের টাকা ঢুকলেই কমিশন জমা হয়। জমা ৳{{ min_payout|floatformat:0|bn }} বা বেশি হলে উপরে "টাকা তুলুন" চাপুন।</p>
     </section>
   </div>
 
@@ -328,6 +339,9 @@
     select.addEventListener('change', function () { shown.textContent = select.value; });
     document.querySelector('[data-copy-select]').addEventListener('click', function () { copy(select.value, this); });
   }
+  document.querySelectorAll('form[data-confirm-text]').forEach(function (form) {
+    form.addEventListener('submit', function (e) { if (!window.confirm(form.getAttribute('data-confirm-text'))) e.preventDefault(); });
+  });
   var share = document.querySelector('[data-share]');
   if (share && navigator.share) {
     share.hidden = false;

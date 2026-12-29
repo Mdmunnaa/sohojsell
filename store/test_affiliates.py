@@ -150,13 +150,14 @@ class AffiliateCommissionTests(TestCase):
         self.aff = make_affiliate(payout_method='bKash', payout_account='01811111111')
         self.shop = make_shop(affiliate=self.aff)
 
-    def test_plan_payment_earns_25_percent_held_30_days(self):
+    def test_plan_payment_earns_25_percent_available_at_once(self):
         from .payments import complete_payment
         payment = plan_payment(self.shop, '499', 'Basic')
         self.assertEqual(complete_payment(payment.invoice_number, '499', 'TRX1')[0], 'ok')
         commission = AffiliateCommission.objects.get()
         self.assertEqual((commission.amount, commission.base_amount, commission.rate), (Decimal('125'), Decimal('499'), Decimal('25')))
-        self.assertEqual(commission.available_on, timezone.localdate() + datetime.timedelta(days=30))
+        self.assertEqual(commission.available_on, timezone.localdate())          # অপেক্ষা নেই
+        self.assertEqual(affiliates.balances(self.aff)['available'], Decimal('125'))
         self.assertEqual(commission.status, AffiliateCommission.EARNED)
         # একই পেমেন্ট আবার এলে (IPN + callback) দ্বিতীয় কমিশন না
         self.assertEqual(complete_payment(payment.invoice_number, '499', 'TRX1')[0], 'already')
@@ -221,58 +222,92 @@ class AffiliateCommissionTests(TestCase):
         self.assertEqual(self.shop.subscription_plan, 'Premium')
 
 
-class AffiliatePayoutTests(TestCase):
+class AffiliateWithdrawTests(TestCase):
     def setUp(self):
-        self.aff = make_affiliate(payout_method='bKash', payout_account='01811111111')
+        cache.clear()
+        self.aff = make_affiliate(payout_method='bKash', payout_account='01811111111', payout_account_name='Rahim')
         self.shop = make_shop(affiliate=self.aff)
-        self.today = timezone.localdate()
 
-    def _commission(self, amount, days_ago=40, status=AffiliateCommission.EARNED):
+    def _commission(self, amount, status=AffiliateCommission.EARNED):
         return AffiliateCommission.objects.create(
             affiliate=self.aff, shop=self.shop, shop_name=self.shop.name, base_amount=Decimal(amount) * 4,
-            rate=Decimal('25'), amount=Decimal(amount), status=status,
-            available_on=self.today - datetime.timedelta(days=days_ago - 30))
+            rate=Decimal('25'), amount=Decimal(amount), status=status, available_on=timezone.localdate())
 
-    def test_balances_split_available_and_on_hold(self):
-        self._commission('250', days_ago=40)
-        self._commission('300', days_ago=5)
-        money = affiliates.balances(self.aff)
-        self.assertEqual((money['available'], money['on_hold'], money['earned']), (Decimal('250'), Decimal('300'), Decimal('550')))
-
-    def test_pay_needs_minimum_and_marks_commissions_paid(self):
+    def test_withdraw_needs_500_and_a_number(self):
         self._commission('250')
         with self.assertRaises(ValidationError):
-            affiliates.pay(self.aff, 'TRX1')
-        self.assertEqual(affiliates.due_list(), [])
-        self._commission('300')
-        hold = self._commission('500', days_ago=5)
-        self.assertEqual(affiliates.due_list(), [(self.aff, Decimal('550'))])
-        payout = affiliates.pay(self.aff, 'TRX9')
-        self.assertEqual((payout.amount, payout.method, payout.account), (Decimal('550'), 'bKash', '01811111111'))
-        self.assertEqual(AffiliateCommission.objects.filter(payout=payout).count(), 2)
-        hold.refresh_from_db()
-        self.assertEqual(hold.status, AffiliateCommission.EARNED)       # অপেক্ষার কমিশন রয়ে গেল
-
-    def test_pay_needs_payout_number(self):
+            affiliates.request_withdrawal(self.aff)
+        self._commission('250')
         Affiliate.objects.filter(pk=self.aff.pk).update(payout_account='')
-        self._commission('600')
+        self.aff.refresh_from_db()
+        self.assertFalse(affiliates.can_withdraw(self.aff))
         with self.assertRaises(ValidationError):
-            affiliates.pay(self.aff, 'TRX1')
+            affiliates.request_withdrawal(self.aff)
 
-    def test_block_cancels_unpaid(self):
-        paid = self._commission('600')
-        affiliates.pay(self.aff, 'TRX1')
-        waiting = self._commission('100', days_ago=3)
+    def test_request_then_hq_pays(self):
+        first, second = self._commission('250'), self._commission('300')
+        payout = affiliates.request_withdrawal(self.aff)
+        self.assertEqual((payout.status, payout.amount, payout.account, payout.account_name),
+                         ('pending', Decimal('550'), '01811111111', 'Rahim'))
+        money = affiliates.balances(self.aff)
+        self.assertEqual((money['available'], money['requested']), (Decimal('0'), Decimal('550')))
+        with self.assertRaises(ValidationError):                   # একটা ঝুলে থাকতে আরেকটা না
+            self._commission('600')
+            affiliates.request_withdrawal(self.aff)
+        self.assertEqual(list(affiliates.pending_withdrawals()), [payout])
+        admin = User.objects.create_superuser(phone_number='01900000000', password='Admin-pass-1')
+        affiliates.complete_withdrawal(payout, 'BK123', by_user=admin)
+        payout.refresh_from_db()
+        first.refresh_from_db()
+        self.assertEqual((payout.status, payout.reference, first.status), ('paid', 'BK123', 'paid'))
+        money = affiliates.balances(self.aff)
+        self.assertEqual((money['available'], money['paid']), (Decimal('600'), Decimal('550')))
+        self.assertTrue(second)
+
+    def test_rejected_request_returns_money_to_balance(self):
+        self._commission('600')
+        payout = affiliates.request_withdrawal(self.aff)
+        affiliates.reject_withdrawal(payout, 'ভুল নম্বর')
+        self.assertEqual(affiliates.balances(self.aff)['available'], Decimal('600'))
+        self.assertTrue(affiliates.can_withdraw(self.aff))
+
+    def test_refund_after_payout_is_taken_from_the_next_commission(self):
+        paid = self._commission('250', status=AffiliateCommission.PAID)
+        affiliates.cancel(paid, 'রিফান্ড')
+        self.assertEqual(affiliates.balances(self.aff)['available'], Decimal('-250'))
+        with self.assertRaises(ValidationError):
+            affiliates.cancel(paid, 'আবার')
+        self._commission('1000')
+        self.assertEqual(affiliates.balances(self.aff)['available'], Decimal('750'))
+        self.assertEqual(affiliates.request_withdrawal(self.aff).amount, Decimal('750'))
+
+    def test_cancel_inside_a_request_lowers_the_request(self):
+        keep, refund = self._commission('600'), self._commission('100')
+        payout = affiliates.request_withdrawal(self.aff)
+        affiliates.cancel(refund, 'রিফান্ড')
+        payout.refresh_from_db()
+        refund.refresh_from_db()
+        self.assertEqual((payout.amount, refund.status, refund.payout), (Decimal('600'), 'cancelled', None))
+        self.assertTrue(keep)
+
+    def test_block_cancels_unpaid_and_open_request(self):
+        self._commission('600')
+        payout = affiliates.request_withdrawal(self.aff)
         self.assertEqual(affiliates.block(self.aff, 'self referral'), 1)
-        waiting.refresh_from_db()
-        paid.refresh_from_db()
-        self.assertEqual((waiting.status, paid.status), (AffiliateCommission.CANCELLED, AffiliateCommission.PAID))
+        payout.refresh_from_db()
+        self.assertEqual(payout.status, 'rejected')
 
-    def test_next_payout_day(self):
-        self.assertEqual(affiliates.next_payout_day(datetime.date(2027, 1, 3)), datetime.date(2027, 1, 7))
-        self.assertEqual(affiliates.next_payout_day(datetime.date(2027, 1, 7)), datetime.date(2027, 1, 7))
-        self.assertEqual(affiliates.next_payout_day(datetime.date(2027, 1, 20)), datetime.date(2027, 2, 7))
-        self.assertEqual(affiliates.next_payout_day(datetime.date(2026, 12, 29)), datetime.date(2027, 1, 7))
+    def test_withdraw_button_on_dashboard(self):
+        self._commission('600')
+        self.client.force_login(self.aff.user)
+        page = self.client.get(reverse('affiliate_dashboard')).content.decode()
+        self.assertIn('টাকা তুলুন', page)
+        response = self.client.post(reverse('affiliate_withdraw'))
+        self.assertRedirects(response, reverse('affiliate_dashboard') + '#money', fetch_redirect_response=False)
+        page = self.client.get(reverse('affiliate_dashboard')).content.decode()
+        self.assertIn('তোলার অনুরোধ পাঠানো হয়েছে', page)
+        self.assertIn('পাঠানো হবে', page)
+        self.assertNotIn('<i class="bi bi-wallet2"></i> টাকা তুলুন', page)
 
 
 class AffiliateJoinAndDashboardTests(TestCase):
@@ -351,12 +386,13 @@ class AffiliateJoinAndDashboardTests(TestCase):
         shop = make_shop(affiliate=aff, slug='rimafashion')
         AffiliateCommission.objects.create(affiliate=aff, shop=shop, shop_name=shop.name, base_amount=Decimal('999'),
                                            rate=Decimal('25'), amount=Decimal('250'), plan_name='Premium', days=30,
-                                           available_on=timezone.localdate() + datetime.timedelta(days=30))
+                                           available_on=timezone.localdate())
         self.client.force_login(aff.user)
         page = self.client.get(reverse('affiliate_dashboard')).content.decode()
         self.assertIn('rimafashion', page)
         self.assertIn('৳২৫০', page)
-        self.assertIn('অপেক্ষায়', page)
+        self.assertIn('তোলা যাবে', page)
+        self.assertIn('৳৫০০ হলেই তুলতে পারবেন', page)
         self.assertIn('টাকা পাঠানোর নম্বর এখনো দেননি', page)
         bad = self.client.post(reverse('affiliate_settings'), {'name': 'Rahim', 'payout_method': 'bKash', 'payout_account': '123'})
         self.assertEqual(bad.status_code, 400)
@@ -401,30 +437,38 @@ class HQAffiliateTests(TestCase):
         self.aff = make_affiliate(payout_method='bKash', payout_account='01811111111')
         self.shop = make_shop(affiliate=self.aff)
 
-    def _due(self, amount='600'):
+    def _earned(self, amount='600'):
         return AffiliateCommission.objects.create(
             affiliate=self.aff, shop=self.shop, shop_name=self.shop.name, base_amount=Decimal('2400'), rate=Decimal('25'),
-            amount=Decimal(amount), available_on=timezone.localdate() - datetime.timedelta(days=1))
+            amount=Decimal(amount), available_on=timezone.localdate())
 
-    def test_list_and_detail_pages(self):
-        self._due()
+    def test_list_and_detail_pages_show_requests(self):
+        self._earned()
+        affiliates.request_withdrawal(self.aff)
         page = self.client.get(reverse('hq_affiliates')).content.decode()
         self.assertIn('Rahim Ahmed', page)
-        self.assertIn('টাকা পাঠাতে হবে', page)
+        self.assertIn('টাকা তোলার অনুরোধ', page)
         self.assertIn('01811111111', page)
-        self.assertEqual(self.client.get(reverse('hq_affiliate', args=[self.aff.pk])).status_code, 200)
+        detail = self.client.get(reverse('hq_affiliate', args=[self.aff.pk])).content.decode()
+        self.assertIn('পাঠাতে হবে', detail)
         self.assertEqual(self.client.get(reverse('hq_shop', args=[self.shop.pk])).status_code, 200)
+        self.assertEqual(self.client.get(reverse('master_dashboard')).status_code, 200)
 
-    def test_pay_from_list(self):
-        self._due()
-        response = self.client.post(reverse('hq_affiliate_action', args=[self.aff.pk]),
-                                    {'action': 'pay', 'reference': 'BK123', 'back': 'list'})
+    def test_pay_and_reject_from_list(self):
+        self._earned()
+        payout = affiliates.request_withdrawal(self.aff)
+        url = reverse('hq_affiliate_action', args=[self.aff.pk])
+        response = self.client.post(url, {'action': 'reject', 'payout': payout.pk, 'note': 'ভুল নম্বর', 'back': 'list'})
         self.assertRedirects(response, reverse('hq_affiliates'), fetch_redirect_response=False)
-        payout = AffiliatePayout.objects.get()
-        self.assertEqual((payout.amount, payout.reference, payout.created_by), (Decimal('600'), 'BK123', self.admin))
+        payout.refresh_from_db()
+        self.assertEqual((payout.status, payout.note), ('rejected', 'ভুল নম্বর'))
+        payout = affiliates.request_withdrawal(self.aff)
+        self.client.post(url, {'action': 'pay', 'payout': payout.pk, 'reference': 'BK123', 'back': 'list'})
+        payout.refresh_from_db()
+        self.assertEqual((payout.status, payout.reference, payout.created_by), ('paid', 'BK123', self.admin))
 
     def test_cancel_block_code_attach_detach(self):
-        commission = self._due('100')
+        commission = self._earned('100')
         url = reverse('hq_affiliate_action', args=[self.aff.pk])
         self.client.post(url, {'action': 'cancel', 'commission': commission.pk, 'reason': 'refund'})
         commission.refresh_from_db()

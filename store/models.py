@@ -1561,7 +1561,7 @@ class LiveClaim(models.Model):
 
 # ============================================================
 # অ্যাফিলিয়েট প্রোগ্রাম (store/affiliates.py) — কারো লিংকে এসে দোকান খুলে প্যাকেজ কিনলে প্রথম ১২ মাস প্রতিটা
-# পেমেন্টের ২৫% তার। কমিশন ৩০ দিন আটকে থাকে (রিফান্ডের জন্য), তারপর মাসে একবার bKash/Nagad-এ, কমপক্ষে ৳৫০০।
+# পেমেন্টের ২৫% তার। টাকা ঢুকলেই কমিশন তোলার যোগ্য; জমা ৳৫০০ হলে bKash/Nagad/Rocket-এ তোলার অনুরোধ করা যায়।
 # ============================================================
 class Affiliate(models.Model):
     ACTIVE, BLOCKED = 'active', 'blocked'
@@ -1605,18 +1605,28 @@ class AffiliateClickDay(models.Model):
 
 
 class AffiliatePayout(models.Model):
-    """অ্যাফিলিয়েটকে পাঠানো টাকা — Master HQ থেকে লেনদেন নম্বরসহ লেখা হয়, তখনকার জমা সব কমিশন এতে যায়।"""
+    """
+    অ্যাফিলিয়েটের টাকা তোলা: তোলার যোগ্য জমা ৳৫০০ হলে অ্যাফিলিয়েট নিজে অনুরোধ করেন (তখনকার সব কমিশন এতে যুক্ত হয়),
+    Master HQ bKash/Nagad/Rocket-এ পাঠিয়ে লেনদেন নম্বর লিখলে "পাঠানো"; ভুল নম্বর ইত্যাদিতে "ফেরত" — কমিশন আবার তোলার যোগ্য।
+    """
+    PENDING, PAID, REJECTED = 'pending', 'paid', 'rejected'
+    STATUS_CHOICES = ((PENDING, 'অনুরোধ করা'), (PAID, 'পাঠানো হয়েছে'), (REJECTED, 'ফেরত এসেছে'))
+
     affiliate = models.ForeignKey(Affiliate, on_delete=models.CASCADE, related_name='payouts')
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     method = models.CharField(max_length=10, blank=True, default='')
     account = models.CharField(max_length=20, blank=True, default='')
+    account_name = models.CharField(max_length=120, blank=True, default='')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PAID, db_index=True)
     reference = models.CharField(max_length=64, blank=True, default='', help_text='bKash/Nagad-এর লেনদেন নম্বর')
-    paid_at = models.DateTimeField(auto_now_add=True)
+    note = models.CharField(max_length=200, blank=True, default='', help_text='ফেরত দিলে কারণ')
+    requested_at = models.DateTimeField(default=timezone.now)
+    paid_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                    related_name='+')
 
     class Meta:
-        ordering = ['-paid_at']
+        ordering = ['-requested_at']
 
     def __str__(self):
         return f'{self.affiliate.name} ← ৳{self.amount}'
@@ -1639,7 +1649,7 @@ class AffiliateCommission(models.Model):
     rate = models.DecimalField(max_digits=5, decimal_places=2, help_text='শতাংশ')
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=EARNED, db_index=True)
-    # এই তারিখ থেকে তোলা যায় (পেমেন্টের ৩০ দিন পর)
+    # এই তারিখ থেকে তোলা যায় (এখন পেমেন্টের দিনই)। রিফান্ডের পর কেটে নেওয়ার সারিতে amount ঋণাত্মক।
     available_on = models.DateField()
     payout = models.ForeignKey(AffiliatePayout, on_delete=models.SET_NULL, null=True, blank=True,
                                related_name='commissions')

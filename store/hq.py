@@ -214,7 +214,7 @@ def nav_counts():
         + CustomerRefund.objects.filter(way=CustomerRefund.PLATFORM, status=CustomerRefund.PENDING).count(),
         'domains': domains.pending_for_master().count(),
         'legacy': PaymentRequest.objects.filter(status='Pending').count(),
-        'affiliates': len(affiliates.due_list()),          # এই মাসে টাকা পাঠাতে হবে
+        'affiliates': affiliates.pending_withdrawals().count(),      # অ্যাফিলিয়েটের টাকা তোলার অনুরোধ
     }
 
 

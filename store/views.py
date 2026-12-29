@@ -83,6 +83,7 @@ def _affiliate_box(lang):
     premium = next(row for row in rows if row['plan'] == 'Premium')
     return {
         'rate': int(affiliates.RATE), 'months': affiliates.COMMISSION_MONTHS, 'trial': affiliates.trial_days(),
+        'min': int(affiliates.MIN_PAYOUT),
         'rows': [{'plan': row['plan'], 'cut': _money(row['month_cut'], lang), 'twelve': _money(row['twelve'], lang)}
                  for row in rows],
         'example_month': _money(premium['month_cut'] * 10, lang),

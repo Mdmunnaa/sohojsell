@@ -32,9 +32,9 @@
         {% endif %}
         <div class="aff-facts">
           {% if lang == 'en' %}
-          <span><b>{{ aff.rate }}%</b> commission</span><span>for <b>{{ aff.months }} months</b></span><span>paid monthly to bKash, Nagad or Rocket</span><span>your link gives <b>{{ aff.trial }} days</b> free</span>
+          <span><b>{{ aff.rate }}%</b> commission</span><span>for <b>{{ aff.months }} months</b></span><span>withdraw from <b>BDT {{ aff.min }}</b> to bKash, Nagad or Rocket</span><span>your link gives <b>{{ aff.trial }} days</b> free</span>
           {% else %}
-          <span><b>{{ aff.rate|bn }}%</b> কমিশন</span><span><b>{{ aff.months|bn }} মাস</b> ধরে</span><span>মাসে একবার bKash, Nagad বা Rocket-এ</span><span>আপনার লিংকে <b>{{ aff.trial|bn }} দিন</b> ফ্রি</span>
+          <span><b>{{ aff.rate|bn }}%</b> কমিশন</span><span><b>{{ aff.months|bn }} মাস</b> ধরে</span><span><b>৳{{ aff.min|bn }}</b> হলেই bKash, Nagad বা Rocket-এ তুলুন</span><span>আপনার লিংকে <b>{{ aff.trial|bn }} দিন</b> ফ্রি</span>
           {% endif %}
         </div>
         <div class="cta">

@@ -10,7 +10,7 @@
 <div class="page-head">
   <div>
     <h1>অ্যাফিলিয়েট</h1>
-    <p class="sub">যাদের লিংকে দোকান আসে — প্রতিটা প্যাকেজ পেমেন্টের ২৫%, প্রথম ১২ মাস। কমিশন ৩০ দিন পর তোলার যোগ্য, মাসে একবার ১–৭ তারিখে পাঠানো (কমপক্ষে {{ min_payout|hq_taka }})।</p>
+    <p class="sub">যাদের লিংকে দোকান আসে — প্রতিটা প্যাকেজ পেমেন্টের ২৫%, প্রথম ১২ মাস। দোকানের টাকা ঢুকলেই কমিশন জমা; জমা {{ min_payout|hq_taka }} হলে অ্যাফিলিয়েট নিজে তোলার অনুরোধ করেন, তখন এখানে আসে।</p>
   </div>
   <div class="actions">
     <a class="btn" href="{% url 'affiliate_program' %}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i>পাবলিক পাতা</a>
@@ -20,32 +20,35 @@
 <div class="kpis" style="--n: 4">
   <div class="kpi"><div class="label">অ্যাফিলিয়েট</div><div class="value">{{ counts.all|hq_num }}</div><div class="foot">চালু {{ counts.active|hq_num }} জন</div></div>
   <div class="kpi"><div class="label">তাদের আনা দোকান</div><div class="value">{{ counts.shops|hq_num }}</div><div class="foot">পেইড {{ counts.paying|hq_num }}টা</div></div>
-  <div class="kpi"><div class="label">মোট কমিশন</div><div class="value">{{ totals.earned|hq_taka }}</div><div class="foot">পাঠানো {{ totals.paid|hq_taka }} · অপেক্ষায় {{ totals.on_hold|hq_taka }}</div></div>
-  <div class="kpi"><div class="label">এখন পাঠাতে হবে</div><div class="value">{{ due_total|hq_taka }}</div><div class="foot">{{ due|length|hq_num }} জনকে · {{ next_payout|date:"d M" }}-এর মধ্যে</div></div>
+  <div class="kpi"><div class="label">মোট কমিশন</div><div class="value">{{ totals.earned|hq_taka }}</div><div class="foot">পাঠানো {{ totals.paid|hq_taka }} · এখনো না-তোলা {{ totals.unpaid|hq_taka }}</div></div>
+  <div class="kpi"><div class="label">এখন পাঠাতে হবে</div><div class="value">{{ due_total|hq_taka }}</div><div class="foot">{{ due|length|hq_num }}টা তোলার অনুরোধ</div></div>
 </div>
 
 <section class="panel flush" id="due">
-  <div class="panel-head"><h2>টাকা পাঠাতে হবে</h2><span class="hint">bKash/Nagad/Rocket-এ পাঠিয়ে লেনদেন নম্বর লিখুন — তখনকার সব তোলার যোগ্য কমিশন "পাঠানো" হবে</span></div>
+  <div class="panel-head"><h2>টাকা তোলার অনুরোধ</h2><span class="hint">bKash/Nagad/Rocket-এ পাঠিয়ে লেনদেন নম্বর লিখুন; নম্বর ভুল হলে ফেরত দিন (টাকা আবার তোলার যোগ্য হয়)</span></div>
   <div class="tbl-wrap"><table class="tbl stack">
     <thead><tr><th>অ্যাফিলিয়েট</th><th>কোথায় পাঠাবেন</th><th class="num">টাকা</th><th class="num"></th></tr></thead>
     <tbody>
-    {% for person, amount in due %}
+    {% for p in due %}
       <tr>
-        <td class="who"><a class="strong" href="{% url 'hq_affiliate' person.pk %}">{{ person.name }}</a><div class="meta">{{ person.code }} · {{ person.phone }}{% if person.status == 'blocked' %} · <span class="st st-suspended">বন্ধ</span>{% endif %}</div></td>
-        <td class="mono">{% if person.payout_account %}{{ person.payout_method }} {{ person.payout_account }}{% if person.payout_account_name %}<div class="meta">{{ person.payout_account_name }}</div>{% endif %}{% else %}<span class="st st-warn">নম্বর দেননি</span>{% endif %}</td>
-        <td class="num strong">{{ amount|hq_taka }}</td>
+        <td class="who"><a class="strong" href="{% url 'hq_affiliate' p.affiliate_id %}">{{ p.affiliate.name }}</a><div class="meta">{{ p.affiliate.code }} · {{ p.affiliate.phone }} · অনুরোধ {{ p.requested_at|ago }}</div></td>
+        <td class="mono">{{ p.method }} {{ p.account }}{% if p.account_name %}<div class="meta">{{ p.account_name }}</div>{% endif %}</td>
+        <td class="num strong">{{ p.amount|hq_taka }}</td>
         <td class="num">
-          {% if person.payout_account %}
-          <form method="post" action="{% url 'hq_affiliate_action' person.pk %}" class="pay-form" data-confirm="{{ person.name }}-কে {{ amount|hq_taka }} {{ person.payout_method }} {{ person.payout_account }}-এ পাঠিয়েছেন?">{% csrf_token %}
-            <input type="hidden" name="action" value="pay"><input type="hidden" name="back" value="list">
+          <form method="post" action="{% url 'hq_affiliate_action' p.affiliate_id %}" class="pay-form" data-confirm="{{ p.affiliate.name }}-কে {{ p.amount|hq_taka }} {{ p.method }} {{ p.account }}-এ পাঠিয়েছেন?">{% csrf_token %}
+            <input type="hidden" name="action" value="pay"><input type="hidden" name="payout" value="{{ p.pk }}"><input type="hidden" name="back" value="list">
             <input class="input" type="text" name="reference" placeholder="লেনদেন নম্বর" required aria-label="লেনদেন নম্বর">
             <button class="btn btn-xs btn-primary" type="submit">পাঠানো হয়েছে</button>
           </form>
-          {% else %}<span class="meta">নম্বর না দিলে পাঠানো যাবে না</span>{% endif %}
+          <form method="post" action="{% url 'hq_affiliate_action' p.affiliate_id %}" class="pay-form" style="margin-top: 6px" data-confirm="অনুরোধ ফেরত দেবেন? টাকা আবার তার তোলার যোগ্য জমায় যাবে।">{% csrf_token %}
+            <input type="hidden" name="action" value="reject"><input type="hidden" name="payout" value="{{ p.pk }}"><input type="hidden" name="back" value="list">
+            <input class="input" type="text" name="note" placeholder="কারণ (যেমন ভুল নম্বর)" aria-label="কারণ">
+            <button class="btn btn-xs btn-ghost-danger" type="submit">ফেরত দিন</button>
+          </form>
         </td>
       </tr>
     {% empty %}
-      <tr><td colspan="4"><div class="empty"><b>এখন কাউকে পাঠাতে হবে না</b>কারো তোলার যোগ্য জমা {{ min_payout|hq_taka }} হলে এখানে আসবে।</div></td></tr>
+      <tr><td colspan="4"><div class="empty"><b>এখন কোনো অনুরোধ নেই</b>কেউ {{ min_payout|hq_taka }} বা বেশি জমিয়ে "টাকা তুলুন" চাপলে এখানে আসবে।</div></td></tr>
     {% endfor %}
     </tbody>
   </table></div>
@@ -86,12 +89,12 @@
 
 {% if payouts %}
 <section class="panel flush">
-  <div class="panel-head"><h2>সর্বশেষ পাঠানো টাকা</h2></div>
+  <div class="panel-head"><h2>সর্বশেষ মীমাংসা হওয়া অনুরোধ</h2></div>
   <div class="tbl-wrap"><table class="tbl stack">
     <thead><tr><th>অ্যাফিলিয়েট</th><th>কোথায়</th><th>লেনদেন</th><th class="num">টাকা</th><th class="num">কবে</th></tr></thead>
     <tbody>
     {% for p in payouts %}
-      <tr><td><a href="{% url 'hq_affiliate' p.affiliate_id %}">{{ p.affiliate.name }}</a></td><td class="mono">{{ p.method }} {{ p.account }}</td><td class="mono">{{ p.reference }}</td><td class="num strong">{{ p.amount|hq_taka }}</td><td class="num meta">{{ p.paid_at|date:"d M Y" }}</td></tr>
+      <tr><td><a href="{% url 'hq_affiliate' p.affiliate_id %}">{{ p.affiliate.name }}</a></td><td class="mono">{{ p.method }} {{ p.account }}</td><td class="mono">{% if p.status == 'rejected' %}<span class="st st-muted">ফেরত</span> {{ p.note }}{% else %}{{ p.reference }}{% endif %}</td><td class="num strong">{{ p.amount|hq_taka }}</td><td class="num meta">{{ p.paid_at|default:p.requested_at|date:"d M Y" }}</td></tr>
     {% endfor %}
     </tbody>
   </table></div>

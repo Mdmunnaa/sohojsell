@@ -15,9 +15,9 @@ def _n(value, lang):
 def _numbers(lang):
     from .plans import TRIAL_DAYS
     return {
-        'rate': _n(aff.RATE, lang), 'months': _n(aff.COMMISSION_MONTHS, lang), 'hold': _n(aff.HOLD_DAYS, lang),
+        'rate': _n(aff.RATE, lang), 'months': _n(aff.COMMISSION_MONTHS, lang),
         'min': _n(aff.MIN_PAYOUT, lang), 'cookie': _n(aff.COOKIE_DAYS, lang), 'trial': _n(TRIAL_DAYS, lang),
-        'trial_link': _n(aff.trial_days(), lang), 'last_day': _n(aff.PAYOUT_LAST_DAY, lang), 'one': _n(1, lang),
+        'trial_link': _n(aff.trial_days(), lang),
     }
 
 
@@ -32,13 +32,14 @@ def _bn(n):
     return {
         'title': f"SellPunch অ্যাফিলিয়েট প্রোগ্রাম — প্রতি পেমেন্টে {n['rate']}% কমিশন, {n['months']} মাস",
         'description': (f"SellPunch-এর লিংক শেয়ার করুন। আপনার লিংকে এসে কেউ অনলাইন দোকান খুলে প্যাকেজ কিনলে প্রথম "
-                        f"{n['months']} মাস তার প্রতিটা পেমেন্টের {n['rate']}% আপনার, মাসে একবার bKash, Nagad বা Rocket-এ। "
-                        "যোগ দেওয়া ফ্রি।"),
+                        f"{n['months']} মাস তার প্রতিটা পেমেন্টের {n['rate']}% আপনার। ৳{n['min']} জমা হলেই bKash, Nagad "
+                        "বা Rocket-এ তুলে নিন। যোগ দেওয়া ফ্রি।"),
         'nav': 'অ্যাফিলিয়েট প্রোগ্রাম',
         'kicker': 'SellPunch অ্যাফিলিয়েট প্রোগ্রাম',
         'h1': f"SellPunch-এর লিংক শেয়ার করুন, প্রতিটা পেমেন্টের {n['rate']}% আপনার",
         'lead': (f"আপনার লিংকে এসে কেউ অনলাইন দোকান খুললে আর প্যাকেজ কিনলে, প্রথম {n['months']} মাস সে যতবার টাকা দেবে, "
-                 f"প্রতিবার তার {n['rate']}% আপনি পাবেন। টাকা আসে মাসে একবার, bKash, Nagad বা Rocket-এ।"),
+                 f"প্রতিবার তার {n['rate']}% আপনি পাবেন। টাকা ঢুকলেই আপনার হিসাবে জমা, ৳{n['min']} হলেই bKash, Nagad "
+                 "বা Rocket-এ তুলে নিন।"),
         'cta': 'ফ্রি যোগ দিন', 'cta_member': 'আমার অ্যাফিলিয়েট পাতা', 'cta_rules': 'নিয়মগুলো দেখুন',
         'notes': ['যোগ দিতে টাকা লাগে না', 'নিজের দোকান থাকা লাগে না', f"আপনার লিংকে এলে {n['trial_link']} দিন ফ্রি ট্রায়াল"],
         'calc': {
@@ -57,8 +58,8 @@ def _bn(n):
              'Facebook পোস্ট, YouTube ভিডিওর বিবরণ, ট্রেনিংয়ের গ্রুপ, যেখানে নতুন উদ্যোক্তারা আছেন। আপনার লিংকে এলে তারা '
              f"ফ্রি ট্রায়াল পায় {n['trial']}-এর বদলে {n['trial_link']} দিন।"),
             ('তারা প্যাকেজ কিনলে আপনার আয়',
-             f"প্রতিটা পেমেন্টের {n['rate']}% আপনার হিসাবে জমা হয়, {n['hold']} দিন পর তোলার যোগ্য হয়। প্রতি মাসের "
-             f"{n['one']}–{n['last_day']} তারিখে টাকা পাঠানো হয়।"),
+             f"দোকানের টাকা ঢুকলেই তার {n['rate']}% আপনার হিসাবে জমা হয়। জমা ৳{n['min']} হলে নিজের পাতা থেকে "
+             '"টাকা তুলুন" চাপুন, bKash, Nagad বা Rocket-এ পাঠিয়ে দেওয়া হয়।'),
         ],
         'table_kicker': 'কোন প্যাকেজে কত', 'table_title': 'প্রতিটা দোকান থেকে আপনার আয়',
         'table_cols': ['প্যাকেজ', 'দোকান দেয়', 'আপনি পান', f"{n['months']} মাসে", 'বাৎসরিক প্যাকেজে'],
@@ -90,9 +91,10 @@ def _bn(n):
             ('যাতে কমিশন নেই', 'SMS কেনা, দোকানের কাস্টমারদের অনলাইন পেমেন্ট, আর ফ্রি ট্রায়াল।'),
             ('লিংক কতদিন মনে থাকে', f"ক্লিকের পর {n['cookie']} দিন, একই ফোন বা কম্পিউটারের ব্রাউজারে। এর মধ্যে দোকান খুললে "
                                       'দোকানটা স্থায়ীভাবে আপনার নামে থাকে। কয়েকজনের লিংকে ক্লিক করলে শেষ যার লিংক, তার।'),
-            ('অপেক্ষার সময়', f"কমিশন {n['hold']} দিন অপেক্ষায় থাকে। এর মধ্যে দোকান টাকা ফেরত নিলে সেই কমিশন বাতিল হয়।"),
-            ('টাকা পাঠানো', f"প্রতি মাসের {n['one']}–{n['last_day']} তারিখে bKash, Nagad বা Rocket-এ, যদি তোলার যোগ্য জমা "
-                             f"৳{n['min']} বা বেশি হয়। কম হলে পরের মাসের সাথে যোগ হয়।"),
+            ('টাকা তোলা', f"দোকানের টাকা ঢুকলেই কমিশন জমা হয়, অপেক্ষা নেই। জমা ৳{n['min']} বা বেশি হলে যেকোনো সময় "
+                           "bKash, Nagad বা Rocket-এ তোলার অনুরোধ করতে পারেন; কম হলে জমা থাকে।"),
+            ('রিফান্ড হলে', 'দোকান টাকা ফেরত পেলে সেই পেমেন্টের কমিশন বাতিল হয়। আগেই তুলে নিয়ে থাকলে একই টাকা পরের '
+                            'কমিশন থেকে কেটে নেওয়া হয়।'),
             ('নিজের দোকান', 'নিজের দোকান নিজে রেফার করা যায় না (একই অ্যাকাউন্ট বা একই মোবাইল নম্বর)।'),
             ('বিজ্ঞাপন', 'নিজের নামে, নিজের পেজ থেকে প্রচার করুন। "SellPunch" নামে পেজ বা গ্রুপ খোলা, আর Google-এ '
                          '"SellPunch" নাম দিয়ে বিজ্ঞাপন চালানো যাবে না।'),
@@ -104,8 +106,8 @@ def _bn(n):
         'faq': [
             ('যোগ দিতে কি টাকা লাগে?', 'না, পুরোটা ফ্রি। নিজের দোকান থাকাও লাগে না, শুধু নাম, মোবাইল নম্বর আর পাসওয়ার্ড।'),
             ('টাকা কখন আর কীভাবে পাব?',
-             f"প্রতিটা কমিশন {n['hold']} দিন পর তোলার যোগ্য হয়। প্রতি মাসের {n['one']}–{n['last_day']} তারিখে আপনার দেওয়া bKash, "
-             f"Nagad বা Rocket নম্বরে টাকা পাঠানো হয়, যদি তোলার যোগ্য জমা ৳{n['min']} বা বেশি হয়। লেনদেন নম্বর আপনার পাতায় দেখবেন।"),
+             f"দোকান প্যাকেজের টাকা দিলেই কমিশন আপনার হিসাবে জমা হয়। জমা ৳{n['min']} বা বেশি হলে নিজের পাতা থেকে "
+             '"টাকা তুলুন" চাপুন; আপনার দেওয়া bKash, Nagad বা Rocket নম্বরে পাঠানো হয়, লেনদেন নম্বর আপনার পাতায় দেখবেন।'),
             ('কেউ লিংকে ক্লিক করে কয়েক দিন পরে দোকান খুললে কি আমার হিসাবে আসবে?',
              f"হ্যাঁ, {n['cookie']} দিনের মধ্যে একই ফোন বা কম্পিউটারের ব্রাউজার থেকে খুললে। অন্য ফোন থেকে খুললে আসবে না, তাই "
              'বলবেন লিংকে চেপেই দোকান খুলতে। ট্র্যাক না হলে সাপোর্টে জানান, যাচাই করে আপনার হিসাবে যোগ করে দেওয়া হবে।'),
@@ -129,13 +131,14 @@ def _en(n):
     return {
         'title': f"SellPunch Affiliate Program — {n['rate']}% of Every Payment for {n['months']} Months",
         'description': (f"Share your SellPunch link. When someone opens an online store through it and buys a plan, you get "
-                        f"{n['rate']}% of every payment they make for their first {n['months']} months, paid monthly to bKash, "
-                        "Nagad or Rocket. Free to join."),
+                        f"{n['rate']}% of every payment they make for their first {n['months']} months. Withdraw to bKash, "
+                        f"Nagad or Rocket from BDT {n['min']}. Free to join."),
         'nav': 'Affiliate program',
         'kicker': 'SellPunch affiliate program',
         'h1': f"Share your SellPunch link, earn {n['rate']}% of every payment",
         'lead': (f"When someone comes through your link, opens an online store and buys a plan, you get {n['rate']}% of every "
-                 f"payment they make for their first {n['months']} months. Paid once a month to bKash, Nagad or Rocket."),
+                 f"payment they make for their first {n['months']} months. It lands in your balance the moment they pay; "
+                 f"withdraw to bKash, Nagad or Rocket from BDT {n['min']}."),
         'cta': 'Join free', 'cta_member': 'My affiliate page', 'cta_rules': 'Read the rules',
         'notes': ['Free to join', 'No store of your own needed', f"Your link gives a {n['trial_link']}-day free trial"],
         'calc': {
@@ -154,8 +157,8 @@ def _en(n):
              'Facebook posts, YouTube descriptions, training groups — wherever new entrepreneurs are. People who come '
              f"through your link get a {n['trial_link']}-day free trial instead of {n['trial']}."),
             ('They buy a plan, you earn',
-             f"{n['rate']}% of each payment goes to your balance and can be withdrawn after {n['hold']} days. Payouts go out "
-             f"on the 1st–{n['last_day']}th of every month."),
+             f"{n['rate']}% of each payment goes to your balance the moment the store pays. Once it reaches BDT {n['min']}, "
+             'press "Withdraw" on your page and it is sent to your bKash, Nagad or Rocket.'),
         ],
         'table_kicker': 'Per plan', 'table_title': 'What each store earns you',
         'table_cols': ['Plan', 'Store pays', 'You get', f"Over {n['months']} months", 'Yearly plan'],
@@ -188,9 +191,11 @@ def _en(n):
             ('No commission on', 'SMS purchases, payments a store\'s own customers make, and the free trial.'),
             ('How long a click counts', f"{n['cookie']} days, in the same phone or computer browser. A store opened in that "
                                          'time stays yours permanently. If someone clicks several affiliates\' links, the last one counts.'),
-            ('Holding period', f"Each commission waits {n['hold']} days. If the store gets a refund in that time, the commission is cancelled."),
-            ('Payouts', f"On the 1st–{n['last_day']}th of every month to bKash, Nagad or Rocket, once your withdrawable "
-                        f"balance is BDT {n['min']} or more. Smaller balances roll over to the next month."),
+            ('Withdrawals', f"Commission is added the moment the store pays, with no waiting period. Once your balance is "
+                            f"BDT {n['min']} or more you can request a withdrawal to bKash, Nagad or Rocket at any time; "
+                            'smaller amounts stay in your balance.'),
+            ('Refunds', 'If a store is refunded, that payment\'s commission is cancelled. If it was already withdrawn, the '
+                        'same amount is deducted from your next commission.'),
             ('Your own store', 'You cannot refer your own store (same account or same mobile number).'),
             ('Advertising', 'Promote under your own name and page. Do not open pages or groups named "SellPunch", and do '
                             'not bid on "SellPunch" in Google ads.'),
@@ -202,9 +207,9 @@ def _en(n):
         'faq': [
             ('Does it cost anything to join?', 'No. You do not need a store either — just a name, mobile number and password.'),
             ('When and how do I get paid?',
-             f"Each commission becomes withdrawable after {n['hold']} days. On the 1st–{n['last_day']}th of every month it is "
-             f"sent to your bKash, Nagad or Rocket number if the withdrawable balance is BDT {n['min']} or more. The "
-             'transaction ID shows on your page.'),
+             'Commission goes into your balance as soon as the store pays for its plan. Once it is BDT '
+             f"{n['min']} or more, press \"Withdraw\" on your page; it is sent to your bKash, Nagad or Rocket number and "
+             'the transaction ID shows on your page.'),
             ('Someone clicked my link and opened a store days later. Does it count?',
              f"Yes, within {n['cookie']} days in the same phone or computer browser. Not from a different phone — so ask "
              'people to open the store from your link. If it was missed, contact support and it will be checked and added.'),

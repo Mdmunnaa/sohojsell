@@ -90,6 +90,7 @@ urlpatterns = [
     path('affiliate/join/', views_affiliate.join, name='affiliate_join'),
     path('affiliate/me/', views_affiliate.dashboard, name='affiliate_dashboard'),
     path('affiliate/me/settings/', views_affiliate.save_settings, name='affiliate_settings'),
+    path('affiliate/me/withdraw/', views_affiliate.withdraw, name='affiliate_withdraw'),
     path('llms-full.txt', views.site_llms_full, name='site_llms_full'),
     re_path(r'^(?P<key>[0-9a-f]{32})\.txt$', views.indexnow_key, name='indexnow_key'),
 

@@ -239,7 +239,7 @@ def _join_context(form):
     return {'form': form, 'examples': affiliates.plan_examples(), 'rate': int(affiliates.RATE),
             'months': affiliates.COMMISSION_MONTHS, 'trial_link': affiliates.trial_days(),
             'trial_base': affiliates.trial_days() - affiliates.EXTRA_TRIAL_DAYS, 'trial_extra': affiliates.EXTRA_TRIAL_DAYS,
-            'min_payout': int(affiliates.MIN_PAYOUT), 'hold_days': affiliates.HOLD_DAYS}
+            'min_payout': int(affiliates.MIN_PAYOUT)}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -303,19 +303,37 @@ def dashboard(request):
 def _dashboard_context(request, member, link, examples, commissions, settings_form):
     from django.utils import timezone
     base = seo.main_site_url(request)
+    money = affiliates.balances(member)
     return {
         'member': member, 'link': link, 'link_display': link.split('://', 1)[-1],
         'targets': [(affiliates.link(member, base, path), label) for path, label in LINK_TARGETS],
-        'money': affiliates.balances(member), 'stats': affiliates.stats(member),
+        'money': money, 'stats': affiliates.stats(member),
         'shops': affiliates.shop_rows(member), 'commissions': commissions,
-        'payouts': member.payouts.order_by('-paid_at')[:50], 'examples': examples,
-        'next_payout': affiliates.next_payout_day(), 'min_payout': affiliates.MIN_PAYOUT,
-        'hold_days': affiliates.HOLD_DAYS, 'rate': int(affiliates.RATE), 'months': affiliates.COMMISSION_MONTHS,
+        'payouts': member.payouts.order_by('-requested_at')[:50], 'examples': examples,
+        'pending': affiliates.pending_withdrawal(member), 'can_withdraw': affiliates.can_withdraw(member, money),
+        'min_payout': affiliates.MIN_PAYOUT, 'rate': int(affiliates.RATE), 'months': affiliates.COMMISSION_MONTHS,
         'trial_link': affiliates.trial_days(), 'today': timezone.localdate(),
         'posts': _posts(link, examples), 'settings_form': settings_form,
         'welcome': request.GET.get('welcome') == '1',
         'has_shop': hasattr(request.user, 'shop'),
     }
+
+
+@require_POST
+def withdraw(request):
+    """"টাকা তুলুন" — তোলার যোগ্য সব কমিশন একটা অনুরোধে, Master HQ পাঠিয়ে দেয়।"""
+    member, response = _member_or_redirect(request)
+    if response is not None:
+        return response
+    try:
+        payout = affiliates.request_withdrawal(member)
+    except ValidationError as exc:
+        messages.error(request, ' '.join(exc.messages))
+    else:
+        from .templatetags.bangla import taka
+        messages.success(request, f'{taka(payout.amount)} তোলার অনুরোধ পাঠানো হয়েছে। {payout.method} {payout.account} '
+                                  'নম্বরে পাঠানো হলে লেনদেন নম্বর এখানে দেখবেন।')
+    return redirect(reverse('affiliate_dashboard') + '#money')
 
 
 @require_POST

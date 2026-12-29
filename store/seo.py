@@ -471,8 +471,8 @@ def main_llms_txt(request):
         '(monthly or yearly plans); no commission on SMS purchases or on payments from the store\'s own customers.',
         f"- Stores that sign up through an affiliate link get a {aff.trial_days()}-day free trial instead of {TRIAL_DAYS}. "
         f"A click is remembered for {aff.COOKIE_DAYS} days.",
-        f"- Commission is withdrawable after {aff.HOLD_DAYS} days and paid monthly (1st–{aff.PAYOUT_LAST_DAY}th) to "
-        f"bKash, Nagad or Rocket once BDT {int(aff.MIN_PAYOUT)} is available.",
+        '- Commission is credited as soon as the referred store pays (no waiting period); the affiliate can withdraw '
+        f"to bKash, Nagad or Rocket any time the balance reaches BDT {int(aff.MIN_PAYOUT)}.",
     ]
     lines += [
         '', '## Pages',
