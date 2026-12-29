@@ -198,7 +198,7 @@ R2_ACCOUNT_ID = _r2_account_id(os.environ.get('R2_ACCOUNT_ID', ''))
 R2_ACCESS_KEY_ID = os.environ.get('R2_ACCESS_KEY_ID', '').strip()
 R2_SECRET_ACCESS_KEY = os.environ.get('R2_SECRET_ACCESS_KEY', '').strip()
 R2_BUCKET_NAME = _r2_bucket(os.environ.get('R2_BUCKET_NAME', ''))
-# ছবির পাবলিক ঠিকানা, যেমন media.sohojsell.com বা pub-xxxx.r2.dev (https:// ছাড়া)
+# ছবির পাবলিক ঠিকানা, যেমন media.sellpunch.com বা pub-xxxx.r2.dev (https:// ছাড়া)
 R2_PUBLIC_DOMAIN = os.environ.get('R2_PUBLIC_DOMAIN', '').replace('https://', '').strip('/')
 USE_R2 = all([R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME])
 

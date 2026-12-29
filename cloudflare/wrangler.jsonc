@@ -47,6 +47,9 @@
 	"keep_vars": true,
 	"vars": {
 		"PRIMARY_HOST": "sellpunch.com",
+		// ছবির ঠিকানা: R2 bucket sohojsell-media-এর নিজের ডোমেইন (Cloudflare cache পায়, r2.dev-এর মতো rate-limit নেই)।
+		// Worker এই ঠিকানা Django-তে না পাঠিয়ে সরাসরি R2-তে দেয় (src/index.ts: passThroughHosts)। পুরনো r2.dev লিংকও চালু থাকে।
+		"R2_PUBLIC_DOMAIN": "media.sellpunch.com",
 		// সেলারদের নিজের ডোমেইন Cloudflare for SaaS দিয়ে (Secret CLOUDFLARE_API_TOKEN লাগে; store/domains.py: mode)।
 		// Lightsail-এ ফিরতে "proxy" করে দিন আর shops.sellpunch.com-এর রেকর্ড Lightsail-এর IP-তে (README)।
 		"CUSTOM_DOMAIN_MODE": "cloudflare",
