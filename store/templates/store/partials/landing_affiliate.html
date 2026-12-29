@@ -1,0 +1,57 @@
+{% load bangla %}{# হোমপেজের অ্যাফিলিয়েট অংশ (landing.html আর landing_en.html) — সংখ্যা store/affiliates.py থেকে (views._home-এর aff) #}
+<style>
+.aff{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:24px;padding:52px 48px;box-shadow:var(--shadow)}
+.aff p.lead{font-size:16.5px;color:var(--ink2);line-height:1.75;margin-top:14px;max-width:560px}
+.aff-facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.aff-facts span{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:var(--pill);padding:7px 14px;font-size:14px;font-weight:600;color:var(--ink2)}
+.aff-facts b{color:var(--brand-dark)}
+.aff .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.aff-earn{background:var(--brand-soft);border:1px solid var(--brand-light);border-radius:20px;padding:24px 26px}
+.aff-earn h3{font-size:17px;margin:0 0 12px}
+.aff-earn table{width:100%;border-collapse:collapse;font-size:15px}
+.aff-earn th{font-size:13px;color:var(--muted);font-weight:700;text-align:right;padding:0 0 8px}
+.aff-earn th:first-child,.aff-earn td:first-child{text-align:left}
+.aff-earn td{padding:10px 0;border-top:1px solid var(--brand-light);text-align:right;font-variant-numeric:tabular-nums}
+.aff-earn td:first-child{font-weight:700;color:var(--ink)}
+.aff-earn td.cut{font-weight:800;color:var(--brand-dark)}
+.aff-earn .ex{margin-top:14px;padding-top:14px;border-top:1px dashed #f3c2bc;font-size:14.5px;color:var(--ink2);line-height:1.6}
+.aff-earn .ex b{color:var(--ink)}
+@media (max-width:900px){.aff{grid-template-columns:1fr;padding:32px 22px;gap:28px}}
+</style>
+<section id="affiliate">
+  <div class="wrap">
+    <div class="aff">
+      <div>
+        <span class="kicker">{% if lang == 'en' %}Affiliate program{% else %}অ্যাফিলিয়েট প্রোগ্রাম{% endif %}</span>
+        {% if lang == 'en' %}
+        <h2>Recommend {{ site.name }}, earn {{ aff.rate }}% of every payment</h2>
+        <p class="lead">Trainers, YouTubers, Facebook group admins, web designers: when someone opens a store through your link and buys a plan, you get {{ aff.rate }}% of every payment they make for their first {{ aff.months }} months. Free to join, no store of your own needed.</p>
+        {% else %}
+        <h2>{{ site.name }}-এর কথা বলুন, প্রতিটা পেমেন্টের {{ aff.rate|bn }}% আপনার</h2>
+        <p class="lead">ট্রেইনার, YouTuber, ফেসবুক গ্রুপের অ্যাডমিন বা ওয়েব ডিজাইনার, যে কেউ পারেন। আপনার লিংকে এসে কেউ দোকান খুলে প্যাকেজ কিনলে, প্রথম {{ aff.months|bn }} মাস তার প্রতিটা পেমেন্টের {{ aff.rate|bn }}% আপনার। যোগ দেওয়া ফ্রি, নিজের দোকান লাগে না।</p>
+        {% endif %}
+        <div class="aff-facts">
+          {% if lang == 'en' %}
+          <span><b>{{ aff.rate }}%</b> commission</span><span>for <b>{{ aff.months }} months</b></span><span>paid monthly to bKash, Nagad or Rocket</span><span>your link gives <b>{{ aff.trial }} days</b> free</span>
+          {% else %}
+          <span><b>{{ aff.rate|bn }}%</b> কমিশন</span><span><b>{{ aff.months|bn }} মাস</b> ধরে</span><span>মাসে একবার bKash, Nagad বা Rocket-এ</span><span>আপনার লিংকে <b>{{ aff.trial|bn }} দিন</b> ফ্রি</span>
+          {% endif %}
+        </div>
+        <div class="cta">
+          <a href="{% url 'affiliate_join' %}" class="btn btn-lg btn-brand"><i class="bi bi-person-heart"></i> {% if lang == 'en' %}Join as an affiliate{% else %}অ্যাফিলিয়েট হিসেবে যোগ দিন{% endif %}</a>
+          <a href="{% if lang == 'en' %}{% url 'affiliate_program_en' %}{% else %}{% url 'affiliate_program' %}{% endif %}" class="btn btn-lg btn-out">{% if lang == 'en' %}How it works{% else %}কীভাবে কাজ করে{% endif %}</a>
+        </div>
+      </div>
+      <div class="aff-earn">
+        <h3>{% if lang == 'en' %}What each store earns you{% else %}প্রতিটা দোকান থেকে আপনি পান{% endif %}</h3>
+        <table>
+          <thead><tr><th>{% if lang == 'en' %}Plan{% else %}প্যাকেজ{% endif %}</th><th>{% if lang == 'en' %}Per month{% else %}প্রতি মাসে{% endif %}</th><th>{% if lang == 'en' %}In {{ aff.months }} months{% else %}{{ aff.months|bn }} মাসে{% endif %}</th></tr></thead>
+          <tbody>
+            {% for row in aff.rows %}<tr><td>{{ row.plan }}</td><td class="cut">{{ row.cut }}</td><td>{{ row.twelve }}</td></tr>{% endfor %}
+          </tbody>
+        </table>
+        <p class="ex">{% if lang == 'en' %}Bring <b>10 Premium stores</b> and that is <b>{{ aff.example_month }} a month</b>, {{ aff.example_year }} over the year.{% else %}<b>১০টা Premium দোকান</b> আনলে মাসে <b>{{ aff.example_month }}</b>, বছরে {{ aff.example_year }}।{% endif %}</p>
+      </div>
+    </div>
+  </div>
+</section>

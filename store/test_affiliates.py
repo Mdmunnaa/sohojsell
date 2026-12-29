@@ -451,3 +451,20 @@ class HQAffiliateTests(TestCase):
         self.assertEqual(self.client.get(reverse('hq_affiliates')).status_code, 302)
         self.assertEqual(self.client.post(reverse('hq_affiliate_action', args=[self.aff.pk]),
                                           {'action': 'unblock'}).status_code, 302)
+
+
+class HomepageAffiliateTests(TestCase):
+    def test_homepage_has_affiliate_section_in_both_languages(self):
+        bn = self.client.get('/').content.decode()
+        self.assertIn('id="affiliate"', bn)
+        self.assertIn(reverse('affiliate_join'), bn)
+        self.assertIn('প্রতিটা পেমেন্টের ২৫% আপনার', bn)
+        self.assertIn('৳২,৫০০', bn)                     # ১০টা Premium দোকানে মাসে
+        self.assertIn('দোকান না খুলে', bn)              # প্রশ্নোত্তরে
+        en = self.client.get(reverse('landing_page_en')).content.decode()
+        self.assertIn('id="affiliate"', en)
+        self.assertIn('earn 25% of every payment', en)
+        self.assertIn('৳2,500', en)
+
+    def test_signup_page_points_promoters_to_affiliate_join(self):
+        self.assertIn(reverse('affiliate_join'), self.client.get(reverse('signup')).content.decode())

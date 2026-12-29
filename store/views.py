@@ -76,6 +76,20 @@ def landing_page_en(request):
     return _home(request, 'en')
 
 
+def _affiliate_box(lang):
+    from . import affiliates
+    from .views_affiliate import _money
+    rows = affiliates.plan_examples()
+    premium = next(row for row in rows if row['plan'] == 'Premium')
+    return {
+        'rate': int(affiliates.RATE), 'months': affiliates.COMMISSION_MONTHS, 'trial': affiliates.trial_days(),
+        'rows': [{'plan': row['plan'], 'cut': _money(row['month_cut'], lang), 'twelve': _money(row['twelve'], lang)}
+                 for row in rows],
+        'example_month': _money(premium['month_cut'] * 10, lang),
+        'example_year': _money(premium['twelve'] * 10, lang),
+    }
+
+
 def _home(request, lang):
     if request.user.is_authenticated:
         if request.user.is_superuser:
@@ -97,6 +111,7 @@ def _home(request, lang):
     from . import shop_payments, tour
     from django.conf import settings as dj_settings
     return render(request, template, {
+        'aff': _affiliate_box(lang), 'lang': lang,       # হোমপেজের অ্যাফিলিয়েট অংশ (partials/landing_affiliate.html)
         'plans': plan_cards(lang), 'sms_rate': rate, 'trial_days': plans.TRIAL_DAYS, 'home_seo': home_seo,
         'online_fee': shop_payments.fee_percent().normalize(), 'settle_min': int(shop_payments.SETTLEMENT_MIN),
         'settle_days': shop_payments.SETTLEMENT_HOLD_DAYS,

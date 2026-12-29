@@ -104,6 +104,7 @@
     <a href="{% if lang == 'en' %}{% url 'blog_index_en' %}{% else %}{% url 'blog_index' %}{% endif %}">{% if lang == 'en' %}Blog{% else %}ব্লগ{% endif %}</a>
     <a href="{{ home_url }}#faq">{{ ui.faq }}</a>
     <a rel="nofollow" href="{% url 'demo_start' %}">{{ ui.demo }}</a>
+    <a href="{% if lang == 'en' %}{% url 'affiliate_program_en' %}{% else %}{% url 'affiliate_program' %}{% endif %}">{% if lang == 'en' %}Affiliates — earn with us{% else %}অ্যাফিলিয়েট — আয় করুন{% endif %}</a>
     <a href="{% url 'login' %}">{{ ui.login }}</a>
     {% if mk_seo.other_url %}<a href="{{ mk_seo.other_url }}" hreflang="{{ ui.other_lang_code }}" lang="{{ ui.other_lang_code }}"><i class="bi bi-globe2"></i> {{ ui.other_lang }}</a>{% endif %}
     <a href="{% url 'signup' %}" class="btn btn-brand">{{ ui.start }}</a>

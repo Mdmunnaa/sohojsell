@@ -123,6 +123,7 @@ body{font-family:'Plus Jakarta Sans','Hind Siliguri',sans-serif;background:var(-
     <a href="{% url 'landing_page' %}#pricing">দাম</a>
     <a href="{% url 'landing_page' %}#app">অ্যাপ ডাউনলোড</a>
     <a href="{% url 'guide_index' %}">গাইড</a>
+    <a href="{% url 'affiliate_program' %}">অ্যাফিলিয়েট — আয় করুন</a>
     {% if user.is_authenticated %}
       {% if user.affiliate and not user.shop and not user.is_superuser %}
       <a href="{% url 'affiliate_dashboard' %}" style="color:var(--brand);font-weight:700;">আমার অ্যাফিলিয়েট পাতা</a>
