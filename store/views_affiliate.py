@@ -57,6 +57,14 @@ def _money(value, lang):
     return text.translate(affiliate_content.BN_DIGITS) if lang == 'bn' else text
 
 
+def _articles(lang):
+    from . import blog
+    from .views_blog import post_url
+    posts = [blog.get(slug, lang) for slug in ('affiliate-marketing-bangladesh', 'online-income-korar-upay')]
+    return [{'url': post_url(p['slug'], lang), 'icon': p['icon'], 'title': p['title'], 'summary': p['summary']}
+            for p in posts if p]
+
+
 def _program(request, lang):
     from . import views_marketing
     text = affiliate_content.content(lang)
@@ -72,6 +80,7 @@ def _program(request, lang):
                      'raw_cut': example['month_cut'], 'start': start})
     return views_marketing._render(request, lang, 'store/marketing/affiliate.html', {
         'text': text, 'rows': rows, 'member': member, 'months': affiliates.COMMISSION_MONTHS,
+        'articles': _articles(lang),
         'calc_month': _money(month, lang), 'calc_year': _money(month * affiliates.COMMISSION_MONTHS, lang),
         'join_url': reverse('affiliate_dashboard') if member else reverse('affiliate_join'),
     }, path_bn=path_bn, path_en=path_en, title=text['title'], description=text['description'],

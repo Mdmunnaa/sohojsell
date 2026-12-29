@@ -31,7 +31,7 @@ def content(lang):
 def _bn(n):
     return {
         'title': f"SellPunch অ্যাফিলিয়েট প্রোগ্রাম — প্রতি পেমেন্টে {n['rate']}% কমিশন, {n['months']} মাস",
-        'description': (f"SellPunch-এর লিংক শেয়ার করুন। আপনার লিংকে এসে কেউ অনলাইন দোকান খুলে প্যাকেজ কিনলে প্রথম "
+        'description': (f"ঘরে বসে, ইনভেস্টমেন্ট ছাড়া অনলাইনে আয়: SellPunch-এর লিংক শেয়ার করুন। আপনার লিংকে এসে কেউ অনলাইন দোকান খুলে প্যাকেজ কিনলে প্রথম "
                         f"{n['months']} মাস তার প্রতিটা পেমেন্টের {n['rate']}% আপনার। ৳{n['min']} জমা হলেই bKash, Nagad "
                         "বা Rocket-এ তুলে নিন। যোগ দেওয়া ফ্রি।"),
         'nav': 'অ্যাফিলিয়েট প্রোগ্রাম',
@@ -105,6 +105,13 @@ def _bn(n):
         ],
         'faq': [
             ('যোগ দিতে কি টাকা লাগে?', 'না, পুরোটা ফ্রি। নিজের দোকান থাকাও লাগে না, শুধু নাম, মোবাইল নম্বর আর পাসওয়ার্ড।'),
+            ('এটা কি সত্যিকারের আয়, নাকি কোনো স্কিম?',
+             'সত্যিকারের: টাকা আসে দোকানগুলোর দেওয়া প্যাকেজের দাম থেকে, আপনার বা অন্য সদস্যের পকেট থেকে না। SellPunch চালায় '
+             'Edumi, ট্রেড লাইসেন্সধারী প্রতিষ্ঠান (লাইসেন্সের তথ্য "আমাদের সম্পর্কে" পাতায়)। আয় হয় শুধু তখনই, যখন আপনার কথায় কেউ '
+             'দোকান খুলে প্যাকেজ কেনে; লাভের কোনো গ্যারান্টি নেই, আর যোগ দিতে কোনো টাকাও লাগে না।'),
+            ('ছাত্র, গৃহিণী বা চাকরিজীবী হয়েও কি করা যায়? মোবাইল দিয়ে?',
+             'হ্যাঁ। যে কেউ ঘরে বসে, নিজের সময়ে করতে পারেন — অ্যাফিলিয়েট পাতা পুরোটা মোবাইলে চলে: লিংক কপি, Facebook আর '
+             'WhatsApp-এ শেয়ার, আয় দেখা আর টাকা তোলা।'),
             ('টাকা কখন আর কীভাবে পাব?',
              f"দোকান প্যাকেজের টাকা দিলেই কমিশন আপনার হিসাবে জমা হয়। জমা ৳{n['min']} বা বেশি হলে নিজের পাতা থেকে "
              '"টাকা তুলুন" চাপুন; আপনার দেওয়া bKash, Nagad বা Rocket নম্বরে পাঠানো হয়, লেনদেন নম্বর আপনার পাতায় দেখবেন।'),
@@ -130,7 +137,7 @@ def _bn(n):
 def _en(n):
     return {
         'title': f"SellPunch Affiliate Program — {n['rate']}% of Every Payment for {n['months']} Months",
-        'description': (f"Share your SellPunch link. When someone opens an online store through it and buys a plan, you get "
+        'description': (f"Earn online from Bangladesh with no investment: share your SellPunch link. When someone opens an online store through it and buys a plan, you get "
                         f"{n['rate']}% of every payment they make for their first {n['months']} months. Withdraw to bKash, "
                         f"Nagad or Rocket from BDT {n['min']}. Free to join."),
         'nav': 'Affiliate program',
@@ -206,6 +213,13 @@ def _en(n):
         ],
         'faq': [
             ('Does it cost anything to join?', 'No. You do not need a store either — just a name, mobile number and password.'),
+            ('Is this real income or some kind of scheme?',
+             'Real: the money comes from the plan fees stores pay, never from your pocket or other members\' money. SellPunch is '
+             'run by Edumi, a business with a trade licence (details on the About page). You earn only when someone opens a '
+             'store on your word and buys a plan; there is no guaranteed profit, and joining costs nothing.'),
+            ('Can students, homemakers or people with a job do this? From a phone?',
+             'Yes. Anyone can do it from home, on their own time — the affiliate page works fully on a phone: copy your link, '
+             'share to Facebook and WhatsApp, see your earnings and withdraw.'),
             ('When and how do I get paid?',
              'Commission goes into your balance as soon as the store pays for its plan. Once it is BDT '
              f"{n['min']} or more, press \"Withdraw\" on your page; it is sent to your bKash, Nagad or Rocket number and "

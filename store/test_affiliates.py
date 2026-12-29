@@ -512,3 +512,22 @@ class HomepageAffiliateTests(TestCase):
 
     def test_signup_page_points_promoters_to_affiliate_join(self):
         self.assertIn(reverse('affiliate_join'), self.client.get(reverse('signup')).content.decode())
+
+
+class AffiliateArticleTests(TestCase):
+    def test_articles_render_in_both_languages_with_affiliate_box_and_faq(self):
+        for slug in ('online-income-korar-upay', 'affiliate-marketing-bangladesh'):
+            bn = self.client.get(reverse('blog_post', args=[slug]))
+            self.assertEqual(bn.status_code, 200, slug)
+            page = bn.content.decode()
+            self.assertIn(reverse('affiliate_join'), page)           # অ্যাফিলিয়েট বাক্স
+            self.assertIn('FAQPage', page)
+            self.assertNotIn('[[cta', page)
+            en = self.client.get(reverse('blog_post_en', args=[slug])).content.decode()
+            self.assertIn('Join as an affiliate', en)
+        program = self.client.get(reverse('affiliate_program')).content.decode()
+        self.assertIn(reverse('blog_post', args=['online-income-korar-upay']), program)
+        self.assertIn('সত্যিকারের আয়', program)
+        llms = self.client.get('/llms.txt').content.decode()
+        self.assertIn('earn money online in Bangladesh without investment', llms)
+        self.assertIn('/en/blog/affiliate-marketing-bangladesh/', llms)

@@ -6,7 +6,8 @@
 লেখা সাদা .md ফাইলে: store/blog_content/<slug>.md (বাংলা, সবসময়) আর store/blog_content/en/<slug>.md (ইংরেজি, থাকলে)।
   - শুরুতে `<!-- meta title: … description: … -->` — Google-এর <title> আর meta description।
   - প্রথম `# ` লাইন পাতার H1।
-  - একা এক লাইনে `[[cta]]` — সেখানে "৩০ দিন ফ্রি শুরু করুন" বাক্স বসে।
+  - একা এক লাইনে `[[cta]]` — সেখানে "৩০ দিন ফ্রি শুরু করুন" বাক্স বসে; `[[cta-affiliate]]` — "অ্যাফিলিয়েট হিসেবে যোগ দিন"
+    বাক্স (সংখ্যা store/affiliates.py থেকে)।
   - `> **খেয়াল রাখুন:**` / `> **টিপস:**` (ইংরেজিতে `> **Note:**` / `> **Tip:**`) — রঙিন বাক্স (গাইডের মতো)।
   - "## প্রশ্ন ও উত্তর" (ইংরেজিতে "## Frequently asked questions")-এর নিচের "### প্রশ্ন" — Google-এর FAQPage।
 
@@ -26,6 +27,11 @@ FAQ_HEADING = {'bn': 'প্রশ্ন ও উত্তর', 'en': 'Frequently
 
 # ক্রমটাই ব্লগের তালিকার ক্রম। features = যে ফিচার, ব্যবসার ধরন বা খোঁজার পাতায় (slug, store/marketing.py) এই লেখার লিংক দেখাবে।
 POSTS = [
+    # অনলাইনে আয় আর অ্যাফিলিয়েট — ফিচার পাতায় দেখায় না (features খালি), লিংক অ্যাফিলিয়েট পাতা আর একে অপর থেকে
+    {'slug': 'online-income-korar-upay', 'icon': 'bi-cash-coin', 'date': '2026-12-29', 'updated': '2026-12-29',
+     'features': []},
+    {'slug': 'affiliate-marketing-bangladesh', 'icon': 'bi-person-heart', 'date': '2026-12-29', 'updated': '2026-12-29',
+     'features': []},
     {'slug': 'bkash-merchant-account', 'icon': 'bi-wallet2', 'date': '2026-12-28', 'updated': '2026-12-28',
      'features': ['payment-gateway-without-trade-license', 'online-shop', 'facebook-page-website', 'new-business',
                   'home-business']},
@@ -61,6 +67,7 @@ _META_RE = re.compile(r'\A\s*<!--\s*meta\s*(.*?)-->\s*', re.S)
 _NOTE_RE = re.compile(r'<blockquote>\s*<p><strong>([^<]{2,30}):</strong>')
 _TIP_WORDS = ('টিপস', 'Tip')
 _CTA_RE = re.compile(r'^\[\[cta\]\]\s*$', re.M)
+_CTA_AFF_RE = re.compile(r'^\[\[cta-affiliate\]\]\s*$', re.M)
 _TITLE_SUFFIX_RE = re.compile(r'\s*\|\s*SellPunch\s*$')
 
 CTA = {
@@ -143,9 +150,30 @@ def _cta_html(lang):
             f'{html.escape(c["demo"])}</a></div></div>\n')
 
 
+def _cta_affiliate_html(lang):
+    from django.urls import reverse
+    from . import affiliates
+    rate, months, least = int(affiliates.RATE), affiliates.COMMISSION_MONTHS, int(affiliates.MIN_PAYOUT)
+    if lang == 'en':
+        title, text = ('Join the SellPunch affiliate program — free',
+                       f'Share your link. When someone opens a store through it and buys a plan, you get {rate}% of every '
+                       f'payment for {months} months. Withdraw to bKash, Nagad or Rocket from BDT {least}. No fee, no shop needed.')
+        join, more, more_url = 'Join as an affiliate', 'How it works', reverse('affiliate_program_en')
+    else:
+        digits = str.maketrans('0123456789', '০১২৩৪৫৬৭৮৯')
+        title, text = ('SellPunch অ্যাফিলিয়েট — যোগ দেওয়া ফ্রি',
+                       f'আপনার লিংকে এসে কেউ দোকান খুলে প্যাকেজ কিনলে {months} মাস তার প্রতিটা পেমেন্টের {rate}% আপনার। '
+                       f'৳{least} জমা হলেই bKash, Nagad বা Rocket-এ তুলুন। কোনো ফি নেই, নিজের দোকান লাগে না।'.translate(digits))
+        join, more, more_url = 'অ্যাফিলিয়েট হিসেবে যোগ দিন', 'কীভাবে কাজ করে', reverse('affiliate_program')
+    return (f'\n<div class="b-cta"><div><b>{html.escape(title)}</b><p>{html.escape(text)}</p></div>'
+            f'<div class="b-cta-btns"><a class="btn btn-brand" href="{reverse("affiliate_join")}"><i class="bi bi-person-heart"></i> '
+            f'{html.escape(join)}</a><a class="btn btn-out" href="{more_url}">{html.escape(more)}</a></div></div>\n')
+
+
 @lru_cache(maxsize=None)
 def _rendered(slug, lang):
     text = _CTA_RE.sub(lambda m: _cta_html(lang), _body_markdown(slug, lang))
+    text = _CTA_AFF_RE.sub(lambda m: _cta_affiliate_html(lang), text)
     md = markdown.Markdown(extensions=['tables', 'sane_lists', 'toc', 'md_in_html'],
                            extension_configs={'toc': {'slugify': slugify_unicode, 'toc_depth': '2'}})
     body = md.convert(text)

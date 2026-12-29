@@ -166,6 +166,22 @@
   </div>
 </section>
 
+{% if articles %}
+<section class="bg" id="articles">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="kicker">{% if lang == 'en' %}Read more{% else %}আরও পড়ুন{% endif %}</span>
+      <h2>{% if lang == 'en' %}Earning online, explained honestly{% else %}অনলাইনে আয় — সৎভাবে, সহজ করে{% endif %}</h2>
+    </div>
+    <div class="links">
+      {% for item in articles %}
+      <a class="lnk" href="{{ item.url }}"><span class="t"><i class="bi {{ item.icon }}"></i>{{ item.title }}</span><p>{{ item.summary|truncatechars:140 }}</p><span class="go">{% if lang == 'en' %}Read{% else %}পড়ুন{% endif %} <i class="bi bi-arrow-right"></i></span></a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
 <section id="faq">
   <div class="wrap">
     <div class="sec-head">
