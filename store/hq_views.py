@@ -808,6 +808,30 @@ def search(request):
 
 
 @superuser_required
+@require_POST
+def test_email(request):
+    """Master HQ → সিস্টেম সেটিংস → টেস্ট ইমেইল: ADMIN_ALERT_EMAIL-এ একটা ইমেইল, সাথে সাথে (পেছনে না) — চাবি ঠিক কি না দেখতে।"""
+    from . import emails
+    to = (getattr(django_settings, 'ADMIN_ALERT_EMAIL', '') or '').strip()
+    if not to:
+        messages.error(request, 'ADMIN_ALERT_EMAIL বসানো নেই।')
+        return redirect('master_settings')
+    message = emails.build_email('SellPunch টেস্ট ইমেইল', 'test_email', {'sent_at': timezone.localtime()}, [to])
+    try:
+        sent = message.send(fail_silently=False)
+    except Exception as exc:                    # চাবি ভুল, Region ভুল বা sandbox — কারণটা দেখানো (চাবি নিজে না)
+        messages.error(request, f'ইমেইল যায়নি: {exc.__class__.__name__}: {str(exc)[:300]}')
+    else:
+        backend = django_settings.EMAIL_BACKEND.rsplit('.', 1)[-1]
+        if backend == 'SESEmailBackend' and sent:
+            messages.success(request, f'{to}-এ টেস্ট ইমেইল পাঠানো হয়েছে (Amazon SES)। ইনবক্সে দেখুন।')
+        else:
+            messages.warning(request, 'SES-এর চাবি বসানো নেই, তাই ইমেইল শুধু সার্ভারের লগে লেখা হলো।')
+    hq.log_action(request, 'settings', None, f'টেস্ট ইমেইল: {to}')
+    return redirect('master_settings')
+
+
+@superuser_required
 def system_settings(request):
     from . import health, paystation, sms
     setting, _ = MasterSetting.objects.get_or_create(id=1)
@@ -861,6 +885,9 @@ def system_settings(request):
         ('PayStation (অনলাইন পেমেন্ট)', paystation.is_configured(),
          paystation.current_environment() if paystation.is_configured() else 'চাবি বসানো নেই', ''),
         ('SMS গেটওয়ে', sms.gateway_ready(), 'চালু' if sms.gateway_ready() else 'চাবি বসানো নেই', ''),
+        ('ইমেইল (Amazon SES)', django_settings.EMAIL_BACKEND.endswith('SESEmailBackend'),
+         f"চালু — {getattr(django_settings, 'AWS_SES_REGION', '')}" if django_settings.EMAIL_BACKEND.endswith('SESEmailBackend')
+         else 'চাবি বসানো নেই — ইমেইল শুধু লগে', django_settings.DEFAULT_FROM_EMAIL),
         ('ছবি রাখার জায়গা (R2)', bool(getattr(django_settings, 'USE_R2', False)),
          'Cloudflare R2' if getattr(django_settings, 'USE_R2', False) else 'সার্ভারের নিজের ডিস্ক', ''),
         ('প্রতিদিনের কাজ (cron)', bool(getattr(django_settings, 'CRON_SECRET', '')),

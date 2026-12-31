@@ -274,3 +274,26 @@ class SESBackendTests(TestCase):
         backend = SESEmailBackend(fail_silently=True)
         with mock.patch.object(backend, '_get_client', side_effect=RuntimeError('no network')):
             self.assertEqual(backend.send_messages([EmailMessage('s', 'b', 'f@x.com', ['a@example.com'])]), 0)
+
+
+class HQTestEmailTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(phone_number='01900000000', password='Admin-pass-1')
+
+    @override_settings(ADMIN_ALERT_EMAIL='admin@sellpunch.com')
+    def test_button_sends_to_admin_and_shows_ses_status(self):
+        self.client.force_login(self.admin)
+        page = self.client.get(reverse('master_settings')).content.decode()
+        self.assertIn('ইমেইল (Amazon SES)', page)
+        self.assertIn('টেস্ট ইমেইল পাঠান', page)
+        response = self.client.post(reverse('hq_test_email'), follow=True)
+        self.assertEqual(mail.outbox[0].to, ['admin@sellpunch.com'])
+        self.assertEqual(mail.outbox[0].subject, 'SellPunch টেস্ট ইমেইল')
+        self.assertContains(response, 'শুধু সার্ভারের লগে')          # টেস্টে SES-এর চাবি নেই
+        self.assertEqual(self.client.get(reverse('hq_test_email')).status_code, 405)
+
+    def test_only_superuser(self):
+        seller = User.objects.create_user(phone_number='01711111111', password='x' * 8)
+        self.client.force_login(seller)
+        self.client.post(reverse('hq_test_email'))
+        self.assertEqual(len(mail.outbox), 0)

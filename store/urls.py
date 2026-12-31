@@ -219,6 +219,7 @@ urlpatterns = [
     path('saas-master/errors/', hq_views.errors, name='hq_errors'),
     path('saas-master/search/', hq_views.search, name='hq_search'),
     path('saas-master/settings/', hq_views.system_settings, name='master_settings'),
+    path('saas-master/settings/test-email/', hq_views.test_email, name='hq_test_email'),
     path('saas-master/affiliates/', hq_affiliates.affiliate_list, name='hq_affiliates'),
     path('saas-master/affiliates/<int:affiliate_id>/', hq_affiliates.affiliate_detail, name='hq_affiliate'),
     path('saas-master/affiliates/<int:affiliate_id>/action/', hq_affiliates.affiliate_action, name='hq_affiliate_action'),

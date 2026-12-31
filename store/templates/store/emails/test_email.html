@@ -1,0 +1,10 @@
+{% extends "store/emails/base.html" %}
+{% block title %}SellPunch টেস্ট ইমেইল{% endblock %}
+{% block preheader %}Amazon SES থেকে ইমেইল ঠিকমতো যাচ্ছে।{% endblock %}
+{% block content %}
+    <tr><td style="padding:28px 28px 18px;">
+      <h1 style="margin:0 0 10px;font-size:21px;line-height:1.45;color:#1f1a19;font-weight:700;">ইমেইল ঠিকমতো যাচ্ছে</h1>
+      <p style="margin:0;font-size:15px;line-height:1.8;color:#4a3f3d;">Master HQ থেকে পাঠানো টেস্ট ইমেইল ({{ sent_at|date:"d M Y, H:i" }})। এটা পেলে SellPunch-এর স্বাগত ইমেইল, ইমেইল নিশ্চিত করার লিংক আর নতুন দোকানের খবর Amazon SES দিয়েই যাবে।</p>
+    </td></tr>
+{% endblock %}
+{% block help %}{% endblock %}

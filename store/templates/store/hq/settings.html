@@ -60,6 +60,7 @@
         <a class="btn btn-sm" href="/admin/" target="_blank" rel="noopener"><i class="bi bi-database"></i>Django Admin</a>
         <a class="btn btn-sm" href="{% url 'demo_check' %}" target="_blank" rel="noopener"><i class="bi bi-clipboard-check"></i>ডেমো যাচাই</a>
         <a class="btn btn-sm" href="/healthz/" target="_blank" rel="noopener"><i class="bi bi-heart-pulse"></i>healthz</a>
+        <form method="post" action="{% url 'hq_test_email' %}" style="display:inline">{% csrf_token %}<button class="btn btn-sm" type="submit"><i class="bi bi-envelope"></i>টেস্ট ইমেইল পাঠান</button></form>
       </div>
     </section>
   </div>
