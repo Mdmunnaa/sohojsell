@@ -289,7 +289,7 @@ def _shop():
                           '৩ দিনের মধ্যে জানালে বদলে দেওয়া হয়।')
     shop.privacy_policy = 'আপনার নাম, ফোন নম্বর আর ঠিকানা শুধু অর্ডার ডেলিভারির কাজে ব্যবহার হয়।'
     shop.pos_receipt_note = '৭ দিনের মধ্যে রসিদসহ বদলানো যাবে'
-    shop.pos_vat_percent, shop.pos_auto_print = ZERO, False
+    shop.pos_vat_percent, shop.pos_auto_print, shop.pos_shift_required = ZERO, False, False
     shop.is_sms_active = shop.sms_on_received = shop.sms_on_shipped = True
     shop.sms_on_confirmed = shop.sms_on_delivered = False
     shop.due_reminder_days = 7
@@ -309,10 +309,10 @@ def _shop():
 def _wipe_activity(shop):
     """হিসাবের সবকিছু মুছে ফেলা (প্রোডাক্ট, ক্যাটাগরি, ব্যানার থাকে — ওগুলো আলাদাভাবে মেলানো হয়)।"""
     from .models import (AbandonedCheckout, Coupon, Customer, Expense, LandingPage, LiveSession, Order, PageView,
-                         ProductReview, Purchase, SettlementRequest, ShopPayout, SmsLog, StockMovement, StorefrontOrder,
-                         StorefrontPayment, Supplier)
+                         PosShift, ProductReview, Purchase, SettlementRequest, ShopPayout, SmsLog, StockMovement,
+                         StorefrontOrder, StorefrontPayment, Supplier)
     for model in (LiveSession, SettlementRequest, ShopPayout, StorefrontPayment, StorefrontOrder, Order, Customer, Purchase, Supplier,
-                  Expense, Coupon, AbandonedCheckout, LandingPage, SmsLog, PageView, StockMovement):
+                  Expense, Coupon, AbandonedCheckout, LandingPage, SmsLog, PageView, StockMovement, PosShift):
         model.objects.filter(shop=shop).delete()
     for review in ProductReview.objects.filter(shop=shop).exclude(image=''):
         review.image.delete(save=False)

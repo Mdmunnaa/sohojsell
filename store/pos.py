@@ -38,7 +38,7 @@ OFFLINE_MAX_DAYS = 60          # এর চেয়ে পুরোনো স�
 
 METHOD_TO_ORDER_LABEL = {
     SalePayment.CASH: 'Paid', SalePayment.BKASH: 'bKash', SalePayment.NAGAD: 'Nagad',
-    SalePayment.CARD: 'Card', SalePayment.BANK: 'Paid',
+    SalePayment.CARD: 'Card', SalePayment.BANK: 'Paid', SalePayment.EXCHANGE: 'Paid',
 }
 VALID_METHODS = {key for key, _label in SalePayment.METHOD_CHOICES}
 
@@ -244,7 +244,8 @@ def _offline_info(shop, user, raw):
     return {'at': at, 'number': number, 'cashier': cashier, 'notes': notes}
 
 
-def _create_sale(shop, user, payload, ref, can_override_price):
+def _create_sale(shop, user, payload, ref, can_override_price, credit=ZERO):
+    """credit: এক্সচেঞ্জে ফেরত নেওয়া প্রোডাক্টের টাকা — আগে এটা দিয়ে বিল শোধ, বাকিটা পেমেন্ট থেকে।"""
     offline = _offline_info(shop, user, payload.get('offline'))
     lines = _clean_lines(payload.get('items'))
     sellables = variants.resolve(shop, lines.keys(), lock=True)
@@ -278,7 +279,11 @@ def _create_sale(shop, user, payload, ref, can_override_price):
     subtotal, discount, vat, total = compute_totals(
         [price * qty for _p, qty, price in priced], discount_info.get('type'), discount_info.get('value'),
         shop.pos_vat_percent, shop.pos_vat_mode)
-    applied, cash_given, change, paid, due = split_payments(total, payload.get('payments'))
+    credit_used = min(max(credit, ZERO), total)
+    applied, cash_given, change, paid, due = split_payments(total - credit_used, payload.get('payments'))
+    if credit_used > 0:
+        applied.append((SalePayment.EXCHANGE, credit_used, ''))
+        paid += credit_used
     if due > 0 and not payload.get('allow_due'):
         raise POSError(f'আরও ৳{due} নেওয়া বাকি। বাকিতে বিক্রি করতে "বাকি রাখুন" বেছে নিন।')
 
@@ -396,9 +401,10 @@ def _is_vat_inclusive(order, subtotal):
     return order.vat_amount > 0 and abs(order.total_amount - (subtotal - order.discount)) < CENT
 
 
-def return_items(shop, user, order_id, items=None, method=None, reason=''):
+def return_items(shop, user, order_id, items=None, method=None, reason='', *, exchange=False):
     """
     বিক্রির কয়েকটা (বা সব) প্রোডাক্ট ফেরত।
+    - exchange=True: টাকা হাতে ফেরত দেওয়ার লেনদেন হয় না — exchange() সেটা নতুন বিলে নিয়ে যায়।
     - items: [{'item_id', 'qty'}]; না দিলে যা আছে সব।
     - দাম কমে আনুপাতিক হারে (ছাড় আর VAT সহ)। কাস্টমারের বাকি থাকলে আগে বাকি কমে, তারপর টাকা ফেরত।
     - সব প্রোডাক্ট ফেরত হলে বিক্রিটা "Returned" (রিপোর্টে আর গোনা হয় না)।
@@ -488,11 +494,11 @@ def return_items(shop, user, order_id, items=None, method=None, reason=''):
                                        product_name=item.display_name[:200], quantity=qty,
                                        unit_price=item.price, value=share))
         SaleReturnItem.objects.bulk_create(rows)
-        if refund > 0:
+        if refund > 0 and not exchange:
             SalePayment.objects.create(shop=shop, order=order, method=method, amount=-refund,
                                        kind=SalePayment.REFUND, received_by=cashier)
 
-        label = 'পুরো ফেরত' if everything else 'আংশিক ফেরত'
+        label = 'এক্সচেঞ্জে ফেরত' if exchange else ('পুরো ফেরত' if everything else 'আংশিক ফেরত')
         note = f'{label}: ' + ', '.join(f'{order_items[i].display_name} ×{q}' for i, q in pairs)
         if reason:
             note += f' ({reason})'
@@ -502,6 +508,69 @@ def return_items(shop, user, order_id, items=None, method=None, reason=''):
     restocked = [{'id': -order_items[i].variant_id if order_items[i].variant_id else order_items[i].product_id,
                   'qty': units.num(q)} for i, q in wanted.items()]
     return order, sale_return, restocked
+
+
+def exchange(shop, user, order_id, return_lines, payload, *, refund_method=None, reason='',
+             can_override_price=False):
+    """
+    এক ধাপে বদল (এক্সচেঞ্জ): আগের বিলের কয়েকটা প্রোডাক্ট ফেরত + নতুন প্রোডাক্ট বিক্রি।
+    - ফেরতের টাকা (কাস্টমার যা দিয়েছিলেন তার ভাগ; আগের বিলে বাকি থাকলে আগে বাকি কমে) নতুন বিলে "এক্সচেঞ্জ" হিসেবে জমা।
+      আগের বিলে −, নতুন বিলে + — ড্রয়ারে টাকা আসে-যায় না।
+    - নতুন বিল বেশি হলে বাকিটা কাস্টমার দেন (নগদ/bKash/…, বা বাকি); কম হলে বাড়তিটা refund_method-এ ফেরত।
+    - সব একসাথে হয় বা একদম না (স্টক ফেরত আগে, তাই একই প্রোডাক্টের অন্য সাইজ/রং নেওয়া যায়)।
+    - একই ref দুবার এলে আগেরটাই ফেরত (নেট কেটে আবার পাঠালে)।
+    ফেরত: (নতুন order, sale_return, restocked, created)
+    """
+    from .models import SaleReturn
+    payload = {key: value for key, value in (payload or {}).items() if key != 'offline'}   # এক্সচেঞ্জে নেট লাগে
+    ref = str(payload.get('ref') or '')[:40]
+
+    def already_done():
+        existing = Order.objects.filter(shop=shop, pos_ref=ref).first() if ref else None
+        if existing is None:
+            return None
+        sale_return = SaleReturn.objects.filter(exchange_order=existing).first()
+        return existing, sale_return, [], False
+
+    done = already_done()
+    if done:
+        return done
+    if not payload.get('items'):
+        raise POSError('বদলে কী দিচ্ছেন সেই প্রোডাক্ট কার্টে যোগ করুন। শুধু ফেরত নিলে "ফেরত নিন" চাপুন।')
+    old = Order.objects.filter(shop=shop, source='pos', pk=order_id).select_related('customer').first()
+    if old is None:
+        raise POSError('বিক্রিটা পাওয়া যায়নি।')
+    customer = payload.get('customer') or {}
+    if not normalize_phone(customer.get('phone')) and old.customer.phone != WALK_IN_PHONE:
+        payload['customer'] = {'phone': old.customer.phone, 'name': customer.get('name') or old.customer.name}
+    try:
+        with transaction.atomic():
+            old, sale_return, restocked = return_items(shop, user, order_id, return_lines, refund_method, reason,
+                                                       exchange=True)
+            credit = sale_return.refund
+            payload['note'] = ' · '.join(filter(None, [str(payload.get('note') or '').strip(),
+                                                        f'এক্সচেঞ্জ: #ORD-{old.id} থেকে ফেরত ৳{sale_return.value:f}']))
+            new = _create_sale(shop, user, payload, ref, can_override_price, credit=credit)
+            used = min(credit, new.total_amount)
+            extra = credit - used
+            cashier = user if getattr(user, 'is_authenticated', False) else None
+            method = sale_return.refund_method or default_refund_method(old)
+            if used > 0:
+                SalePayment.objects.create(shop=shop, order=old, method=SalePayment.EXCHANGE, amount=-used,
+                                           kind=SalePayment.REFUND, received_by=cashier)
+            if extra > 0:
+                SalePayment.objects.create(shop=shop, order=old, method=method, amount=-extra,
+                                           kind=SalePayment.REFUND, received_by=cashier)
+            sale_return.exchange_order, sale_return.exchange_credit = new, used
+            sale_return.refund, sale_return.refund_method = extra, (method if extra > 0 else '')
+            sale_return.save(update_fields=['exchange_order', 'exchange_credit', 'refund', 'refund_method'])
+            Order.objects.filter(pk=old.pk).update(note=f'{old.note} → নতুন বিল #ORD-{new.id}'[:2000])
+    except IntegrityError:
+        done = already_done()
+        if done:
+            return done
+        raise
+    return new, sale_return, restocked, True
 
 
 def return_sale(shop, user, order_id, reason=''):
@@ -544,7 +613,8 @@ def day_summary(shop, day):
     gross = items.aggregate(v=Sum(F('price') * F('quantity')))['v'] or ZERO
     qty = items.aggregate(v=Sum('quantity'))['v'] or 0
 
-    payments = SalePayment.objects.filter(shop=shop, created_at__date=day)
+    # এক্সচেঞ্জের লেনদেন (আগের বিলে −, নতুন বিলে +) হাতে টাকা আনে না — টাকার টেবিলে নেই, নিচে আলাদা
+    payments = SalePayment.objects.filter(shop=shop, created_at__date=day).exclude(method=SalePayment.EXCHANGE)
     by_method = {key: {'label': label, 'sale': ZERO, 'due': ZERO, 'refund': ZERO, 'net': ZERO}
                  for key, label in SalePayment.METHOD_CHOICES}
     for row in payments.values('method', 'kind').annotate(total=Sum('amount')):
@@ -555,14 +625,17 @@ def day_summary(shop, day):
     methods = [dict(key=key, **value) for key, value in by_method.items() if any(value[k] for k in
                                                                                  ('sale', 'due', 'refund'))]
 
-    sale_paid = (SalePayment.objects.filter(order__in=kept, kind=SalePayment.SALE)
+    # বিক্রির সময় পাওয়া টাকা − পরে ফেরত দেওয়া (ফেরত/বদলে বিল কমে, তাই ফেরতটাও বাদ দিতে হয়; নাহলে বাকি মাইনাস দেখায়)
+    sale_paid = (SalePayment.objects.filter(order__in=kept, kind__in=[SalePayment.SALE, SalePayment.REFUND])
                  .aggregate(v=Sum('amount'))['v'] or ZERO)
     from .models import SaleReturn
     returns = SaleReturn.objects.filter(shop=shop, created_at__date=day)
-    returns_agg = returns.aggregate(count=Count('id'), value=Sum('value'))
+    returns_agg = returns.aggregate(count=Count('id'), value=Sum('value'),
+                                    exchanges=Count('id', filter=Q(exchange_order__isnull=False)),
+                                    exchange_credit=Sum('exchange_credit'))
     cashiers = (kept.values('served_by__name', 'served_by__phone_number')
                 .annotate(count=Count('id'), total=Sum('total_amount')).order_by('-total'))
-    top = (items.values('product__name').annotate(qty=Sum('quantity'), amount=Sum(F('price') * F('quantity')))
+    top = (items.filter(quantity__gt=0).values('product__name').annotate(qty=Sum('quantity'), amount=Sum(F('price') * F('quantity')))
            .order_by('-qty')[:5])
     return {
         'day': day,
@@ -573,11 +646,13 @@ def day_summary(shop, day):
         'discount': totals['discount'] or ZERO,
         'vat': totals['vat'] or ZERO,
         'net': totals['net'] or ZERO,
-        'due_given': (totals['net'] or ZERO) - sale_paid,
+        'due_given': max((totals['net'] or ZERO) - sale_paid, ZERO),
         'due_collected': payments.filter(kind=SalePayment.DUE_COLLECTION).aggregate(v=Sum('amount'))['v'] or ZERO,
         'refunded': -(payments.filter(kind=SalePayment.REFUND).aggregate(v=Sum('amount'))['v'] or ZERO),
         'returned_count': returns_agg['count'] or 0,
         'returned_value': returns_agg['value'] or ZERO,
+        'exchange_count': returns_agg['exchanges'] or 0,
+        'exchange_credit': returns_agg['exchange_credit'] or ZERO,
         'methods': methods,
         'cash_in_drawer': by_method[SalePayment.CASH]['net'],
         'total_received': sum((m['net'] for m in methods), ZERO),

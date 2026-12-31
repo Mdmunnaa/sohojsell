@@ -341,7 +341,8 @@ class PosSettingsForm(forms.ModelForm):
     """POS-এর VAT আর রসিদের সেটিং।"""
     class Meta:
         model = Shop
-        fields = ['pos_vat_percent', 'pos_vat_mode', 'pos_bin', 'pos_receipt_width', 'pos_receipt_note', 'pos_auto_print']
+        fields = ['pos_vat_percent', 'pos_vat_mode', 'pos_bin', 'pos_receipt_width', 'pos_receipt_note', 'pos_auto_print',
+                  'pos_shift_required']
         widgets = {
             'pos_vat_percent': forms.NumberInput(attrs={**INPUT, 'min': '0', 'max': '100', 'step': '0.01', 'placeholder': '০'}),
             'pos_vat_mode': forms.RadioSelect,
@@ -349,6 +350,7 @@ class PosSettingsForm(forms.ModelForm):
             'pos_receipt_width': forms.RadioSelect,
             'pos_receipt_note': forms.TextInput(attrs={**INPUT, 'placeholder': 'যেমন: ক্যাশ মেমো ছাড়া পণ্য ফেরত নেওয়া হয় না'}),
             'pos_auto_print': forms.CheckboxInput(attrs={'class': 'form-check-input', 'role': 'switch'}),
+            'pos_shift_required': forms.CheckboxInput(attrs={'class': 'form-check-input', 'role': 'switch'}),
         }
 
     def clean_pos_vat_percent(self):

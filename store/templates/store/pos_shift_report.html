@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>শিফটের হিসাব #{{ shift.id }} — {{ shop.name }}</title>
+{% include 'store/partials/fonts.html' with hind=1 %}
+<style>
+  @page { size: 80mm auto; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #E5E7EB; font-family: 'Hind Siliguri', 'Noto Sans Bengali', Arial, sans-serif; color: #000; font-size: 12.5px; line-height: 1.4; }
+  .bar { max-width: 80mm; margin: 16px auto 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .bar a, .bar button { border: 1px solid #CBD5E1; background: #fff; border-radius: 9px; padding: 7px 10px; font: 600 13px 'Hind Siliguri', sans-serif; color: #0F172A; text-decoration: none; cursor: pointer; }
+  .bar .print { background: #0F172A; color: #fff; border-color: #0F172A; }
+  .paper { width: 80mm; margin: 10px auto 24px; background: #fff; padding: 4mm; box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+  .c { text-align: center; }
+  h1 { font-size: 1.4em; margin: 0; }
+  h2 { font-size: 1.05em; margin: 2.5mm 0 1mm; border-bottom: 1px solid #000; padding-bottom: .5mm; }
+  .hr { border: 0; border-top: 1px dashed #000; margin: 2mm 0; }
+  .row { display: flex; justify-content: space-between; gap: 2mm; }
+  .row > :last-child { white-space: nowrap; text-align: right; }
+  .big { font-size: 1.3em; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: .92em; }
+  th, td { padding: .6mm 0; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { border-bottom: 1px solid #000; font-weight: 600; }
+  .box { border: 2px solid #000; border-radius: 2mm; padding: 2mm; margin-top: 2mm; }
+  .box .row { padding: .4mm 0; }
+  .diff { text-align: center; font-size: 1.5em; font-weight: 700; margin-top: 1mm; }
+  .note { font-size: .9em; border: 1px dashed #000; padding: 1.5mm; margin-top: 2mm; }
+  .sign { display: flex; gap: 6mm; margin-top: 10mm; }
+  .sign div { flex: 1; border-top: 1px solid #000; text-align: center; padding-top: 1mm; font-size: .9em; }
+  .empty { color: #444; font-style: italic; }
+  .msg { max-width: 80mm; margin: 10px auto 0; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; border-radius: 9px; padding: 8px 10px; font-weight: 600; }
+  .msg.error { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+  .close-form { max-width: 80mm; margin: 10px auto 0; background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.08); }
+  .close-form b { display: block; margin-bottom: 6px; font-size: 14px; }
+  .close-form input { width: 100%; border: 1px solid #CBD5E1; border-radius: 9px; padding: 8px 10px; font: 600 14px 'Hind Siliguri', sans-serif; margin-bottom: 6px; }
+  .close-form button { width: 100%; border: 0; background: #0F172A; color: #fff; border-radius: 9px; padding: 9px; font: 700 14px 'Hind Siliguri', sans-serif; cursor: pointer; }
+  .close-form p { margin: 0 0 8px; color: #475569; font-size: 12.5px; }
+  @media print { body { background: #fff; } .bar, .msg, .close-form { display: none; } .paper { margin: 0; box-shadow: none; width: auto; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="{% url 'pos_shifts' %}">‹ সব শিফট</a>
+  <a href="{% url 'pos' %}">POS</a>
+  <button class="print" type="button" onclick="window.print()">প্রিন্ট</button>
+</div>
+{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+{% if can_close %}
+<form class="close-form" method="post">{% csrf_token %}
+  <b>শিফট এখনো চলছে</b>
+  <p>ক্যাশিয়ার POS থেকেই "শিফট শেষ" চাপবেন। ভুলে খোলা থাকলে এখান থেকে ড্রয়ারের গোনা টাকা লিখে বন্ধ করা যায়।</p>
+  <input type="number" name="counted_cash" min="0" step="any" required placeholder="ড্রয়ারে গুনে কত পেলেন" aria-label="গোনা টাকা">
+  <input type="text" name="note" maxlength="300" placeholder="নোট (ঐচ্ছিক)" aria-label="নোট">
+  <button type="submit">শিফট বন্ধ করুন</button>
+</form>
+{% endif %}
+<div class="paper">
+  <div class="c">
+    <h1>{{ shop.name }}</h1>
+    <div style="font-weight:600;">শিফটের হিসাব (POS) #{{ shift.id }}</div>
+    <div>{{ shift.cashier.name|default:shift.cashier.phone_number|default:"—" }}</div>
+  </div>
+  <hr class="hr">
+  <div class="row"><span>শুরু</span><span>{{ shift.opened_at|date:"d M Y, h:i A" }}</span></div>
+  <div class="row"><span>শেষ</span><span>{% if shift.closed_at %}{{ shift.closed_at|date:"d M Y, h:i A" }}{% else %}চলছে{% endif %}</span></div>
+  {% if shift.closed_by and shift.closed_by_id != shift.cashier_id %}<div class="row"><span>বন্ধ করেছেন</span><span>{{ shift.closed_by.name|default:shift.closed_by.phone_number }}</span></div>{% endif %}
+
+  <h2>বিক্রি</h2>
+  <div class="row"><span>বিল</span><span>{{ r.bills }}টা</span></div>
+  <div class="row big"><span>বিক্রি</span><span>৳{{ r.sales_total|floatformat:"-2g" }}</span></div>
+  {% if r.returns %}<div class="row"><span>ফেরত/বদল</span><span>{{ r.returns }} বার{% if r.exchanges %} ({{ r.exchanges }} বদল){% endif %} · ৳{{ r.returned_value|floatformat:"-2g" }}</span></div>{% endif %}
+
+  {% if show_cash %}
+  <h2>টাকা এসেছে</h2>
+  {% if r.methods %}
+  <table>
+    <tr><th>মাধ্যম</th><th>বিক্রি</th><th>আদায়</th><th>ফেরত</th><th>মোট</th></tr>
+    {% for m in r.methods %}
+    <tr><td>{{ m.label }}</td><td>{{ m.sale|floatformat:"-2g" }}</td><td>{{ m.due|floatformat:"-2g" }}</td><td>{{ m.refund|floatformat:"-2g" }}</td><td><b>{{ m.net|floatformat:"-2g" }}</b></td></tr>
+    {% endfor %}
+  </table>
+  <div class="row big" style="margin-top:1mm;"><span>মোট পাওয়া</span><span>৳{{ r.received|floatformat:"-2g" }}</span></div>
+  {% else %}<div class="empty">এই শিফটে কোনো লেনদেন নেই</div>{% endif %}
+
+  <h2>ড্রয়ারের নগদ</h2>
+  <div class="row"><span>শুরুর টাকা</span><span>৳{{ shift.opening_cash|floatformat:"-2g" }}</span></div>
+  <div class="row"><span>+ নগদ বিক্রি</span><span>৳{{ r.cash_sale|floatformat:"-2g" }}</span></div>
+  {% if r.cash_due %}<div class="row"><span>+ নগদে বাকি আদায়</span><span>৳{{ r.cash_due|floatformat:"-2g" }}</span></div>{% endif %}
+  {% if r.cash_refund %}<div class="row"><span>− নগদে ফেরত</span><span>৳{{ r.cash_refund|floatformat:"-2g" }}</span></div>{% endif %}
+  {% for m in r.moves %}<div class="row"><span>{% if m.kind == 'in' %}+ রাখা{% else %}− নেওয়া{% endif %}{% if m.reason %}: {{ m.reason }}{% endif %} ({{ m.created_at|time:"h:i A" }})</span><span>৳{{ m.amount|floatformat:"-2g" }}</span></div>{% endfor %}
+
+  <div class="box">
+    <div class="row big"><span>থাকার কথা</span><span>৳{% if shift.closed_at %}{{ shift.expected_cash|floatformat:"-2g" }}{% else %}{{ r.expected_cash|floatformat:"-2g" }}{% endif %}</span></div>
+    {% if shift.closed_at %}
+    <div class="row big"><span>গোনা হলো</span><span>৳{{ shift.counted_cash|floatformat:"-2g" }}</span></div>
+    <div class="diff">{% if shift.difference == 0 %}ক্যাশ মিলে গেছে{% elif shift.difference < 0 %}কম ৳{{ shift.difference|floatformat:"-2g"|cut:"-" }}{% else %}বেশি ৳{{ shift.difference|floatformat:"-2g" }}{% endif %}</div>
+    {% endif %}
+  </div>
+  {% if r.late_cash %}<div class="note">শিফট বন্ধের পরে এই সময়ের অফলাইন বিক্রি জমা হয়েছে — নগদে ৳{{ r.late_cash|floatformat:"-2g" }} {% if r.late_cash > 0 %}বেশি{% else %}কম{% endif %} হিসাবে যোগ হয়েছে।</div>{% endif %}
+  {% if notes %}
+  <h2>নোট গোনা</h2>
+  {% for note, count, total in notes %}<div class="row"><span>৳{{ note }} × {{ count }}</span><span>৳{{ total }}</span></div>{% endfor %}
+  {% endif %}
+  {% else %}
+  <div class="note">ক্যাশের হিসাব দোকানের মালিক দেখবেন, শিফট শেষ হলে আপনিও দেখবেন।</div>
+  {% endif %}
+  {% if shift.opening_note %}<div class="note">শুরুর নোট: {{ shift.opening_note }}</div>{% endif %}
+  {% if shift.close_note %}<div class="note">শেষের নোট: {{ shift.close_note }}</div>{% endif %}
+
+  <div class="sign"><div>ক্যাশিয়ার</div><div>ম্যানেজার</div></div>
+  <div class="c" style="margin-top:3mm;font-size:.85em;">প্রিন্ট: {{ printed_at|date:"d M Y, h:i A" }}</div>
+</div>
+{% if request.GET.print == '1' %}
+<script>
+  (function () {
+    const go = () => setTimeout(() => window.print(), 150);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else window.addEventListener('load', go);
+  })();
+</script>
+{% endif %}
+</body>
+</html>

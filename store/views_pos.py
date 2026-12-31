@@ -4,16 +4,17 @@ import json
 from datetime import date
 
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Sum
-from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.contrib import messages
+from django.db.models import Count, Q, Sum
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
-from . import pos
-from .models import Category, Order, Product, ProductVariant
+from . import pos, pos_shift
+from .models import Category, Order, PosShift, Product, ProductVariant
 
 LOGIN = '/accounts/login/'
 
@@ -49,6 +50,13 @@ def _num(value):
     return int(value) if value == value.to_integral_value() else float(value)
 
 
+def _with_counts(orders):
+    """বিক্রির তালিকায় ফেরত/এক্সচেঞ্জের ট্যাগের জন্য গোনা (প্রতিটা লাইনে আলাদা কোয়েরি না করে)।"""
+    return orders.annotate(return_count=Count('returns', distinct=True),
+                           exchange_out=Count('returns', filter=Q(returns__exchange_order__isnull=False), distinct=True),
+                           exchange_in=Count('exchange_returns', distinct=True))
+
+
 def _sale_json(order):
     return {
         'id': order.id,
@@ -65,6 +73,9 @@ def _sale_json(order):
         'returned': order.status == 'Returned',
         'partly_returned': order.status != 'Returned' and bool(
             order.return_count if hasattr(order, 'return_count') else order.returns.exists()),
+        # এক্সচেঞ্জ: এই বিল থেকে বদলে নেওয়া (out), বা এটা বদলের নতুন বিল (in)
+        'exchanged': bool(getattr(order, 'exchange_out', 0)),
+        'exchange_bill': bool(getattr(order, 'exchange_in', 0)),
         'payment': order.payment_method,
         'cashier': (order.served_by.name or order.served_by.phone_number) if order.served_by_id else '',
         'receipt_url': reverse('pos_receipt', args=[order.id]),
@@ -144,7 +155,11 @@ def pos_screen(request):
             'vatMode': shop.pos_vat_mode,
             'canEditPrice': _is_owner(request),
             'canReturn': _can_return(request),
+            'isOwner': _is_owner(request),
             'autoPrint': shop.pos_auto_print,
+            # ক্যাশিয়ারের শিফট (store/pos_shift.py)
+            'shift': _shift_state(request),
+            'shiftRequired': shop.pos_shift_required,
             'shopId': shop.id,
             'todayCount': stats['count'] or 0,
             'todayTotal': _num(stats['total'] or 0),
@@ -154,6 +169,12 @@ def pos_screen(request):
                 'collect': reverse('pos_collect_due'),
                 'sales': reverse('pos_sales'),
                 'returnBase': reverse('pos_return', args=[0]).replace('/0/', '/{id}/'),
+                'exchangeBase': reverse('pos_exchange', args=[0]).replace('/0/', '/{id}/'),
+                'shift': reverse('pos_shift'),
+                'shiftOpen': reverse('pos_shift_open'),
+                'shiftMove': reverse('pos_shift_move'),
+                'shiftClose': reverse('pos_shift_close'),
+                'shifts': reverse('pos_shifts'),
                 'saleBase': reverse('pos_sale_detail', args=[0]).replace('/0/', '/{id}/'),
                 'barcode': reverse('barcode_lookup'),
                 'dayClose': reverse('pos_day_close'),
@@ -198,6 +219,9 @@ def pos_checkout(request):
     shop = request.user.shop
     try:
         payload = _json_body(request)
+        # অফলাইনের বিক্রি আগেই হয়ে গেছে — শিফট না থাকলেও নেওয়া হয় (নাহলে বিক্রি হারাবে)
+        if not payload.get('offline'):
+            _need_shift(request)
         order, created = pos.create_sale(shop, request.user, payload, can_override_price=_is_owner(request))
     except pos.POSError as exc:
         return _error(str(exc))
@@ -211,7 +235,7 @@ def pos_catalog(request):
     """অফলাইনের বিক্রি পাঠানোর পর POS-এর স্টক-দাম নতুন করে (পাতা রিফ্রেশ না করেই)।"""
     shop = request.user.shop
     return JsonResponse({'success': True, 'products': _catalog(shop), 'generatedAt': _now_ms(),
-                         'dueCustomers': _due_customers(shop)})
+                         'dueCustomers': _due_customers(shop), 'shift': _shift_state(request)})
 
 
 @login_required(login_url=LOGIN)
@@ -237,6 +261,7 @@ def pos_customer(request):
 def pos_collect_due(request):
     shop = request.user.shop
     try:
+        _need_shift(request)
         data = _json_body(request)
         collected, left = pos.collect_due(shop, request.user, data.get('phone'), data.get('amount'),
                                           (data.get('method') or '').lower(), data.get('reference', ''))
@@ -264,9 +289,9 @@ def pos_sales(request):
             orders = orders.filter(pk=int(digits))
         else:
             orders = orders.filter(customer__name__icontains=query)
-        orders = orders.annotate(return_count=Count('returns')).order_by('-created_at')[:30]
+        orders = _with_counts(orders).order_by('-created_at')[:30]
     else:
-        orders = pos.sales_on(shop, day).annotate(return_count=Count('returns'))[:300]
+        orders = _with_counts(pos.sales_on(shop, day))[:300]
     return JsonResponse({'success': True, 'sales': [_sale_json(o) for o in orders],
                          'can_return': _can_return(request)})
 
@@ -278,6 +303,7 @@ def pos_return(request, order_id):
     if not _can_return(request):
         return _error('বিক্রি ফেরতের অনুমতি নেই। দোকানের মালিককে বলুন।', status=403)
     try:
+        _need_shift(request)
         data = _json_body(request)
         order, sale_return, restocked = pos.return_items(
             request.user.shop, request.user, order_id, data.get('items'), data.get('method'), data.get('reason', ''))
@@ -285,6 +311,36 @@ def pos_return(request, order_id):
         return _error(str(exc))
     return JsonResponse({'success': True, 'sale': _sale_json(order), 'refunded': _num(sale_return.refund),
                          'value': _num(sale_return.value), 'full': sale_return.full, 'restocked': restocked})
+
+
+@login_required(login_url=LOGIN)
+@require_POST
+def pos_exchange(request, order_id):
+    """
+    এক ধাপে বদল: {"return_items": [{"item_id", "qty"}], "reason", "refund_method",
+                  "sale": {চেকআউটের মতো: ref, items, discount, payments, allow_due, customer}}
+    """
+    if not _can_return(request):
+        return _error('বিক্রি ফেরত/বদলের অনুমতি নেই। দোকানের মালিককে বলুন।', status=403)
+    shop = request.user.shop
+    try:
+        _need_shift(request)
+        data = _json_body(request)
+        sale = data.get('sale') if isinstance(data.get('sale'), dict) else {}
+        order, sale_return, restocked, created = pos.exchange(
+            shop, request.user, order_id, data.get('return_items'), sale,
+            refund_method=data.get('refund_method'), reason=data.get('reason', ''),
+            can_override_price=_is_owner(request))
+    except pos.POSError as exc:
+        return _error(str(exc))
+    return JsonResponse({
+        'success': True, 'created': created, 'sale': {**_sale_json(order), 'synced_at': _now_ms()},
+        'credit': _num(sale_return.exchange_credit if sale_return else 0),
+        'refunded': _num(sale_return.refund if sale_return else 0),
+        'returned_value': _num(sale_return.value if sale_return else 0),
+        'old_sale': f'ORD-{sale_return.order_id}' if sale_return else '',
+        'restocked': restocked, 'auto_print': shop.pos_auto_print,
+    })
 
 
 @login_required(login_url=LOGIN)
@@ -314,7 +370,8 @@ def pos_receipt(request, order_id):
         'sale_payments': [p for p in payments if p.kind == p.SALE],
         'later_payments': [p for p in payments if p.kind != p.SALE],
         'walk_in': order.customer.phone == pos.WALK_IN_PHONE,
-        'sale_returns': order.returns.prefetch_related('items'),
+        'sale_returns': order.returns.select_related('exchange_order').prefetch_related('items'),
+        'exchanged_from': order.exchange_returns.prefetch_related('items'),
         'width': 58 if request.GET.get('w') == '58' else (80 if request.GET.get('w') == '80' else shop.pos_receipt_width),
         'auto_print': request.GET.get('print') == '1',
     })
@@ -331,7 +388,163 @@ def _parse_day(value):
 def pos_day_close(request):
     shop = request.user.shop
     day = _parse_day(request.GET.get('date'))
+    shifts = list(pos_shift.shifts_on(shop, day))
+    if not _is_owner(request):
+        shifts = [s for s in shifts if s.cashier_id == request.user.pk]
     return render(request, 'store/pos_day_close.html', {
         'shop': shop, 'summary': pos.day_summary(shop, day), 'today': timezone.localdate(),
+        'printed_at': timezone.localtime(), 'shifts': shifts,
+    })
+
+
+# ============================================================
+# ক্যাশিয়ারের শিফট
+# ============================================================
+def _need_shift(request):
+    """দোকানে শিফট বাধ্যতামূলক হলে, খোলা শিফট ছাড়া টাকার কাজ (বিক্রি, আদায়, ফেরত) হয় না।"""
+    shop = request.user.shop
+    if shop.pos_shift_required and not pos_shift.current(shop, request.user):
+        raise pos.POSError('আগে শিফট শুরু করুন — ওপরের "শিফট" বোতাম চেপে ড্রয়ারে কত টাকা আছে লিখুন।')
+
+
+def _time(value):
+    return timezone.localtime(value).strftime('%I:%M %p').lstrip('0')
+
+
+def _shift_json(request, shift, result=None):
+    """POS-এর শিফট পপআপের জন্য। স্টাফ গোনার আগে "থাকার কথা" দেখেন না (মালিক দেখেন)।"""
+    result = result or pos_shift.summary(shift)
+    owner = _is_owner(request)
+    show_cash = owner or not shift.is_open
+    data = {
+        'id': shift.id, 'open': shift.is_open,
+        'opened_at': _time(shift.opened_at), 'opened_ms': int(shift.opened_at.timestamp() * 1000),
+        'opened_day': timezone.localtime(shift.opened_at).strftime('%d %b'),
+        'opening_cash': _num(shift.opening_cash),
+        'bills': result['bills'], 'sales_total': _num(result['sales_total']),
+        'returns': result['returns'], 'exchanges': result['exchanges'],
+        'cash_in': _num(result['cash_in']), 'cash_out': _num(result['cash_out']),
+        'moves': [{'kind': m.kind, 'amount': _num(m.amount), 'reason': m.reason, 'time': _time(m.created_at)}
+                  for m in result['moves']],
+        'blind': not show_cash,
+        'report_url': reverse('pos_shift_report', args=[shift.id]),
+    }
+    if show_cash:
+        data.update(cash_net=_num(result['cash_net']), expected_cash=_num(result['expected_cash']),
+                    methods=[{'label': m['label'], 'net': _num(m['net'])} for m in result['methods']])
+    if not shift.is_open:
+        data.update(counted_cash=_num(shift.counted_cash or 0), difference=_num(shift.difference or 0),
+                    expected_cash=_num(shift.expected_cash or 0), closed_at=_time(shift.closed_at))
+    return data
+
+
+def _shift_state(request):
+    shift = pos_shift.current(request.user.shop, request.user)
+    return _shift_json(request, shift) if shift else None
+
+
+@login_required(login_url=LOGIN)
+def pos_shift_state(request):
+    """এখনকার শিফট (খোলা না থাকলে null)।"""
+    return JsonResponse({'success': True, 'shift': _shift_state(request),
+                         'required': request.user.shop.pos_shift_required})
+
+
+@login_required(login_url=LOGIN)
+@require_POST
+def pos_shift_open(request):
+    try:
+        data = _json_body(request)
+        shift, created = pos_shift.open_shift(request.user.shop, request.user, data.get('opening_cash'),
+                                              data.get('note', ''))
+    except pos.POSError as exc:
+        return _error(str(exc))
+    return JsonResponse({'success': True, 'created': created, 'shift': _shift_json(request, shift)})
+
+
+@login_required(login_url=LOGIN)
+@require_POST
+def pos_shift_move(request):
+    shop = request.user.shop
+    try:
+        data = _json_body(request)
+        shift = pos_shift.current(shop, request.user)
+        if shift is None:
+            raise pos.POSError('কোনো শিফট চালু নেই — আগে শিফট শুরু করুন।')
+        pos_shift.add_cash_move(shop, request.user, shift.id, data.get('kind'), data.get('amount'),
+                                data.get('reason', ''), is_owner=_is_owner(request))
+    except pos.POSError as exc:
+        return _error(str(exc))
+    shift.refresh_from_db()
+    return JsonResponse({'success': True, 'shift': _shift_json(request, shift)})
+
+
+@login_required(login_url=LOGIN)
+@require_POST
+def pos_shift_close(request):
+    shop = request.user.shop
+    try:
+        data = _json_body(request)
+        shift_id = data.get('shift_id')
+        if not shift_id:
+            shift = pos_shift.current(shop, request.user)
+            if shift is None:
+                raise pos.POSError('কোনো শিফট চালু নেই।')
+            shift_id = shift.id
+        shift, result = pos_shift.close_shift(shop, request.user, shift_id, data.get('counted_cash'),
+                                              data.get('count'), data.get('note', ''), is_owner=_is_owner(request))
+    except pos.POSError as exc:
+        return _error(str(exc))
+    return JsonResponse({'success': True, 'shift': _shift_json(request, shift, result)})
+
+
+def _visible_shifts(request):
+    shifts = PosShift.objects.filter(shop=request.user.shop).select_related('cashier', 'closed_by')
+    return shifts if _is_owner(request) else shifts.filter(cashier=request.user)
+
+
+@login_required(login_url=LOGIN)
+def pos_shift_report(request, shift_id):
+    """শিফটের রিপোর্ট (৮০মিমি কাগজে প্রিন্ট)। খোলা শিফট মালিক এখান থেকেও বন্ধ করতে পারেন (ভুলে খোলা থাকলে)।"""
+    shift = _visible_shifts(request).filter(pk=shift_id).first()
+    if shift is None:
+        raise Http404
+    if request.method == 'POST' and shift.is_open:
+        try:
+            pos_shift.close_shift(request.user.shop, request.user, shift.id, request.POST.get('counted_cash'),
+                                  None, request.POST.get('note', ''), is_owner=_is_owner(request))
+            messages.success(request, 'শিফট বন্ধ হলো।')
+        except pos.POSError as exc:
+            messages.error(request, str(exc))
+        return redirect('pos_shift_report', shift_id=shift.id)
+    result = pos_shift.summary(shift)
+    owner = _is_owner(request)
+    return render(request, 'store/pos_shift_report.html', {
+        'shop': request.user.shop, 'shift': shift, 'r': result,
+        'show_cash': owner or not shift.is_open, 'can_close': shift.is_open,
+        'notes': [(note, shift.count_detail.get(str(note)), note * shift.count_detail.get(str(note), 0))
+                  for note in pos_shift.DENOMINATIONS if shift.count_detail.get(str(note))],
         'printed_at': timezone.localtime(),
+    })
+
+
+@login_required(login_url=LOGIN)
+def pos_shifts(request):
+    """শিফটের তালিকা: মালিক সবার, স্টাফ নিজের। ?date= দিলে সেদিনের।"""
+    shifts = _visible_shifts(request)
+    day = None
+    if request.GET.get('date'):
+        day = _parse_day(request.GET.get('date'))
+        shifts = shifts.filter(opened_at__date=day)
+    rows = list(shifts[:200])
+    for shift in rows:
+        if shift.is_open:
+            shift.live = pos_shift.summary(shift)
+    closed = [s for s in rows if not s.is_open]
+    return render(request, 'store/pos_shifts.html', {
+        'shop': request.user.shop, 'shifts': rows, 'day': day, 'is_owner': _is_owner(request),
+        'open_count': len(rows) - len(closed),
+        'short_total': sum((s.difference for s in closed if s.difference and s.difference < 0), pos.ZERO),
+        'over_total': sum((s.difference for s in closed if s.difference and s.difference > 0), pos.ZERO),
+        'required': request.user.shop.pos_shift_required,
     })

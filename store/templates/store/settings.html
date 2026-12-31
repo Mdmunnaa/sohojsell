@@ -414,6 +414,10 @@
             <span><span class="t">বিক্রি শেষ হলেই রসিদ প্রিন্ট</span><span class="d">বন্ধ থাকলে বিক্রির পর "রসিদ প্রিন্ট" চাপতে হয়।</span></span>
             <span class="form-check form-switch">{{ f.pos_auto_print }}</span>
           </label>
+          <label class="switch-row mt-3" for="{{ f.pos_shift_required.id_for_label }}">
+            <span><span class="t">বিক্রির আগে শিফট শুরু বাধ্যতামূলক</span><span class="d">চালু থাকলে প্রত্যেক ক্যাশিয়ারকে ড্রয়ারের টাকা লিখে শিফট শুরু করতে হয়, শেষে ক্যাশ গুনে মেলাতে হয়। <a href="{% url 'pos_shifts' %}">সব শিফট দেখুন</a></span></span>
+            <span class="form-check form-switch">{{ f.pos_shift_required }}</span>
+          </label>
         </div>
       </div>
       {% endwith %}

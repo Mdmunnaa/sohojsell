@@ -106,6 +106,8 @@ class Shop(models.Model):
     pos_receipt_note = models.CharField(max_length=200, blank=True, default='',
                                         help_text='রসিদের নিচে, যেমন: ৭ দিনের মধ্যে বদলানো যাবে')
     pos_auto_print = models.BooleanField(default=False, help_text='বিক্রি শেষ হলেই রসিদ প্রিন্ট')
+    # ক্যাশিয়ারের শিফট (PosShift): চালু থাকলে শিফট শুরু না করে POS-এ বিক্রি হয় না
+    pos_shift_required = models.BooleanField(default=False, help_text='বিক্রির আগে শিফট শুরু করা বাধ্যতামূলক')
     # SaaS Plan
     # প্যাকেজের নিয়ম store/plans.py-তে। চিরকালের ফ্রি প্যাকেজ নেই (১৩ ডিসেম্বর ২০২৬ থেকে) — মেয়াদ শেষ হলে ড্যাশবোর্ড লক
     PLAN_CHOICES = (
@@ -504,12 +506,16 @@ class SalePayment(models.Model):
     """
     CASH, BKASH, NAGAD, CARD, BANK = 'cash', 'bkash', 'nagad', 'card', 'bank'
     METHOD_CHOICES = [(CASH, 'নগদ'), (BKASH, 'bKash'), (NAGAD, 'Nagad'), (CARD, 'কার্ড'), (BANK, 'ব্যাংক')]
+    # এক্সচেঞ্জ: ফেরত নেওয়া প্রোডাক্টের টাকা নতুন বিলে জমা (আগের বিলে −, নতুন বিলে +; হাতে টাকা আসে-যায় না)।
+    # ক্যাশিয়ার এটা বেছে নিতে পারে না, তাই METHOD_CHOICES-এ নেই; হিসাবের টেবিলে আলাদা দেখানো হয়।
+    EXCHANGE = 'exchange'
+    ALL_METHOD_CHOICES = METHOD_CHOICES + [(EXCHANGE, 'এক্সচেঞ্জ')]
     SALE, DUE_COLLECTION, REFUND = 'sale', 'due', 'refund'
     KIND_CHOICES = [(SALE, 'বিক্রি'), (DUE_COLLECTION, 'বাকি আদায়'), (REFUND, 'ফেরত')]
 
     shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='sale_payments')
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='payments')
-    method = models.CharField(max_length=10, choices=METHOD_CHOICES)
+    method = models.CharField(max_length=10, choices=ALL_METHOD_CHOICES)
     kind = models.CharField(max_length=10, choices=KIND_CHOICES, default=SALE)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     reference = models.CharField(max_length=60, blank=True, default='', help_text='TrxID / কার্ডের শেষ ৪ সংখ্যা')
@@ -536,6 +542,10 @@ class SaleReturn(models.Model):
     refund = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     refund_method = models.CharField(max_length=10, blank=True, default='', choices=SalePayment.METHOD_CHOICES)
     reason = models.CharField(max_length=200, blank=True, default='')
+    # এক্সচেঞ্জ (store/pos.py exchange): ফেরতের টাকা নতুন বিলে গেছে। refund = এর পরেও যা হাতে ফেরত দেওয়া হলো
+    exchange_order = models.ForeignKey(Order, null=True, blank=True, on_delete=models.SET_NULL,
+                                       related_name='exchange_returns')
+    exchange_credit = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                    related_name='+')
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
@@ -545,6 +555,62 @@ class SaleReturn(models.Model):
 
     def __str__(self):
         return f'ফেরত #ORD-{self.order_id} ৳{self.value}'
+
+    @property
+    def is_exchange(self):
+        return bool(self.exchange_order_id)
+
+
+class PosShift(models.Model):
+    """
+    ক্যাশিয়ারের শিফট: শুরুতে ড্রয়ারে কত খুচরা, শেষে গুনে কত পাওয়া গেল, হিসাবে কত থাকার কথা, কম/বেশি কত।
+    শিফটের টাকা = এই ক্যাশিয়ারের নেওয়া/দেওয়া SalePayment (শিফট চলাকালে) + ক্যাশ ইন/আউট। হিসাব store/pos_shift.py-তে।
+    """
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='pos_shifts')
+    cashier = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                related_name='+')
+    opened_at = models.DateTimeField(default=timezone.now, db_index=True)
+    opening_cash = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    opening_note = models.CharField(max_length=200, blank=True, default='')
+    closed_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    closed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                  related_name='+')
+    expected_cash = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    counted_cash = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    difference = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True,
+                                     help_text='গোনা − থাকার কথা: + হলে বেশি, − হলে কম')
+    count_detail = models.JSONField(default=dict, blank=True, help_text='নোট গোনা: {"1000": 2, "500": 3}')
+    close_note = models.CharField(max_length=300, blank=True, default='')
+
+    class Meta:
+        ordering = ['-opened_at', '-id']
+        constraints = [
+            models.UniqueConstraint(fields=['shop', 'cashier'], condition=models.Q(closed_at__isnull=True),
+                                    name='pos_shift_one_open_per_cashier'),
+        ]
+
+    def __str__(self):
+        return f'শিফট #{self.pk} — {self.shop_id}'
+
+    @property
+    def is_open(self):
+        return self.closed_at is None
+
+
+class PosCashMove(models.Model):
+    """শিফটের মাঝে ড্রয়ারে টাকা রাখা (খুচরা আনা) বা বের করা (খরচ, মালিককে দেওয়া)।"""
+    IN, OUT = 'in', 'out'
+    KIND_CHOICES = [(IN, 'ড্রয়ারে রাখা'), (OUT, 'ড্রয়ার থেকে নেওয়া')]
+    shift = models.ForeignKey(PosShift, on_delete=models.CASCADE, related_name='cash_moves')
+    kind = models.CharField(max_length=3, choices=KIND_CHOICES)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    reason = models.CharField(max_length=200, blank=True, default='')
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                   related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at', 'id']
 
 
 class SaleReturnItem(models.Model):

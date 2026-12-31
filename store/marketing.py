@@ -467,6 +467,12 @@ FEATURES = [
                  'POS প্রিন্টার বা A4-এ রসিদ, লোগো আর ফেরতের নিয়মসহ। প্রোডাক্টে লাগানোর বারকোড স্টিকারও ছাপা যায়।'),
                 ('bi-journal-text', 'বাকিতে বিক্রি',
                  'চেনা কাস্টমারকে বাকিতে দিন — কার কাছে কত বাকি, কবে দেবে বলেছে, সব বাকির খাতায় চলে যায়।'),
+                ('bi-arrow-left-right', 'ফেরত আর বদল এক ধাপে',
+                 'কাস্টমার সাইজ বদলাতে এলে আগের রসিদ স্ক্যান করে ফেরত নিন আর নতুন প্রোডাক্ট দিন — শুধু দামের পার্থক্যটা '
+                 'নিন বা ফেরত দিন। স্টক আর হিসাব নিজে থেকে ঠিক হয়।'),
+                ('bi-cash-coin', 'ক্যাশিয়ারের শিফট আর ক্যাশ মেলানো',
+                 'শিফটের শুরুতে ড্রয়ারের টাকা, শেষে নোট গুনে লেখা — কত থাকার কথা, কম না বেশি, কার শিফটে — '
+                 'প্রিন্ট করা রিপোর্টসহ।'),
                 ('bi-people-fill', 'স্টাফ অ্যাকাউন্ট',
                  'ক্যাশিয়ার শুধু POS দেখবে, রিপোর্ট বা লাভ না — কে কী দেখবে আপনি ঠিক করবেন।'),
                 ('bi-phone', 'যেকোনো ডিভাইসে, নেট ছাড়াও',
@@ -504,6 +510,12 @@ FEATURES = [
                  'Print receipts on a POS printer or A4 with your logo and return policy. Print barcode stickers for products too.'),
                 ('bi-journal-text', 'Sell on credit',
                  'Give regular customers credit — who owes how much and the promised date go straight to the due book.'),
+                ('bi-arrow-left-right', 'Returns and exchanges in one step',
+                 'When a customer swaps a size, scan the old receipt, take the item back and add the new one — collect or '
+                 'refund only the difference. Stock and accounts update themselves.'),
+                ('bi-cash-coin', 'Cashier shifts and cash count',
+                 'Start a shift with the opening float, count the notes at the end — see what the drawer should hold, '
+                 'whether it is short or over, and whose shift it was, with a printable report.'),
                 ('bi-people-fill', 'Staff accounts',
                  'Cashiers see only the POS, not reports or profit — you decide who sees what.'),
                 ('bi-phone', 'Any device, even offline',

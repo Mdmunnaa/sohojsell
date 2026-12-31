@@ -297,6 +297,7 @@ def trend(shop, start, end):
 # ---------------------------------------------------------------- টাকা কীভাবে এসেছে
 def payment_methods(shop, start, end):
     rows = (SalePayment.objects.filter(shop=shop, created_at__date__gte=start, created_at__date__lte=end)
+            .exclude(method=SalePayment.EXCHANGE)          # এক্সচেঞ্জে হাতে টাকা আসে-যায় না
             .values('method').annotate(sale=Sum('amount', filter=Q(kind=SalePayment.SALE)),
                                        due=Sum('amount', filter=Q(kind=SalePayment.DUE_COLLECTION)),
                                        refund=Sum('amount', filter=Q(kind=SalePayment.REFUND))))

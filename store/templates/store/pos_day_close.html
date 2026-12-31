@@ -61,6 +61,7 @@
   <h2>ফেরত ও বাকি</h2>
   <div class="row"><span>আজ ফেরত নেওয়া হয়েছে</span><span>{{ summary.returned_count }} বার · ৳{{ summary.returned_value|floatformat:"-2g" }}</span></div>
   <div class="row"><span>আজ ফেরত দেওয়া টাকা</span><span>৳{{ summary.refunded|floatformat:"-2g" }}</span></div>
+  {% if summary.exchange_count %}<div class="row"><span>এর মধ্যে বদল (এক্সচেঞ্জ)</span><span>{{ summary.exchange_count }} বার · ৳{{ summary.exchange_credit|floatformat:"-2g" }} নতুন বিলে</span></div>{% endif %}
   <div class="row"><span>আজ বাকিতে বিক্রি</span><span>৳{{ summary.due_given|floatformat:"-2g" }}</span></div>
   <div class="row"><span>আজ বাকি আদায়</span><span>৳{{ summary.due_collected|floatformat:"-2g" }}</span></div>
 
@@ -75,6 +76,14 @@
   <div class="row big" style="margin-top:1.5mm;"><span>মোট পাওয়া</span><span>৳{{ summary.total_received|floatformat:"-2g" }}</span></div>
   {% else %}<div class="empty">এই দিনে কোনো লেনদেন নেই</div>{% endif %}
   <div class="drawer">ড্রয়ারে নগদ থাকার কথা<b>৳{{ summary.cash_in_drawer|floatformat:"-2g" }}</b><span style="font-size:.85em;">(দিনের শুরুর খুচরা টাকা বাদে)</span></div>
+
+  {% if shifts %}
+  <h2>শিফট</h2>
+  {% for sh in shifts %}
+  <div class="row"><span><a href="{% url 'pos_shift_report' sh.id %}" style="color:inherit;">{{ sh.cashier.name|default:sh.cashier.phone_number|default:"—" }}</a> · {{ sh.opened_at|time:"h:i A" }}–{% if sh.closed_at %}{{ sh.closed_at|time:"h:i A" }}{% else %}চলছে{% endif %}</span>
+    <span>{% if sh.closed_at %}{% if sh.difference == 0 %}মিলেছে{% elif sh.difference < 0 %}কম ৳{{ sh.difference|floatformat:"-2g"|cut:"-" }}{% else %}বেশি ৳{{ sh.difference|floatformat:"-2g" }}{% endif %}{% else %}—{% endif %}</span></div>
+  {% endfor %}
+  {% endif %}
 
   {% if summary.cashiers %}
   <h2>বিক্রেতা অনুযায়ী</h2>

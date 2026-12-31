@@ -13,105 +13,105 @@
     --p-r: 14px;
   }
   /* POS-এ পুরো জায়গা লাগে */
-  body:has(#pos-app) .page-content { padding: 12px 14px; animation: none; }
+  body:has(#pos-app) .page-content { padding: 10px 12px; animation: none; }
   body.pos-focus .sidebar, body.pos-focus .topbar { display: none !important; }
   body.pos-focus .page-content { padding: 10px; }
 
-  #pos-app { display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 12px; height: calc(100vh - 56px - 24px); min-height: 560px; }
+  #pos-app { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 10px; height: var(--pos-h, calc(100vh - 76px)); min-height: 520px; }
   body.pos-focus #pos-app { height: calc(100vh - 20px); }
-  .p-panel { background: #fff; border: 1px solid var(--p-line); border-radius: 18px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .p-panel { background: #fff; border: 1px solid var(--p-line); border-radius: 14px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
 
   /* ── বাম: প্রোডাক্ট ── */
-  .p-toolbar { display: flex; gap: 8px; padding: 12px 12px 8px; align-items: center; }
+  .p-toolbar { display: flex; gap: 6px; padding: 10px 10px 8px; align-items: center; }
   @media (max-width: 1599px) { .p-tool .lbl { display: none; } }
   @media (max-width: 1279px) { .p-scan-pill .lbl { display: none; } }
-  .p-search { flex: 1; min-width: 220px; position: relative; }
-  .p-search i.bi-search { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--p-muted); }
-  .p-search input { width: 100%; border: 1.5px solid var(--p-line); background: var(--p-bg); border-radius: 12px; padding: 11px 74px 11px 40px; font-size: 14.5px; font-weight: 600; outline: none; }
+  .p-search { flex: 1; min-width: 200px; position: relative; }
+  .p-search i.bi-search { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--p-muted); font-size: 14px; }
+  .p-search input { width: 100%; height: 38px; border: 1.5px solid var(--p-line); background: var(--p-bg); border-radius: 10px; padding: 0 64px 0 36px; font-size: 13.5px; font-weight: 600; outline: none; }
   .p-search input:focus { border-color: var(--p-ink); background: #fff; box-shadow: 0 0 0 4px rgba(15,23,42,.06); }
-  .kbd { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 700; color: var(--p-muted); background: #fff; border: 1px solid var(--p-line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; line-height: 1.5; }
+  .kbd { display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 700; color: var(--p-muted); background: #fff; border: 1px solid var(--p-line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; line-height: 1.5; }
   .p-search .kbd { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
-  .p-scan-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: var(--p-go-dark); background: var(--p-go-soft); border: 1px solid #A7F3D0; border-radius: 999px; padding: 7px 12px; white-space: nowrap; }
+  .p-scan-pill { display: inline-flex; align-items: center; gap: 6px; height: 38px; font-size: 12px; font-weight: 700; color: var(--p-go-dark); background: var(--p-go-soft); border: 1px solid #A7F3D0; border-radius: 10px; padding: 0 10px; white-space: nowrap; }
   .p-scan-pill.hit { background: #10B981; color: #fff; }
-  .p-tool { border: 1.5px solid var(--p-line); background: #fff; color: var(--p-ink); border-radius: 12px; padding: 9px 12px; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; position: relative; }
+  .p-tool { border: 1.5px solid var(--p-line); background: #fff; color: var(--p-ink); border-radius: 10px; height: 38px; padding: 0 10px; font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; position: relative; }
   .p-tool:hover { border-color: #CBD5E1; background: var(--p-bg); }
-  .p-tool .count { background: var(--p-ink); color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 7px; }
+  .p-tool .count { background: var(--p-ink); color: #fff; font-size: 10.5px; border-radius: 999px; padding: 0 6px; line-height: 17px; }
   .p-tool .count.zero { display: none; }
-  .p-cats { display: flex; gap: 6px; overflow-x: auto; padding: 0 12px 10px; scrollbar-width: none; }
+  .p-cats { display: flex; gap: 5px; overflow-x: auto; padding: 0 10px 8px; scrollbar-width: none; }
   .p-cats::-webkit-scrollbar { display: none; }
-  .p-cat { flex-shrink: 0; border: 1.5px solid var(--p-line); background: #fff; color: var(--p-ink2); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; }
+  .p-cat { flex-shrink: 0; border: 1.5px solid var(--p-line); background: #fff; color: var(--p-ink2); border-radius: 999px; padding: 3px 12px; font-size: 12.5px; font-weight: 700; }
   .p-cat.active { background: var(--p-ink); border-color: var(--p-ink); color: #fff; }
-  .p-grid-wrap { flex: 1; overflow-y: auto; padding: 4px 12px 12px; background: var(--p-bg); border-top: 1px solid var(--p-line); }
-  .p-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; padding-top: 10px; }
-  .p-card { background: #fff; border: 1.5px solid var(--p-line); border-radius: 14px; padding: 8px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px; position: relative; transition: border-color .12s, transform .12s, box-shadow .12s; }
+  .p-grid-wrap { flex: 1; overflow-y: auto; padding: 0 10px 10px; background: var(--p-bg); border-top: 1px solid var(--p-line); }
+  .p-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; padding-top: 8px; }
+  .p-card { background: #fff; border: 1px solid var(--p-line); border-radius: 11px; padding: 6px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; position: relative; transition: border-color .12s, transform .12s, box-shadow .12s; }
   .p-card:hover { border-color: var(--p-ink); box-shadow: 0 6px 16px rgba(15,23,42,.08); }
   .p-card:active { transform: scale(.98); }
   .p-card.flash { border-color: #10B981; box-shadow: 0 0 0 4px rgba(16,185,129,.18); }
   .p-card.out { cursor: not-allowed; opacity: .55; }
   .p-card.out:hover { border-color: var(--p-line); box-shadow: none; }
-  .p-thumb { aspect-ratio: 4 / 3; border-radius: 10px; background: var(--p-soft); overflow: hidden; display: flex; align-items: center; justify-content: center; color: #CBD5E1; font-size: 28px; }
+  .p-thumb { aspect-ratio: 4 / 3; border-radius: 8px; background: var(--p-soft); overflow: hidden; display: flex; align-items: center; justify-content: center; color: #CBD5E1; font-size: 24px; }
   .p-thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .p-name { font-size: 13px; font-weight: 700; color: var(--p-ink); line-height: 1.35; height: 35px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .p-name { font-size: 12px; font-weight: 700; color: var(--p-ink); line-height: 1.3; height: 31px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .p-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .p-price { font-size: 15px; font-weight: 800; color: var(--p-ink); }
-  .p-stock { font-size: 11px; font-weight: 700; color: var(--p-muted); background: var(--p-soft); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+  .p-price { font-size: 13.5px; font-weight: 800; color: var(--p-ink); }
+  .p-stock { font-size: 10px; font-weight: 700; color: var(--p-muted); background: var(--p-soft); border-radius: 5px; padding: 1px 5px; white-space: nowrap; }
   .p-stock.low { color: var(--p-warn); background: var(--p-warn-soft); }
   .p-stock.none { color: var(--p-bad); background: var(--p-bad-soft); }
-  .p-incart { position: absolute; top: 12px; right: 12px; background: var(--p-ink); color: #fff; font-size: 12px; font-weight: 800; min-width: 24px; height: 24px; border-radius: 999px; display: none; align-items: center; justify-content: center; padding: 0 7px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .p-incart { position: absolute; top: 9px; right: 9px; background: var(--p-ink); color: #fff; font-size: 11px; font-weight: 800; min-width: 21px; height: 21px; border-radius: 999px; display: none; align-items: center; justify-content: center; padding: 0 6px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
   .p-incart.show { display: inline-flex; }
   .p-empty { grid-column: 1 / -1; text-align: center; color: var(--p-muted); padding: 50px 10px; }
   .p-empty i { font-size: 40px; opacity: .35; display: block; margin-bottom: 8px; }
 
   /* ── ডান: কার্ট ── */
-  .c-head { padding: 12px 14px 10px; border-bottom: 1px solid var(--p-line); }
-  .c-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-  .c-title h2 { font-size: 16px; font-weight: 800; color: var(--p-ink); margin: 0; }
-  .c-title .lines { font-size: 12px; font-weight: 700; color: var(--p-muted); }
-  .c-cust { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .c-input { width: 100%; border: 1.5px solid var(--p-line); border-radius: 10px; padding: 9px 11px; font-size: 13.5px; font-weight: 600; outline: none; background: #fff; }
+  .c-head { padding: 10px 12px 9px; border-bottom: 1px solid var(--p-line); }
+  .c-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
+  .c-title h2 { font-size: 14.5px; font-weight: 800; color: var(--p-ink); margin: 0; display: flex; align-items: center; gap: 6px; }
+  .c-title .lines { font-size: 11.5px; font-weight: 700; color: var(--p-muted); }
+  .c-cust { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .c-input { width: 100%; height: 36px; border: 1.5px solid var(--p-line); border-radius: 9px; padding: 0 10px; font-size: 13px; font-weight: 600; outline: none; background: #fff; }
   .c-input:focus { border-color: var(--p-ink); box-shadow: 0 0 0 3px rgba(15,23,42,.06); }
-  .c-custinfo { margin-top: 8px; display: none; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 700; }
+  .c-custinfo { margin-top: 6px; display: none; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 11.5px; font-weight: 700; }
   .c-custinfo.show { display: flex; }
   .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: var(--p-soft); color: var(--p-ink2); }
   .chip.new { background: var(--p-blue-soft); color: var(--p-blue); }
   .chip.due { background: var(--p-bad-soft); color: var(--p-bad); }
   .chip-btn { border: 0; background: var(--p-ink); color: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
-  .c-items { flex: 1; overflow-y: auto; padding: 4px 14px; }
+  .c-items { flex: 1; overflow-y: auto; padding: 0 12px 4px; }
   .c-empty { text-align: center; color: var(--p-muted); padding: 46px 10px; font-size: 13px; }
   .c-empty i { font-size: 44px; opacity: .3; display: block; margin-bottom: 8px; }
   .c-empty b { color: var(--p-ink); font-size: 14px; display: block; margin-bottom: 2px; }
-  .c-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 26px; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px dashed var(--p-line); }
-  .c-row.last { background: linear-gradient(90deg, rgba(16,185,129,.07), transparent 70%); margin: 0 -14px; padding-left: 14px; padding-right: 14px; }
-  .c-name { font-size: 13px; font-weight: 700; color: var(--p-ink); line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .c-unit { font-size: 12px; color: var(--p-muted); font-weight: 600; margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+  .c-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 66px 22px; align-items: center; gap: 6px; padding: 7px 0; border-bottom: 1px dashed var(--p-line); }
+  .c-row.last { background: linear-gradient(90deg, rgba(16,185,129,.08), transparent 70%); margin: 0 -12px; padding-left: 12px; padding-right: 12px; }
+  .c-name { font-size: 12.5px; font-weight: 700; color: var(--p-ink); line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .c-unit { font-size: 11.5px; color: var(--p-muted); font-weight: 600; margin-top: 1px; display: flex; align-items: center; gap: 4px; }
   .c-unit button { border: 0; background: none; padding: 0; color: var(--p-blue); font-weight: 700; font-size: 12px; text-decoration: underline dotted; }
   .c-unit input { width: 76px; border: 1.5px solid var(--p-blue); border-radius: 6px; padding: 1px 6px; font-size: 12px; font-weight: 700; }
   .c-unit .changed { color: var(--p-warn); }
-  .qty { display: flex; align-items: center; background: var(--p-soft); border-radius: 10px; padding: 3px; }
-  .qty button { width: 28px; height: 28px; border: 0; border-radius: 8px; background: #fff; font-weight: 800; font-size: 15px; color: var(--p-ink); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
-  .qty input { width: 40px; border: 0; background: transparent; text-align: center; font-weight: 800; font-size: 14px; outline: none; -moz-appearance: textfield; }
+  .qty { display: flex; align-items: center; background: var(--p-soft); border-radius: 8px; padding: 2px; }
+  .qty button { width: 24px; height: 24px; border: 0; border-radius: 6px; background: #fff; font-weight: 800; font-size: 14px; line-height: 1; color: var(--p-ink); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .qty input { width: 34px; border: 0; background: transparent; text-align: center; font-weight: 800; font-size: 13px; outline: none; -moz-appearance: textfield; }
   .qty input::-webkit-outer-spin-button, .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  .c-line { font-size: 14px; font-weight: 800; color: var(--p-ink); text-align: right; min-width: 64px; }
-  .c-del { width: 26px; height: 26px; border: 0; border-radius: 8px; background: transparent; color: #94A3B8; }
+  .c-line { font-size: 13px; font-weight: 800; color: var(--p-ink); text-align: right; min-width: 0; }
+  .c-del { width: 22px; height: 22px; border: 0; border-radius: 6px; background: transparent; color: #94A3B8; font-size: 12px; padding: 0; }
   .c-del:hover { background: var(--p-bad-soft); color: var(--p-bad); }
-  .c-foot { border-top: 1px solid var(--p-line); padding: 12px 14px 14px; background: #fff; }
-  .c-sum { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; color: var(--p-muted); font-weight: 600; padding: 3px 0; }
+  .c-foot { border-top: 1px solid var(--p-line); padding: 9px 12px 11px; background: #fff; }
+  .c-sum { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--p-muted); font-weight: 600; padding: 2px 0; }
   .c-sum b { color: var(--p-ink); }
   .c-disc { display: flex; align-items: center; gap: 6px; }
-  .c-disc input { width: 84px; border: 1.5px solid var(--p-line); border-radius: 8px; padding: 4px 8px; font-weight: 700; font-size: 13.5px; text-align: right; outline: none; }
+  .c-disc input { width: 76px; height: 28px; border: 1.5px solid var(--p-line); border-radius: 7px; padding: 0 8px; font-weight: 700; font-size: 13px; text-align: right; outline: none; }
   .c-disc input:focus { border-color: var(--p-ink); }
   .seg { display: inline-flex; background: var(--p-soft); border-radius: 8px; padding: 2px; }
   .seg button { border: 0; background: transparent; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 800; color: var(--p-muted); }
   .seg button.on { background: #fff; color: var(--p-ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
-  .c-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; padding-top: 10px; border-top: 2px dashed var(--p-line); }
-  .c-total span { font-size: 14px; font-weight: 800; color: var(--p-ink); }
-  .c-total strong { font-size: 28px; font-weight: 900; color: var(--p-ink); letter-spacing: -.5px; }
-  .c-actions { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; margin-top: 12px; }
-  .btn-soft { border: 1.5px solid var(--p-line); background: #fff; color: var(--p-ink); border-radius: 12px; padding: 0 14px; height: 54px; font-weight: 800; font-size: 13px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.15; }
-  .btn-soft small { font-size: 10.5px; color: var(--p-muted); font-weight: 700; }
+  .c-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; padding-top: 7px; border-top: 2px dashed var(--p-line); }
+  .c-total span { font-size: 13px; font-weight: 800; color: var(--p-ink); }
+  .c-total strong { font-size: 24px; font-weight: 900; color: var(--p-ink); letter-spacing: -.4px; }
+  .c-actions { display: grid; grid-template-columns: auto auto 1fr; gap: 6px; margin-top: 9px; }
+  .btn-soft { border: 1.5px solid var(--p-line); background: #fff; color: var(--p-ink); border-radius: 10px; padding: 0 12px; height: 46px; font-weight: 800; font-size: 12.5px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.15; }
+  .btn-soft small { font-size: 10px; color: var(--p-muted); font-weight: 700; }
   .btn-soft:hover:not(:disabled) { background: var(--p-bg); }
   .btn-soft.danger { color: var(--p-bad); }
-  .btn-pay { border: 0; background: var(--p-go); color: #fff; border-radius: 12px; height: 54px; font-weight: 900; font-size: 17px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 6px 16px rgba(5,150,105,.25); }
+  .btn-pay { border: 0; background: var(--p-go); color: #fff; border-radius: 10px; height: 46px; font-weight: 900; font-size: 15.5px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(5,150,105,.22); }
   .btn-pay:hover:not(:disabled) { background: var(--p-go-dark); }
   .btn-pay .kbd { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.25); color: #fff; }
   .btn-pay:disabled, .btn-soft:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
@@ -119,30 +119,30 @@
   /* ── মোডাল ── */
   .m-back { position: fixed; inset: 0; background: rgba(15,23,42,.55); backdrop-filter: blur(3px); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; }
   .m-back.show { display: flex; }
-  .m-box { background: #fff; border-radius: 22px; width: 100%; max-width: 560px; max-height: calc(100vh - 32px); overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,.25); animation: pop .18s ease; }
+  .m-box { background: #fff; border-radius: 18px; width: 100%; max-width: 540px; max-height: calc(100vh - 32px); overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,.25); animation: pop .18s ease; }
   .m-box.wide { max-width: 760px; }
   .m-box.narrow { max-width: 420px; }
   @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  .m-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--p-line); position: sticky; top: 0; background: #fff; z-index: 1; }
-  .m-head h3 { font-size: 17px; font-weight: 800; margin: 0; color: var(--p-ink); }
-  .m-x { border: 0; background: var(--p-soft); width: 34px; height: 34px; border-radius: 50%; font-size: 16px; color: var(--p-ink); }
-  .m-body { padding: 18px 20px; }
-  .m-foot { padding: 14px 20px 18px; border-top: 1px solid var(--p-line); display: flex; gap: 10px; position: sticky; bottom: 0; background: #fff; }
+  .m-head { display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; border-bottom: 1px solid var(--p-line); position: sticky; top: 0; background: #fff; z-index: 1; }
+  .m-head h3 { font-size: 16px; font-weight: 800; margin: 0; color: var(--p-ink); }
+  .m-x { border: 0; background: var(--p-soft); width: 30px; height: 30px; border-radius: 50%; font-size: 14px; color: var(--p-ink); }
+  .m-body { padding: 15px 18px; }
+  .m-foot { padding: 12px 18px 15px; border-top: 1px solid var(--p-line); display: flex; gap: 8px; position: sticky; bottom: 0; background: #fff; }
   .m-foot .btn-pay { flex: 1; }
-  .m-foot .btn-soft { height: 54px; }
+  .m-foot .btn-soft { height: 46px; }
 
   /* পেমেন্ট */
-  .pay-total { display: flex; justify-content: space-between; align-items: center; background: var(--p-ink); color: #fff; border-radius: 16px; padding: 14px 18px; margin-bottom: 14px; }
+  .pay-total { display: flex; justify-content: space-between; align-items: center; background: var(--p-ink); color: #fff; border-radius: 14px; padding: 11px 16px; margin-bottom: 12px; }
   .pay-total small { color: #94A3B8; font-weight: 700; font-size: 12.5px; display: block; }
-  .pay-total strong { font-size: 30px; font-weight: 900; letter-spacing: -.5px; }
+  .pay-total strong { font-size: 26px; font-weight: 900; letter-spacing: -.5px; }
   .pay-methods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-  .pm { border: 2px solid var(--p-line); background: #fff; border-radius: 14px; padding: 10px 6px; font-weight: 800; font-size: 13.5px; color: var(--p-ink2); display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .pm i { font-size: 20px; }
+  .pm { border: 2px solid var(--p-line); background: #fff; border-radius: 12px; padding: 8px 6px; font-weight: 800; font-size: 13px; color: var(--p-ink2); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .pm i { font-size: 18px; }
   .pm.on { border-color: var(--p-go); background: var(--p-go-soft); color: var(--p-go-dark); }
   .pay-lines .pl { display: grid; grid-template-columns: 112px 1fr 1fr 30px; gap: 8px; align-items: center; margin-bottom: 8px; }
-  .pay-lines select, .pay-lines input { border: 1.5px solid var(--p-line); border-radius: 10px; padding: 10px; font-weight: 700; font-size: 14px; width: 100%; outline: none; background: #fff; }
+  .pay-lines select, .pay-lines input { border: 1.5px solid var(--p-line); border-radius: 9px; padding: 8px 10px; font-weight: 700; font-size: 13.5px; width: 100%; outline: none; background: #fff; }
   .pay-lines input:focus, .pay-lines select:focus { border-color: var(--p-ink); }
-  .pay-lines .amount { font-size: 18px; font-weight: 800; text-align: right; }
+  .pay-lines .amount { font-size: 17px; font-weight: 800; text-align: right; }
   .link-btn { border: 0; background: none; color: var(--p-blue); font-weight: 700; font-size: 13px; padding: 4px 0; }
   .quick-cash { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 12px; }
   .quick-cash button { border: 1.5px solid var(--p-line); background: #fff; border-radius: 10px; padding: 7px 12px; font-weight: 800; font-size: 13.5px; color: var(--p-ink); }
@@ -152,9 +152,9 @@
   .due-hint { font-size: 12.5px; font-weight: 700; color: #B91C1C; margin: -4px 0 6px; }
   .due-hint:empty { display: none; }
   .pay-result { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
-  .pr { border-radius: 14px; padding: 10px 12px; background: var(--p-soft); }
+  .pr { border-radius: 12px; padding: 8px 11px; background: var(--p-soft); }
   .pr small { display: block; font-size: 12px; font-weight: 700; color: var(--p-muted); }
-  .pr b { font-size: 20px; font-weight: 900; color: var(--p-ink); }
+  .pr b { font-size: 18px; font-weight: 900; color: var(--p-ink); }
   .pr.change { background: var(--p-go-soft); } .pr.change b { color: var(--p-go-dark); }
   .pr.due { background: var(--p-bad-soft); } .pr.due b { color: var(--p-bad); }
   .due-box { margin-top: 12px; border: 1.5px dashed #FCA5A5; background: #FFF7F7; border-radius: 14px; padding: 12px; display: none; }
@@ -197,9 +197,9 @@
   @media (max-width: 480px) { .w-quick { grid-template-columns: repeat(3, 1fr); } }
 
   /* তালিকা (হোল্ড, আজকের বিক্রি) */
-  .list-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--p-line); }
+  .list-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--p-line); }
   .list-row:last-child { border-bottom: 0; }
-  .list-row .t { font-weight: 800; color: var(--p-ink); font-size: 14px; }
+  .list-row .t { font-weight: 800; color: var(--p-ink); font-size: 13.5px; }
   .list-row .s { font-size: 12.5px; color: var(--p-muted); font-weight: 600; margin-top: 2px; }
   .list-row .acts { display: flex; gap: 6px; align-items: center; }
   .sm-btn { border: 1.5px solid var(--p-line); background: #fff; border-radius: 9px; padding: 5px 10px; font-weight: 700; font-size: 12.5px; color: var(--p-ink); text-decoration: none; white-space: nowrap; }
@@ -227,12 +227,13 @@
   /* ফোন */
   #c-fab { display: none; }
   #c-close { display: none; }
-  @media (max-width: 1100px) { #pos-app { grid-template-columns: minmax(0, 1fr) 360px; } }
+  @media (min-width: 1600px) { #pos-app { grid-template-columns: minmax(0, 1fr) 400px; } .p-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); } }
+  @media (max-width: 1100px) { #pos-app { grid-template-columns: minmax(0, 1fr) 336px; } }
   @media (max-width: 991px) {
     #pos-app { display: block; height: auto; }
     .p-panel.products { min-height: calc(100vh - 140px); border-radius: 16px; }
     .p-grid-wrap { padding-bottom: 90px; }
-    .p-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+    .p-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
     .p-panel.cart { position: fixed; left: 0; right: 0; bottom: 0; height: 88vh; border-radius: 22px 22px 0 0; z-index: 1500; transform: translateY(105%); transition: transform .25s ease; box-shadow: 0 -12px 40px rgba(0,0,0,.2); }
     .p-panel.cart.open { transform: translateY(0); }
     #c-fab { display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 1400; background: var(--p-ink); color: #fff; border: 0; border-radius: 16px; padding: 14px 18px; font-weight: 800; font-size: 15px; justify-content: space-between; box-shadow: 0 10px 30px rgba(15,23,42,.35); }
@@ -263,7 +264,7 @@
   .cam-done:hover { background: var(--p-go-dark); }
 
   /* ── অফলাইন POS ── */
-  .p-net { border: 0; border-radius: 12px; height: 44px; padding: 0 12px; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; }
+  .p-net { border: 0; border-radius: 10px; height: 38px; padding: 0 10px; font-weight: 800; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; }
   .p-net.off { background: var(--p-warn-soft); color: #92400E; border: 1.5px solid #FCD34D; }
   .p-net.wait { background: var(--p-blue-soft); color: #1D4ED8; border: 1.5px solid #BFDBFE; }
   .p-net.bad { background: var(--p-bad-soft); color: #B91C1C; border: 1.5px solid #FECACA; }
@@ -286,6 +287,64 @@
   .ok-note { margin-top: 8px; font-size: 13px; font-weight: 700; color: #92400E; background: var(--p-warn-soft); border-radius: 10px; padding: 8px 10px; }
   .list-row .tag.wait { background: var(--p-warn-soft); color: #92400E; }
   @media (max-width: 600px) { .p-net .lbl2 { display: none; } }
+  /* ── কার্টের মাথা: কলামের নাম (স্ট্যান্ডার্ড বিলের মতো) ── */
+  .c-cols { display: grid; grid-template-columns: minmax(0, 1fr) auto 66px 22px; gap: 6px; padding: 6px 12px; font-size: 10.5px; font-weight: 800; color: var(--p-muted); background: var(--p-bg); border-bottom: 1px solid var(--p-line); letter-spacing: .1px; }
+  .c-cols span:nth-child(2) { width: 82px; text-align: center; } .c-cols span:nth-child(3) { text-align: right; }
+  .c-cashier { font-size: 11.5px; font-weight: 700; color: var(--p-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+
+  /* ── এক্সচেঞ্জ ── */
+  .x-bar { display: none; margin: 8px 12px 0; border: 1.5px solid #BFDBFE; background: var(--p-blue-soft); border-radius: 11px; padding: 8px 10px; font-size: 12px; color: #1E3A8A; }
+  .x-bar.show { display: block; }
+  .x-bar .x-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; font-size: 12.5px; }
+  .x-bar .x-items { margin-top: 3px; font-weight: 600; color: #1E40AF; line-height: 1.45; }
+  .x-bar button { border: 0; background: #fff; color: var(--p-bad); border-radius: 7px; font-size: 11.5px; font-weight: 800; padding: 2px 8px; }
+  .c-sum.x-credit b { color: var(--p-blue); }
+  .c-total.back strong { color: var(--p-go-dark); }
+  .x-refund { display: none; border: 1.5px solid #A7F3D0; background: var(--p-go-soft); border-radius: 14px; padding: 12px; margin-bottom: 4px; }
+  .x-refund b { display: block; font-size: 24px; font-weight: 900; color: var(--p-go-dark); }
+  .x-refund small { font-weight: 700; color: #065F46; font-size: 12.5px; }
+  .x-refund select { margin-top: 8px; width: 100%; border: 1.5px solid #A7F3D0; border-radius: 9px; padding: 8px 10px; font-weight: 700; font-size: 13.5px; background: #fff; }
+  #m-pay.x-back .pay-methods, #m-pay.x-back #pay-lines, #m-pay.x-back #quick-cash, #m-pay.x-back #add-line,
+  #m-pay.x-back .pay-result, #m-pay.x-back #due-check-row, #m-pay.x-back #due-box, #m-pay.x-back #due-hint { display: none !important; }
+  #m-pay.x-back .x-refund { display: block; }
+  .tag.xch { background: var(--p-blue-soft); color: var(--p-blue); }
+  .btn-x { border: 0; background: var(--p-blue); color: #fff; border-radius: 10px; height: 46px; font-weight: 800; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-x:disabled { opacity: .45; }
+
+  /* ── ক্যাশিয়ারের শিফট ── */
+  .p-tool.shift .dot { width: 8px; height: 8px; border-radius: 50%; background: #CBD5E1; flex-shrink: 0; }
+  .p-tool.shift.on { border-color: #A7F3D0; background: var(--p-go-soft); color: var(--p-go-dark); }
+  .p-tool.shift.on .dot { background: #10B981; box-shadow: 0 0 0 3px rgba(16,185,129,.18); }
+  .p-tool.shift.need { border-color: #FCD34D; background: var(--p-warn-soft); color: #92400E; }
+  .p-tool.shift.need .dot { background: var(--p-warn); }
+  .sh-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .sh-grid .pr b { font-size: 16px; }
+  .sh-big { background: var(--p-ink); color: #fff; border-radius: 14px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .sh-big small { color: #94A3B8; font-weight: 700; font-size: 12px; display: block; }
+  .sh-big b { font-size: 24px; font-weight: 900; }
+  .sh-sec { font-size: 12px; font-weight: 800; color: var(--p-muted); margin: 12px 0 6px; }
+  .sh-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: var(--p-ink2); padding: 4px 0; border-bottom: 1px dashed var(--p-line); }
+  .sh-row b { color: var(--p-ink); }
+  .sh-row .out { color: var(--p-bad); } .sh-row .in { color: var(--p-go-dark); }
+  .sh-input { width: 100%; height: 48px; border: 2px solid var(--p-line); border-radius: 12px; padding: 0 14px; font-size: 20px; font-weight: 800; color: var(--p-ink); outline: none; }
+  .sh-input:focus { border-color: var(--p-go); }
+  .sh-hint { font-size: 12.5px; color: var(--p-muted); font-weight: 600; margin: 4px 0 10px; line-height: 1.5; }
+  .sh-notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 14px; }
+  .sh-note { display: grid; grid-template-columns: 58px 1fr 76px; gap: 6px; align-items: center; font-size: 13px; font-weight: 800; color: var(--p-ink); }
+  .sh-note input { height: 32px; border: 1.5px solid var(--p-line); border-radius: 8px; padding: 0 8px; font-weight: 800; font-size: 13.5px; text-align: center; width: 100%; outline: none; }
+  .sh-note input:focus { border-color: var(--p-ink); }
+  .sh-note span:last-child { text-align: right; color: var(--p-ink2); font-size: 12.5px; }
+  .sh-count-total { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--p-soft); font-weight: 800; }
+  .sh-count-total b { font-size: 22px; }
+  .sh-result { text-align: center; padding: 6px 0 4px; }
+  .sh-result .diff { font-size: 30px; font-weight: 900; margin: 4px 0; }
+  .sh-result .diff.ok { color: var(--p-go-dark); } .sh-result .diff.short { color: var(--p-bad); } .sh-result .diff.over { color: var(--p-warn); }
+  .sh-move { display: grid; grid-template-columns: 120px 110px 1fr; gap: 6px; margin-top: 8px; }
+  .sh-move select, .sh-move input { height: 38px; border: 1.5px solid var(--p-line); border-radius: 9px; padding: 0 9px; font-weight: 700; font-size: 13px; width: 100%; outline: none; background: #fff; }
+  .sh-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; }
+  .sh-links a { color: var(--p-blue); font-weight: 700; text-decoration: none; }
+  .btn-pay.gate { background: var(--p-warn); box-shadow: none; font-size: 14px; }
+  @media (max-width: 600px) { .sh-notes { grid-template-columns: 1fr; } .sh-move { grid-template-columns: 1fr 1fr; } .sh-move input.reason { grid-column: 1 / -1; } .sh-grid { grid-template-columns: 1fr 1fr; } }
 </style>
 
 <div id="pos-app">
@@ -301,6 +360,7 @@
       <button class="p-net" type="button" id="net-pill" hidden title="নেট আর অফলাইনের বিক্রি"></button>
       <button class="p-tool" type="button" id="btn-install" data-app-install="auto" hidden title="SellPunch অ্যাপ হিসেবে বসান — নেট ছাড়াও POS খোলে"><i class="bi bi-download"></i><span class="lbl">অ্যাপ বসান</span></button>
       <button class="p-tool" type="button" id="btn-camera" title="মোবাইলের ক্যামেরায় স্ক্যান"><i class="bi bi-camera"></i><span class="lbl">ক্যামেরা</span></button>
+      <button class="p-tool shift" type="button" id="btn-shift" title="ক্যাশিয়ারের শিফট: শুরুর টাকা, ক্যাশ মেলানো"><span class="dot"></span><span id="shift-label">শিফট</span></button>
       <button class="p-tool" type="button" id="btn-held" title="হোল্ড রাখা বিল (F9)"><i class="bi bi-pause-circle"></i><span class="lbl">হোল্ড</span><span class="count zero" id="held-count">0</span></button>
       <button class="p-tool" type="button" id="btn-sales" title="আজকের বিক্রি"><i class="bi bi-receipt"></i><span class="lbl">আজকের বিক্রি</span><span class="count" id="today-count">0</span></button>
       <button class="p-tool" type="button" id="btn-focus" title="পুরো স্ক্রিন"><i class="bi bi-arrows-fullscreen"></i></button>
@@ -317,7 +377,7 @@
   <section class="p-panel cart" id="cart-panel" aria-label="বর্তমান বিল">
     <div class="c-head">
       <div class="c-title">
-        <h2><i class="bi bi-bag-check me-1"></i> বর্তমান বিল</h2>
+        <h2><i class="bi bi-bag-check"></i> বর্তমান বিল <span class="c-cashier" id="c-cashier"></span></h2>
         <div class="d-flex align-items-center gap-2">
           <span class="lines" id="c-lines"></span>
           <button class="m-x" id="c-close" type="button" aria-label="বন্ধ"><i class="bi bi-chevron-down"></i></button>
@@ -329,6 +389,8 @@
       </div>
       <div class="c-custinfo" id="cust-info"></div>
     </div>
+    <div class="x-bar" id="x-bar" role="status"></div>
+    <div class="c-cols" id="c-cols" hidden><span>প্রোডাক্ট</span><span>পরিমাণ</span><span>মোট</span><span></span></div>
     <div class="c-items" id="c-items"></div>
     <div class="c-foot">
       <div class="c-sum"><span>প্রোডাক্টের দাম</span><b id="s-sub">৳0</b></div>
@@ -340,7 +402,8 @@
         </span>
       </div>
       <div class="c-sum" id="vat-row" hidden><span id="vat-label">VAT</span><b id="s-vat">৳0</b></div>
-      <div class="c-total"><span>মোট</span><strong id="s-total">৳0</strong></div>
+      <div class="c-sum x-credit" id="x-credit-row" hidden><span>এক্সচেঞ্জ ক্রেডিট (ফেরত নেওয়া প্রোডাক্ট)</span><b id="s-credit">−৳0</b></div>
+      <div class="c-total" id="c-total"><span id="s-total-label">মোট</span><strong id="s-total">৳0</strong></div>
       <div class="c-actions">
         <button class="btn-soft" id="btn-hold" type="button" disabled>হোল্ড<small>F8</small></button>
         <button class="btn-soft danger" id="btn-clear" type="button" disabled>বাতিল<small>Esc×2</small></button>
@@ -357,7 +420,12 @@
   <div class="m-box">
     <div class="m-head"><h3 id="pay-h">পেমেন্ট</h3><button class="m-x" data-close type="button" aria-label="বন্ধ"><i class="bi bi-x-lg"></i></button></div>
     <div class="m-body">
-      <div class="pay-total"><div><small>মোট বিল</small><span id="pay-items" style="font-size:12.5px;color:#CBD5E1;font-weight:600;"></span></div><strong id="pay-total">৳0</strong></div>
+      <div class="pay-total"><div><small id="pay-total-label">মোট বিল</small><span id="pay-items" style="font-size:12.5px;color:#CBD5E1;font-weight:600;"></span></div><strong id="pay-total">৳0</strong></div>
+      <div class="x-refund" id="x-refund">
+        <small>ফেরত নেওয়া প্রোডাক্টের দাম নতুন বিলের চেয়ে বেশি — বাড়তিটা কাস্টমারকে ফেরত দিন</small>
+        <b id="x-refund-amt">৳0</b>
+        <select id="x-refund-method" aria-label="টাকা ফেরতের মাধ্যম"><option value="cash">নগদে ফেরত</option><option value="bkash">bKash-এ ফেরত</option><option value="nagad">Nagad-এ ফেরত</option><option value="card">কার্ডে ফেরত</option><option value="bank">ব্যাংকে ফেরত</option></select>
+      </div>
       <div class="pay-methods" id="pay-methods">
         <button type="button" class="pm on" data-m="cash"><i class="bi bi-cash-stack"></i>নগদ</button>
         <button type="button" class="pm" data-m="bkash"><i class="bi bi-phone"></i>bKash</button>
@@ -462,7 +530,7 @@
     <div class="m-head"><h3 id="ret-h">ফেরত নিন</h3><button class="m-x" data-close type="button" aria-label="বন্ধ"><i class="bi bi-x-lg"></i></button></div>
     <div class="m-body">
       <div class="d-flex justify-content-between align-items-center mb-1">
-        <span style="font-size:13px;font-weight:700;color:var(--p-muted);">কোনটা কয়টা ফেরত আসছে বেছে নিন</span>
+        <span style="font-size:13px;font-weight:700;color:var(--p-muted);">কোনটা কয়টা ফেরত আসছে বেছে নিন — টাকা ফেরত, বা "বদলে দিন" চেপে অন্য প্রোডাক্ট</span>
         <button type="button" class="link-btn" id="ret-all">সব ফেরত</button>
       </div>
       <div id="ret-items"></div>
@@ -478,8 +546,9 @@
       <div class="m-error" id="ret-error" role="alert"></div>
     </div>
     <div class="m-foot">
-      <button class="btn-soft" data-close type="button" style="flex:1;">না</button>
-      <button class="btn-pay" id="btn-ret-ok" type="button" style="flex:1.6;background:var(--p-bad);box-shadow:none;" disabled>ফেরত নিন</button>
+      <button class="btn-soft" data-close type="button" style="flex:.7;">না</button>
+      <button class="btn-x" id="btn-ret-x" type="button" style="flex:1.3;" disabled title="ফেরতের টাকায় অন্য প্রোডাক্ট দিন"><i class="bi bi-arrow-left-right"></i> বদলে দিন</button>
+      <button class="btn-pay" id="btn-ret-ok" type="button" style="flex:1.4;background:var(--p-bad);box-shadow:none;" disabled>ফেরত নিন</button>
     </div>
   </div>
 </div>
@@ -514,6 +583,15 @@
       </div>
       <button type="button" class="cam-done" id="cam-done"><i class="bi bi-check2-all"></i> স্ক্যান শেষ</button>
     </div>
+  </div>
+</div>
+
+<!-- ═══ ক্যাশিয়ারের শিফট ═══ -->
+<div class="m-back" id="m-shift" role="dialog" aria-modal="true" aria-labelledby="sh-h">
+  <div class="m-box">
+    <div class="m-head"><h3 id="sh-h">শিফট</h3><button class="m-x" data-close type="button" aria-label="বন্ধ"><i class="bi bi-x-lg"></i></button></div>
+    <div class="m-body" id="sh-body"></div>
+    <div class="m-foot" id="sh-foot"></div>
   </div>
 </div>
 
@@ -680,7 +758,8 @@ function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.n
 
 /* ── অবস্থা ── */
 let state = store.get(KEY_CART, null) || {};
-state = { lines: state.lines || [], discType: state.discType || 'amount', disc: state.disc || '', phone: state.phone || '', name: state.name || '', ref: state.ref || uuid() };
+state = { lines: state.lines || [], discType: state.discType || 'amount', disc: state.disc || '', phone: state.phone || '', name: state.name || '', ref: state.ref || uuid(),
+          exchange: state.exchange || null };     // এক্সচেঞ্জ: আগের বিলের যা ফেরত আসছে, ক্রেডিট কত
 state.lines = state.lines.filter(l => PRODUCTS.has(l.id) && !PRODUCTS.get(l.id).kids);
 let activeCat = 0, lastId = null, customer = null, lastSale = null, escArmed = 0;
 
@@ -699,7 +778,10 @@ function totals() {
     else { vat = Math.round(taxable * pct / 100); total = taxable + vat; }
   }
   // কয়টা জিনিস: পিসের প্রোডাক্ট পরিমাণ ধরে, ওজনেরটা ১টা ধরে
-  return { sub, disc, vat, total, qty: state.lines.reduce((s, l) => { const p = PRODUCTS.get(l.id); return s + (p && p.loose ? 1 : l.qty); }, 0) };
+  // এক্সচেঞ্জ: ফেরত নেওয়া প্রোডাক্টের টাকা আগে বিল থেকে কাটে; net < 0 মানে বাড়তিটা কাস্টমারকে ফেরত
+  const credit = state.exchange ? state.exchange.credit : 0;
+  return { sub, disc, vat, total, credit, net: total - credit,
+           qty: state.lines.reduce((s, l) => { const p = PRODUCTS.get(l.id); return s + (p && p.loose ? 1 : l.qty); }, 0) };
 }
 
 /* ── প্রোডাক্ট গ্রিড ── */
@@ -768,7 +850,9 @@ function setQty(id, qty) {
 function renderCart() {
   const box = $('c-items');
   if (!state.lines.length) {
-    box.innerHTML = '<div class="c-empty"><i class="bi bi-upc-scan"></i><b>বিল খালি</b>বারকোড স্ক্যান করুন বা প্রোডাক্টে চাপুন</div>';
+    box.innerHTML = state.exchange
+      ? '<div class="c-empty"><i class="bi bi-arrow-left-right"></i><b>বদলে কী নিচ্ছেন?</b>নতুন প্রোডাক্ট স্ক্যান করুন বা চাপুন — ফেরতের টাকা বিল থেকে কাটবে</div>'
+      : '<div class="c-empty"><i class="bi bi-upc-scan"></i><b>বিল খালি</b>বারকোড স্ক্যান করুন বা প্রোডাক্টে চাপুন</div>';
   } else {
     box.innerHTML = state.lines.slice().reverse().map(l => {
       const p = PRODUCTS.get(l.id), unit = cents(l.price ?? p.price), changed = l.price !== null && cents(l.price) !== cents(p.price);
@@ -783,20 +867,40 @@ function renderCart() {
       </div>`;
     }).join('');
   }
-  const t = totals(), empty = !state.lines.length;
+  const t = totals(), empty = !state.lines.length, x = state.exchange;
+  $('c-cols').hidden = empty;
   $('s-sub').textContent = fmt(t.sub);
-  $('s-total').textContent = fmt(t.total);
+  $('x-credit-row').hidden = !x;
+  $('s-credit').textContent = '−' + fmt(t.credit);
+  $('s-total-label').textContent = !x ? 'মোট' : (t.net < 0 ? 'কাস্টমারকে ফেরত' : 'দিতে হবে');
+  $('c-total').classList.toggle('back', !!x && t.net < 0);
+  $('s-total').textContent = fmt(x ? Math.abs(t.net) : t.total);
+  renderExchangeBar();
   $('vat-row').hidden = !(Number(CFG.vatPercent) > 0);
   $('vat-label').textContent = `VAT ${toBn(CFG.vatPercent)}%` + (CFG.vatMode === 'inclusive' ? ' (দামের মধ্যে)' : '');
   $('s-vat').textContent = fmt(t.vat);
   $('c-lines').textContent = empty ? '' : `${toBn(state.lines.length)} রকম · ${toBn(t.qty)}টা`;
-  $('fab-count').textContent = toBn(t.qty); $('fab-total').textContent = fmt(t.total);
+  $('fab-count').textContent = toBn(t.qty); $('fab-total').textContent = fmt(x ? Math.abs(t.net) : t.total);
   ['btn-pay', 'btn-hold', 'btn-clear'].forEach(id => $(id).disabled = empty);
-  $('btn-pay').innerHTML = empty ? 'পেমেন্ট <span class="kbd">F10</span>' : `পেমেন্ট ${fmt(t.total)} <span class="kbd">F10</span>`;
+  $('btn-clear').disabled = empty && !x;
+  $('btn-hold').disabled = empty || !!x;
+  const gate = shiftGate();
+  $('btn-pay').classList.toggle('gate', gate);
+  if (gate) { $('btn-pay').disabled = false; $('btn-pay').innerHTML = '<i class="bi bi-clock-history"></i> আগে শিফট শুরু করুন'; }
+  else if (x) $('btn-pay').innerHTML = empty ? 'বদলের প্রোডাক্ট যোগ করুন'
+    : (t.net < 0 ? `বদল সম্পন্ন · ${fmt(-t.net)} ফেরত <span class="kbd">F10</span>` : `বদল · ${fmt(t.net)} নিন <span class="kbd">F10</span>`);
+  else $('btn-pay').innerHTML = empty ? 'পেমেন্ট <span class="kbd">F10</span>' : `পেমেন্ট ${fmt(t.total)} <span class="kbd">F10</span>`;
   updateGridBadges(); save();
 }
+function renderExchangeBar() {
+  const x = state.exchange, bar = $('x-bar');
+  bar.classList.toggle('show', !!x);
+  if (!x) { bar.innerHTML = ''; return; }
+  bar.innerHTML = `<div class="x-top"><span><i class="bi bi-arrow-left-right"></i> এক্সচেঞ্জ · #${esc(x.number)} থেকে ফেরত</span><button type="button" id="x-cancel">বাতিল</button></div>
+    <div class="x-items">${x.items.map(i => `${esc(i.name)} ×${toBn(q3(i.qty))}`).join(', ')} — ক্রেডিট <b>${fmt(x.credit)}</b>${x.fromDue ? ` · আগের বাকি থেকে কাটবে ${fmt(x.fromDue)}` : ''}</div>`;
+}
 function clearCart(keepCustomer) {
-  state.lines = []; state.disc = ''; state.ref = uuid(); lastId = null;
+  state.lines = []; state.disc = ''; state.ref = uuid(); lastId = null; state.exchange = null;
   if (!keepCustomer) { state.phone = ''; state.name = ''; customer = null; $('cust-phone').value = ''; $('cust-name').value = ''; renderCustomer(); }
   $('disc').value = '';
   renderCart();
@@ -900,15 +1004,23 @@ document.querySelectorAll('.m-back').forEach(m => {
 /* ── পেমেন্ট ── */
 let payLines = [], payTotal = 0;
 function openPay() {
+  if (shiftGate()) { openShift(); return; }
   if (!state.lines.length) return;
-  payTotal = totals().total;
+  const tt = totals(), x = state.exchange;
+  payTotal = x ? Math.max(tt.net, 0) : tt.total;
+  $('m-pay').classList.toggle('x-back', !!x && tt.net <= 0);
+  $('pay-h').textContent = x ? `এক্সচেঞ্জ — #${x.number}` : 'পেমেন্ট';
+  $('x-refund-amt').textContent = fmt(Math.max(-tt.net, 0));
+  if (x) $('x-refund-method').value = x.method || 'cash';
   payLines = [{ method: 'cash', amount: '', ref: '' }];
   $('allow-due').checked = false; $('due-box').classList.remove('show');
   $('due-phone').value = $('cust-phone').value; $('due-name').value = $('cust-name').value;
   $('pay-total').textContent = fmt(payTotal);
   const t = totals();
-  $('pay-items').textContent = `${toBn(state.lines.length)} রকম, ${toBn(t.qty)}টা` + (t.disc ? ` · ছাড় ${fmt(t.disc)}` : '');
+  $('pay-items').textContent = x ? `নতুন বিল ${fmt(t.total)} − ক্রেডিট ${fmt(t.credit)}`
+    : `${toBn(state.lines.length)} রকম, ${toBn(t.qty)}টা` + (t.disc ? ` · ছাড় ${fmt(t.disc)}` : '');
   $('pay-error').classList.remove('show');
+  $('pay-total-label').textContent = x ? 'বদলের পর দিতে হবে' : 'মোট বিল';
   setMethod('cash'); openModal('m-pay');
   setTimeout(() => { const a = document.querySelector('#pay-lines .amount'); if (a) { a.focus(); a.select(); } }, 60);
 }
@@ -961,6 +1073,9 @@ function updatePayResult() {
   if (r.due <= 0 && !emptyAmount) { $('allow-due').checked = false; $('due-box').classList.remove('show'); }
   $('due-hint').textContent = $('allow-due').checked && emptyAmount
     ? `পুরো ${fmt(payTotal)} বাকি — কিছু টাকা দিলে উপরে লিখুন` : '';
+  if ($('m-pay').classList.contains('x-back')) {
+    $('btn-confirm').disabled = false; $('btn-confirm').innerHTML = 'বদল সম্পন্ন <span class="kbd">Enter</span>'; return;
+  }
   const ok = r.due <= 0 || $('allow-due').checked;
   $('btn-confirm').disabled = !ok || r.nonCash > payTotal;
   $('btn-confirm').innerHTML = r.due > 0 && ok ? `বাকিতে বিক্রি (${fmt(r.due)} বাকি) <span class="kbd">Enter</span>` : 'বিক্রি সম্পন্ন <span class="kbd">Enter</span>';
@@ -1020,6 +1135,7 @@ async function confirmSale() {
     payments, allow_due: allowDue, customer: { phone: bnDigits(phone), name },
   };
   const payErr = (msg) => { beep(false); $('pay-error').textContent = msg; $('pay-error').classList.add('show'); updatePayResult(); };
+  if (state.exchange) { confirmExchange(payload, payErr); return; }
   busy = true; $('btn-confirm').disabled = true; $('btn-confirm').innerHTML = '<span class="spinner-border spinner-border-sm"></span> জমা হচ্ছে...';
   // নেট নেই জানা থাকলে অপেক্ষা না করে সরাসরি ডিভাইসে
   let res = net === 'offline' || navigator.onLine === false ? { kind: 'offline' } : await send(CFG.urls.checkout, payload, 12000);
@@ -1037,6 +1153,35 @@ async function confirmSale() {
   if (!item) { payErr('নেট নেই, আর এই ডিভাইসে বিক্রি জমা রাখা যাচ্ছে না (প্রাইভেট মোড বা জায়গা নেই)। নেট চালু করে আবার চেষ্টা করুন।'); return; }
   setNet(res.kind === 'login' ? 'login' : 'offline');
   finishSale(null, item, CFG.autoPrint);
+}
+// এক্সচেঞ্জ: নেট লাগে (আগের বিল সার্ভারে) — অফলাইনে জমা রাখা হয় না
+async function confirmExchange(payload, payErr) {
+  const x = state.exchange, back = $('m-pay').classList.contains('x-back');
+  if (back) { payload.payments = []; payload.allow_due = false; }
+  if (net === 'offline' || navigator.onLine === false) { payErr('এক্সচেঞ্জে নেট লাগে। নেট চালু করে আবার চাপুন।'); return; }
+  busy = true; $('btn-confirm').disabled = true; $('btn-confirm').innerHTML = '<span class="spinner-border spinner-border-sm"></span> জমা হচ্ছে...';
+  const res = await send(CFG.urls.exchangeBase.replace('{id}', x.sale_id), {
+    return_items: x.items.map(i => ({ item_id: i.item_id, qty: i.qty })), reason: x.reason || '',
+    refund_method: back ? $('x-refund-method').value : (x.method || 'cash'), sale: payload,
+  }, 15000);
+  busy = false;
+  if (res.kind === 'ok') {
+    setNet('online');
+    (res.data.restocked || []).forEach(r => { const p = PRODUCTS.get(r.id); if (p) p.stock = q3(p.stock + r.qty); });
+    const refunded = cents(res.data.refunded), method = back ? $('x-refund-method').value : 'cash';
+    finishSale(res.data.sale, null, res.data.auto_print);
+    $('ok-title').textContent = 'বদল সম্পন্ন';
+    $('ok-num').textContent = `#${res.data.sale.number} · আগের বিল #${res.data.old_sale}`;
+    if (refunded > 0) {
+      $('ok-change').style.display = ''; $('ok-change-amt').textContent = fmt(refunded + cents(res.data.sale.change));
+      $('ok-change').querySelector('small').textContent = method === 'cash' ? 'কাস্টমারকে ফেরত দিন' : `কাস্টমারকে ${METHOD_LABEL[method]}-এ ফেরত দিন`;
+    }
+    return;
+  }
+  if (res.kind === 'error') { setNet('online'); payErr(res.error); return; }
+  if (res.kind === 'locked') { setNet('locked'); payErr(NEED_NET.locked); return; }
+  if (res.kind !== 'server') setNet(res.kind);
+  payErr(NEED_NET[res.kind] || NEED_NET.offline);
 }
 // বিক্রি শেষ (সার্ভারে বা ডিভাইসে): স্টক কমানো, বিল খালি, "সম্পন্ন" দেখানো, দরকারে রসিদ
 function finishSale(sale, item, autoPrint) {
@@ -1056,6 +1201,7 @@ function finishSale(sale, item, autoPrint) {
   $('ok-total').textContent = fmt(total);
   $('ok-change').style.display = change > 0 ? '' : 'none';
   $('ok-change-amt').textContent = fmt(change);
+  $('ok-change').querySelector('small').textContent = 'কাস্টমারকে ফেরত দিন';
   $('ok-due').textContent = due > 0 ? `বাকি রইল ${fmt(due)}` : '';
   openModal('m-ok'); beep(true);
   if (autoPrint) printReceipt();
@@ -1078,6 +1224,7 @@ function heldList() { return store.get(KEY_HELD, []); }
 function renderHeldCount() { const n = heldList().length; $('held-count').textContent = toBn(n); $('held-count').classList.toggle('zero', !n); }
 function hold() {
   if (!state.lines.length) return;
+  if (state.exchange) { toast('এক্সচেঞ্জের বিল হোল্ড রাখা যায় না — শেষ করুন বা বাতিল করুন', 'warn'); return; }
   const list = heldList();
   list.unshift({ at: Date.now(), state: JSON.parse(JSON.stringify(state)), total: totals().total });
   store.set(KEY_HELD, list.slice(0, 30));
@@ -1131,12 +1278,12 @@ async function loadSales(q = '') {
   }
   $('sales-list').innerHTML = data.sales.length ? data.sales.map(s => `
     <div class="list-row"><div>
-      <div class="t">#${esc(s.number)} · ${fmt(cents(s.total))}${s.returned ? '<span class="tag ret">ফেরত</span>' : ''}${s.partly_returned ? '<span class="tag part">আংশিক ফেরত</span>' : ''}${!s.returned && s.due > 0 ? `<span class="tag due">বাকি ${fmt(cents(s.due))}</span>` : ''}</div>
+      <div class="t">#${esc(s.number)} · ${fmt(cents(s.total))}${s.returned ? '<span class="tag ret">ফেরত</span>' : ''}${s.exchanged ? '<span class="tag xch">বদল হয়েছে</span>' : (s.partly_returned ? '<span class="tag part">আংশিক ফেরত</span>' : '')}${s.exchange_bill ? '<span class="tag xch">বদলের বিল</span>' : ''}${!s.returned && s.due > 0 ? `<span class="tag due">বাকি ${fmt(cents(s.due))}</span>` : ''}</div>
       <div class="s">${esc(s.time)} · ${esc(s.customer || 'ওয়াক-ইন')}${s.phone ? ' · ' + esc(s.phone) : ''}${s.cashier ? ' · বিক্রেতা ' + esc(s.cashier) : ''}</div>
     </div><div class="acts">
       <button class="sm-btn" type="button" data-print="${esc(s.receipt_url)}"><i class="bi bi-printer"></i></button>
       <a class="sm-btn" href="${esc(s.receipt_url)}" target="_blank" rel="noopener">রসিদ</a>
-      ${data.can_return && !s.returned ? `<button class="sm-btn red" type="button" data-return="${s.id}" data-label="#${esc(s.number)} · ${fmt(cents(s.total))}">ফেরত</button>` : ''}
+      ${data.can_return && !s.returned ? `<button class="sm-btn red" type="button" data-return="${s.id}" data-label="#${esc(s.number)} · ${fmt(cents(s.total))}">ফেরত/বদল</button>` : ''}
     </div></div>`).join('') : (q || queue().length ? '' : `<div class="c-empty"><i class="bi bi-receipt"></i><b>আজ এখনো কোনো বিক্রি নেই</b></div>`)
     + (q && !data.sales.length ? '<div class="c-empty"><i class="bi bi-receipt"></i><b>কিছু পাওয়া যায়নি</b></div>' : '');
   if (!q) $('sales-list').innerHTML = pendingRows() + $('sales-list').innerHTML;
@@ -1155,7 +1302,7 @@ async function openReturn(id) {
   const data = await api(CFG.urls.saleBase.replace('{id}', id));
   if (!data.success) { toast(data.error || 'বিক্রিটা খোলা যায়নি', 'bad'); return; }
   ret = { sale: data.sale, items: data.items.map(i => ({ ...i, back: 0 })) };
-  $('ret-h').textContent = `ফেরত নিন — #${data.sale.number}`;
+  $('ret-h').textContent = `ফেরত বা বদল — #${data.sale.number}`;
   $('ret-method').value = data.refund_method || 'cash';
   $('ret-reason').value = ''; $('ret-error').classList.remove('show');
   renderReturn(); openModal('m-return');
@@ -1179,6 +1326,7 @@ function renderReturn() {
   $('ret-due').parentElement.style.opacity = c.fromDue ? 1 : .45;
   $('ret-method').disabled = !c.refund;
   $('btn-ret-ok').disabled = !c.any;
+  $('btn-ret-x').disabled = !c.any;
   $('btn-ret-ok').textContent = !c.any ? 'ফেরত নিন' : (c.refund ? `ফেরত নিন · ${fmt(c.refund)} দিন` : 'ফেরত নিন');
 }
 $('ret-items').addEventListener('click', e => {
@@ -1206,6 +1354,29 @@ $('btn-ret-ok').addEventListener('click', async () => {
   toast(data.refunded ? `ফেরত নেওয়া হলো — কাস্টমারকে দিন ${fmt(cents(data.refunded))}` : 'ফেরত নেওয়া হলো' + (data.value ? ` — বিল কমল ${fmt(cents(data.value))}` : ''));
   if (data.full) { CFG.todayCount = Math.max(CFG.todayCount - 1, 0); $('today-count').textContent = toBn(CFG.todayCount); }
   loadSales($('sales-q').value.trim());
+});
+// বদলে দিন: যা ফেরত আসছে সেটা বিলের মাথায় বসে, তারপর নতুন প্রোডাক্ট স্ক্যান → পেমেন্টে শুধু পার্থক্য
+$('btn-ret-x').addEventListener('click', () => {
+  if (!ret) return;
+  const c = returnCalc();
+  if (!c.any) return;
+  if (state.exchange) { toast('আগের এক্সচেঞ্জটা আগে শেষ করুন বা বাতিল করুন', 'warn'); return; }
+  state.exchange = {
+    sale_id: ret.sale.id, number: ret.sale.number, credit: c.refund, value: c.value, fromDue: c.fromDue,
+    method: $('ret-method').value, reason: $('ret-reason').value,
+    items: ret.items.filter(i => i.back > 0).map(i => ({ item_id: i.item_id, qty: i.back, name: i.name })),
+  };
+  if (!state.lines.length) state.ref = uuid();
+  if (ret.sale.phone && !$('cust-phone').value.trim()) {
+    $('cust-phone').value = ret.sale.phone; $('cust-name').value = ret.sale.customer || '';
+    state.phone = ret.sale.phone; state.name = ret.sale.customer || ''; lookupCustomer();
+  }
+  closeModal('m-return'); closeModal('m-sales'); renderCart(); openCartOnPhone();
+  toast('এবার বদলে যা নেবেন সেটা স্ক্যান করুন'); $('q').focus();
+});
+$('x-bar').addEventListener('click', e => {
+  if (!e.target.closest('#x-cancel')) return;
+  state.exchange = null; renderCart(); toast('এক্সচেঞ্জ বাতিল — কিছু ফেরত নেওয়া হয়নি');
 });
 $('day-close-link').addEventListener('click', e => {
   e.preventDefault();
@@ -1278,6 +1449,10 @@ document.addEventListener('keydown', e => {
       if (modal.id === 'm-ok') { e.preventDefault(); $('btn-next').click(); }
       else if (modal.id === 'm-pay' && e.target.tagName !== 'SELECT') { e.preventDefault(); confirmSale(); }
       else if (modal.id === 'm-due' && e.target.tagName !== 'SELECT') { e.preventDefault(); $('btn-due-ok').click(); }
+      else if (modal.id === 'm-shift' && e.target.tagName !== 'SELECT') {
+        const go = $('sh-start') || (e.target.id === 'sh-ma' || e.target.id === 'sh-mr' ? $('sh-move-add') : null);
+        if (go) { e.preventDefault(); go.click(); }
+      }
     } else if (modal.id === 'm-ok' && (e.key === 'p' || e.key === 'P')) { e.preventDefault(); printReceipt(); }
     return;
   }
@@ -1365,6 +1540,7 @@ $('btn-clear').addEventListener('click', () => { if (confirm('পুরো ব�
 $('btn-held').addEventListener('click', openHeld);
 $('btn-sales').addEventListener('click', openSales);
 $('btn-help').addEventListener('click', () => openModal('m-help'));
+$('btn-shift').addEventListener('click', () => openShift());
 $('btn-focus').addEventListener('click', () => {
   const on = !document.body.classList.contains('pos-focus');
   document.body.classList.toggle('pos-focus', on);
@@ -1475,6 +1651,7 @@ function setNet(next) {
   const was = net;
   if (was === next) { renderNet(); return; }
   net = next; renderNet();
+  if (CFG.shiftRequired && !CFG.shift) renderCart();        // শিফটের বাধা শুধু নেট থাকলে
   if (next === 'offline' && was === 'online') toast('নেট নেই — বিক্রি চলবে, নেট এলে নিজে থেকে জমা হবে', 'warn');
   if (next === 'online') { if (was === 'offline') toast('নেট ফিরেছে'); setTimeout(syncQueue, 300); }
 }
@@ -1567,6 +1744,7 @@ async function refreshCatalog() {
   PRODUCTS.forEach((p, id) => { const f = fresh.get(id); if (f) { p.stock = f.stock; p.price = f.price; } });
   r.data.products.forEach(p => { if (!PRODUCTS.has(p.id)) { CFG.products.push(p); register(p); } });
   CFG.generatedAt = r.data.generatedAt; CFG.dueCustomers = r.data.dueCustomers || CFG.dueCustomers;
+  if ('shift' in r.data) { CFG.shift = r.data.shift; renderShiftButton(); }
   queue().forEach(x => subtractLines(x.payload.items));     // এখনো না-পাঠানোগুলো সার্ভারের স্টকে নেই
   renderGrid(); renderCart();
   if (window.spApp) spApp.post({ type: 'cache', urls: [], page: true });      // নেট ছাড়া খোলার কপিটাও নতুন হোক
@@ -1686,11 +1864,161 @@ if (window.spApp && 'serviceWorker' in navigator) {
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 // অ্যাপ হিসেবে বসানো: টুলবারের "অ্যাপ বসান" (partials/app_install.html, base.html-এ)
 
+/* ── ক্যাশিয়ারের শিফট (store/pos_shift.py) ──
+   শুরু: ড্রয়ারে কত খুচরা। মাঝে: ড্রয়ারে টাকা রাখা/নেওয়া। শেষ: নোট গুনে লেখা → থাকার কথা কত, কম/বেশি।
+   স্টাফ গোনার আগে "থাকার কথা" দেখেন না (মালিক দেখেন)। দোকানে বাধ্যতামূলক হলে শিফট ছাড়া পেমেন্ট হয় না
+   (নেট না থাকলে বিক্রি আটকায় না)। */
+const NOTES = [1000, 500, 200, 100, 50, 20, 10, 5, 2, 1];
+let shView = 'main', shCount = {}, shBusy = false;
+function shiftGate() { return !!CFG.shiftRequired && !CFG.shift && net === 'online'; }
+function since(ms) {
+  const m = Math.max(Math.floor((Date.now() - ms) / 60000), 0), h = Math.floor(m / 60);
+  return h ? `${toBn(h)} ঘণ্টা ${toBn(m % 60)} মিনিট` : `${toBn(m)} মিনিট`;
+}
+function renderShiftButton() {
+  const sh = CFG.shift, b = $('btn-shift');
+  b.classList.toggle('on', !!sh); b.classList.toggle('need', !sh && !!CFG.shiftRequired);
+  $('shift-label').textContent = sh ? `শিফট · ${sh.opened_at}` : (CFG.shiftRequired ? 'শিফট শুরু করুন' : 'শিফট');
+  $('c-cashier').textContent = CFG.user && CFG.user.name ? `· ${CFG.user.name}` : '';
+  renderCart();
+}
+function openShift(view) {
+  shView = view || (CFG.shift ? 'main' : 'start');
+  renderShift(); openModal('m-shift');
+  setTimeout(() => { const i = document.querySelector('#sh-body input'); if (i) i.focus(); }, 60);
+}
+function shErr(msg) { const e = $('sh-error'); if (e) { e.textContent = msg; e.classList.add('show'); } beep(false); }
+function renderShift(result) {
+  const sh = CFG.shift, body = $('sh-body'), foot = $('sh-foot');
+  if (shView === 'start') {
+    $('sh-h').textContent = 'শিফট শুরু';
+    body.innerHTML = `${CFG.shiftRequired ? '<div class="off-state off"><i class="bi bi-info-circle"></i><div>এই দোকানে বিক্রির আগে শিফট শুরু করতে হয়।</div></div>' : ''}
+      <label class="sh-sec" for="sh-open">ড্রয়ারে এখন কত টাকা আছে (খুচরা)?</label>
+      <input class="sh-input" id="sh-open" type="number" min="0" step="any" inputmode="decimal" placeholder="যেমন ৫০০">
+      <div class="sh-hint">গুনে লিখুন। শিফট শেষে এই টাকা + নগদ বিক্রি − ফেরত মিলিয়ে দেখা হবে ড্রয়ারে কত থাকার কথা।</div>
+      <input class="c-input" id="sh-open-note" type="text" maxlength="200" placeholder="নোট (ঐচ্ছিক)">
+      <div class="m-error" id="sh-error" role="alert"></div>`;
+    foot.innerHTML = `<button class="btn-soft" data-close type="button" style="flex:1;">পরে</button><button class="btn-pay" id="sh-start" type="button" style="flex:2;">শিফট শুরু করুন</button>`;
+    return;
+  }
+  if (shView === 'close') {
+    $('sh-h').textContent = 'শিফট শেষ — ক্যাশ গুনুন';
+    const total = NOTES.reduce((s, n) => s + n * (Number(shCount[n]) || 0), 0);
+    body.innerHTML = `<div class="sh-hint" style="margin-top:0;">ড্রয়ারের নোট গুনে কোনটা কয়টা লিখুন, বা নিচে সরাসরি মোট লিখুন।${sh.blind ? ' গুনে জমা দেওয়ার পর দেখাবে মিলল কিনা।' : ''}</div>
+      <div class="sh-notes">${NOTES.map(n => `<label class="sh-note"><span>৳${toBn(n)}</span><input type="number" min="0" step="1" inputmode="numeric" data-note="${n}" value="${shCount[n] || ''}" aria-label="৳${n}-এর নোট কয়টা"><span>${shCount[n] ? fmt(n * shCount[n] * 100) : ''}</span></label>`).join('')}</div>
+      <div class="sh-count-total"><span>গুনে পাওয়া গেল</span><b id="sh-count-total">${fmt(total * 100)}</b></div>
+      <label class="sh-sec" for="sh-counted">নোট না গুনে শুধু মোট লিখতে চাইলে</label>
+      <input class="c-input" id="sh-counted" type="number" min="0" step="any" inputmode="decimal" placeholder="মোট টাকা">
+      <input class="c-input mt-2" id="sh-close-note" type="text" maxlength="300" placeholder="নোট (ঐচ্ছিক), যেমন: ৫০ টাকা মালিক নিয়েছেন">
+      ${queue().length ? `<div class="off-state off mt-2"><i class="bi bi-cloud-arrow-up"></i><div>${toBn(queue().length)}টা অফলাইন বিক্রি এখনো জমা হয়নি — আগে নেট চালু করে "এখন পাঠান" চাপুন, নাহলে হিসাব মিলবে না।</div></div>` : ''}
+      <div class="m-error" id="sh-error" role="alert"></div>`;
+    foot.innerHTML = `<button class="btn-soft" id="sh-back" type="button" style="flex:1;">ফিরে যান</button><button class="btn-pay" id="sh-close" type="button" style="flex:2;background:var(--p-ink);box-shadow:none;">শিফট শেষ করুন</button>`;
+    return;
+  }
+  if (shView === 'done' && result) {
+    $('sh-h').textContent = 'শিফট শেষ হলো';
+    const d = cents(result.difference), cls = d === 0 ? 'ok' : (d < 0 ? 'short' : 'over');
+    body.innerHTML = `<div class="sh-result"><div class="sh-sec" style="margin:0;">${d === 0 ? 'ক্যাশ মিলে গেছে' : (d < 0 ? 'ড্রয়ারে কম আছে' : 'ড্রয়ারে বেশি আছে')}</div>
+        <div class="diff ${cls}">${d === 0 ? '<i class="bi bi-check-circle-fill"></i> ঠিক আছে' : (d < 0 ? '−' : '+') + fmt(Math.abs(d))}</div></div>
+      <div class="sh-grid"><div class="pr"><small>থাকার কথা</small><b>${fmt(cents(result.expected_cash))}</b></div>
+        <div class="pr"><small>গোনা হলো</small><b>${fmt(cents(result.counted_cash))}</b></div>
+        <div class="pr"><small>বিল</small><b>${toBn(result.bills)}টা</b></div></div>
+      <div class="sh-row"><span>শিফট</span><b>${esc(result.opened_at)} – ${esc(result.closed_at)}</b></div>
+      <div class="sh-row"><span>বিক্রি</span><b>${fmt(cents(result.sales_total))}</b></div>`;
+    foot.innerHTML = `<button class="btn-soft" id="sh-print" type="button" style="flex:1;" data-url="${esc(result.report_url)}"><span><i class="bi bi-printer me-1"></i>রিপোর্ট প্রিন্ট</span></button><button class="btn-pay" id="sh-new" type="button" style="flex:1.4;">নতুন শিফট শুরু</button>`;
+    return;
+  }
+  // চলমান শিফট
+  $('sh-h').textContent = 'চলমান শিফট';
+  const moves = (sh.moves || []).map(m => `<div class="sh-row"><span>${esc(m.time)} · ${esc(m.reason || (m.kind === 'in' ? 'ড্রয়ারে রাখা' : 'ড্রয়ার থেকে নেওয়া'))}</span><b class="${m.kind === 'in' ? 'in' : 'out'}">${m.kind === 'in' ? '+' : '−'}${fmt(cents(m.amount))}</b></div>`).join('');
+  const methods = (sh.methods || []).map(m => `<div class="sh-row"><span>${esc(m.label)}</span><b>${fmt(cents(m.net))}</b></div>`).join('');
+  body.innerHTML = `<div class="sh-big"><div><small>শুরু ${esc(sh.opened_at)} · ${since(sh.opened_ms)} চলছে</small><span style="font-weight:700;">${esc(CFG.user.name || '')}</span></div>
+      <div style="text-align:right;"><small>${sh.blind ? 'এই শিফটে বিক্রি' : 'ড্রয়ারে থাকার কথা'}</small><b>${fmt(cents(sh.blind ? sh.sales_total : sh.expected_cash))}</b></div></div>
+    <div class="sh-grid"><div class="pr"><small>শুরুর টাকা</small><b>${fmt(cents(sh.opening_cash))}</b></div>
+      <div class="pr"><small>বিল</small><b>${toBn(sh.bills)}টা</b></div>
+      <div class="pr"><small>বিক্রি</small><b>${fmt(cents(sh.sales_total))}</b></div></div>
+    ${methods ? `<div class="sh-sec">টাকা এসেছে (ফেরত দেওয়া বাদে)</div>${methods}` : ''}
+    <div class="sh-sec">ড্রয়ারে রাখা / নেওয়া</div>${moves || '<div class="sh-hint" style="margin:0;">এখনো কিছু নেই</div>'}
+    <div class="sh-move"><select id="sh-mk" aria-label="রাখা না নেওয়া"><option value="out">ড্রয়ার থেকে নেওয়া</option><option value="in">ড্রয়ারে রাখা</option></select>
+      <input id="sh-ma" type="number" min="0" step="any" inputmode="decimal" placeholder="টাকা" aria-label="টাকা">
+      <input class="reason" id="sh-mr" type="text" maxlength="200" placeholder="কেন? যেমন: চা-নাস্তা, খুচরা আনা" aria-label="কারণ"></div>
+    <button type="button" class="link-btn" id="sh-move-add"><i class="bi bi-plus-circle me-1"></i>যোগ করুন</button>
+    <div class="m-error" id="sh-error" role="alert"></div>
+    <div class="sh-links"><a href="${esc(sh.report_url)}" target="_blank" rel="noopener"><i class="bi bi-file-earmark-text"></i> শিফটের রিপোর্ট</a><a href="${esc(CFG.urls.shifts)}" target="_blank" rel="noopener"><i class="bi bi-list-ul"></i> সব শিফট</a></div>`;
+  foot.innerHTML = `<button class="btn-soft" data-close type="button" style="flex:1;">বন্ধ</button><button class="btn-pay" id="sh-end" type="button" style="flex:2;background:var(--p-ink);box-shadow:none;"><i class="bi bi-cash-coin"></i> শিফট শেষ — ক্যাশ গুনুন</button>`;
+}
+$('sh-body').addEventListener('input', e => {
+  const n = e.target.dataset.note; if (!n) return;
+  shCount[n] = Math.max(Math.floor(Number(bnDigits(e.target.value)) || 0), 0);
+  e.target.parentElement.lastElementChild.textContent = shCount[n] ? fmt(n * shCount[n] * 100) : '';
+  $('sh-count-total').textContent = fmt(NOTES.reduce((s, k) => s + k * (Number(shCount[k]) || 0), 0) * 100);
+});
+async function shiftCall(url, body) {
+  if (shBusy) return null;
+  shBusy = true;
+  const data = await api(url, body);
+  shBusy = false;
+  if (!data.success) { shErr(data.error || 'হয়নি, আবার চেষ্টা করুন'); return null; }
+  return data;
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('#sh-start, #sh-end, #sh-back, #sh-close, #sh-new, #sh-print, #sh-move-add');
+  if (!t || !$('m-shift').contains(t)) return;
+  if (t.id === 'sh-start') {
+    const v = $('sh-open').value;
+    if (v === '') { shErr('ড্রয়ারে কত টাকা আছে লিখুন (না থাকলে ০)।'); $('sh-open').focus(); return; }
+    const data = await shiftCall(CFG.urls.shiftOpen, { opening_cash: Number(bnDigits(v)) || 0, note: $('sh-open-note').value });
+    if (!data) return;
+    CFG.shift = data.shift; renderShiftButton(); closeModal('m-shift'); toast('শিফট শুরু হলো'); beep(true); $('q').focus();
+  } else if (t.id === 'sh-end') { shCount = {}; shView = 'close'; renderShift(); }
+  else if (t.id === 'sh-back') { shView = 'main'; renderShift(); }
+  else if (t.id === 'sh-new') { shView = 'start'; renderShift(); setTimeout(() => $('sh-open').focus(), 50); }
+  else if (t.id === 'sh-print') { printReceipt(t.dataset.url); }
+  else if (t.id === 'sh-move-add') {
+    const data = await shiftCall(CFG.urls.shiftMove, { kind: $('sh-mk').value, amount: Number(bnDigits($('sh-ma').value)) || 0, reason: $('sh-mr').value });
+    if (!data) return;
+    CFG.shift = data.shift; renderShift(); toast('লেখা হলো');
+  } else if (t.id === 'sh-close') {
+    if (queue().length && !confirm('অফলাইনের বিক্রি এখনো জমা হয়নি — তবুও শিফট শেষ করবেন?')) return;
+    const typed = $('sh-counted').value.trim();
+    const counted = NOTES.some(n => shCount[n]) || typed !== '';
+    if (!counted) { shErr('নোট গুনে লিখুন, বা মোট টাকা লিখুন।'); return; }
+    const data = await shiftCall(CFG.urls.shiftClose, { shift_id: CFG.shift.id, counted_cash: typed === '' ? null : Number(bnDigits(typed)) || 0,
+                                                         count: shCount, note: $('sh-close-note').value });
+    if (!data) return;
+    CFG.shift = null; renderShiftButton(); shView = 'done'; renderShift(data.shift); beep(true);
+  }
+});
+
+/* ── POS-এর জায়গা: সাইডবার ছোট, পাতার বাকি উচ্চতা পুরোটা (ওপরে নোটিশ থাকলেও পেমেন্ট বোতাম কাটে না) ── */
+const KEY_SB = 'sp_pos_sidebar';
+(function compactSidebar() {
+  const sb = document.getElementById('sidebar');
+  if (!sb || window.innerWidth < 992) return;
+  if (store.get(KEY_SB, '') !== 'open' && window.innerWidth < 1700) sb.classList.add('collapsed');
+  // POS-এ সাইডবার খোলা/বন্ধ আলাদা মনে রাখা (অন্য পাতার পছন্দ বদলায় না)
+  const before = localStorage.getItem('sohojsell_sidebar');
+  document.querySelectorAll('[onclick*="toggleDesktopSidebar"]').forEach(btn => btn.addEventListener('click', () => {
+    setTimeout(() => { store.set(KEY_SB, sb.classList.contains('collapsed') ? 'closed' : 'open');
+      try { if (before === null) localStorage.removeItem('sohojsell_sidebar'); else localStorage.setItem('sohojsell_sidebar', before); } catch (e) { /* */ }
+      fitHeight(); }, 0);
+  }));
+})();
+function fitHeight() {
+  const app = $('pos-app');
+  if (window.innerWidth < 992 || document.body.classList.contains('pos-focus')) { app.style.removeProperty('--pos-h'); return; }
+  const top = app.getBoundingClientRect().top + window.scrollY;
+  app.style.setProperty('--pos-h', Math.max(window.innerHeight - top - 10, 520) + 'px');
+}
+window.addEventListener('resize', fitHeight);
+fitHeight(); setTimeout(fitHeight, 400);
+
 /* ── শুরু ── */
 adjustStock();
 $('cust-phone').value = state.phone; $('cust-name').value = state.name; $('disc').value = state.disc;
 $('today-count').textContent = toBn(CFG.todayCount);
-syncDiscType(); renderGrid(); renderCart(); renderHeldCount(); renderNet();
+syncDiscType(); renderGrid(); renderShiftButton(); renderHeldCount(); renderNet();
+if (shiftGate()) setTimeout(() => openShift('start'), 300);
 if (state.phone) lookupCustomer();
 if (window.innerWidth >= 992) $('q').focus();
 if (queue().length) setTimeout(() => { if (net === 'online') syncQueue(); else checkNet(); }, 800);

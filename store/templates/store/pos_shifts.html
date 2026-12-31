@@ -1,0 +1,71 @@
+{% extends 'store/base.html' %}
+{% load bangla %}
+{% block title %}ক্যাশিয়ারের শিফট — {{ shop.name }}{% endblock %}
+{% block page_title %}ক্যাশিয়ারের শিফট{% endblock %}
+
+{% block content %}
+{% include 'store/partials/ledger_styles.html' %}
+<style>
+  .sh-diff { font-weight: 800; white-space: nowrap; }
+  .sh-diff.short { color: #B91C1C; } .sh-diff.over { color: #B45309; } .sh-diff.ok { color: #047857; }
+  .sh-filter { display: flex; gap: 6px; align-items: center; }
+  .sh-filter input { min-height: 40px; }
+</style>
+<div class="lg">
+  <section class="lg-hero">
+    <div class="lg-hero-top">
+      <div>
+        <div class="lg-kicker"><i class="bi bi-clock-history"></i> POS</div>
+        <h1>ক্যাশিয়ারের শিফট</h1>
+        <p>কে কখন শিফট শুরু করলেন, ড্রয়ারে কত থাকার কথা ছিল, গুনে কত পাওয়া গেল — কম/বেশি এক নজরে</p>
+      </div>
+      <div class="lg-actions">
+        <a class="lg-btn white" href="{% url 'pos' %}"><i class="bi bi-display"></i> POS খুলুন</a>
+        <a class="lg-btn ghost" href="{% url 'pos_day_close' %}"><i class="bi bi-receipt"></i> দিনশেষের হিসাব</a>
+      </div>
+    </div>
+    <div class="lg-stats">
+      <div class="lg-stat"><small>এখন চলছে</small><b class="num">{{ open_count|bn }}টা</b><em>{% if required %}শিফট বাধ্যতামূলক{% else %}শিফট ঐচ্ছিক{% endif %}</em></div>
+      <div class="lg-stat warn"><small>ড্রয়ারে কম (তালিকায়)</small><b class="num">{{ short_total|taka }}</b></div>
+      <div class="lg-stat"><small>ড্রয়ারে বেশি (তালিকায়)</small><b class="num">{{ over_total|taka }}</b></div>
+    </div>
+  </section>
+
+  <section class="lg-card">
+    <div class="lg-head">
+      <div><h2><i class="bi bi-list-ul"></i> {% if day %}{{ day|date:"d M Y" }}-এর শিফট{% else %}সাম্প্রতিক শিফট{% endif %}</h2><p>{% if is_owner %}সব ক্যাশিয়ারের{% else %}আপনার{% endif %} শিফট, নতুনটা উপরে</p></div>
+      <form class="sh-filter" method="get">
+        <input class="lg-input" type="date" name="date" value="{% if day %}{{ day|date:'Y-m-d' }}{% endif %}" aria-label="তারিখ">
+        <button class="lg-btn dark sm" type="submit">দেখুন</button>
+        {% if day %}<a class="lg-btn line sm" href="{% url 'pos_shifts' %}">সব</a>{% endif %}
+      </form>
+    </div>
+    {% if shifts %}
+    <div class="lg-table-wrap">
+      <table class="lg-table stack">
+        <thead><tr><th>ক্যাশিয়ার</th><th>সময়</th><th class="r">শুরুর টাকা</th><th class="r">থাকার কথা</th><th class="r">গোনা</th><th class="r">কম/বেশি</th><th></th></tr></thead>
+        <tbody>
+        {% for s in shifts %}
+        <tr>
+          <td><a class="row-link" href="{% url 'pos_shift_report' s.id %}">{{ s.cashier.name|default:s.cashier.phone_number|default:"—" }}</a><small>#{{ s.id|bn }}</small></td>
+          <td>{{ s.opened_at|date:"d M, h:i A" }}<small>{% if s.closed_at %}শেষ {{ s.closed_at|date:"h:i A" }}{% else %}<span class="lg-chip ok">চলছে</span>{% endif %}</small></td>
+          <td class="r">{{ s.opening_cash|taka }}</td>
+          <td class="r">{% if s.closed_at %}{{ s.expected_cash|taka }}{% elif is_owner %}{{ s.live.expected_cash|taka }}<small>এখন পর্যন্ত</small>{% else %}—{% endif %}</td>
+          <td class="r">{% if s.closed_at %}{{ s.counted_cash|taka }}{% else %}—{% endif %}</td>
+          <td class="r">{% if s.closed_at %}
+            {% if s.difference == 0 %}<span class="sh-diff ok"><i class="bi bi-check-circle-fill"></i> মিলেছে</span>
+            {% elif s.difference < 0 %}<span class="sh-diff short">কম {{ s.difference|taka|cut:"−" }}</span>
+            {% else %}<span class="sh-diff over">বেশি {{ s.difference|taka }}</span>{% endif %}
+          {% else %}—{% endif %}</td>
+          <td class="r"><a class="lg-btn line sm" href="{% url 'pos_shift_report' s.id %}"><i class="bi bi-file-earmark-text"></i> রিপোর্ট</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="lg-empty"><i class="bi bi-clock-history"></i><b>এখনো কোনো শিফট নেই</b>POS-এর ওপরে "শিফট" বোতাম চেপে ড্রয়ারের টাকা লিখে শিফট শুরু করুন।{% if is_owner and not required %} সেটিংস → POS থেকে শিফট বাধ্যতামূলকও করা যায়।{% endif %}</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
