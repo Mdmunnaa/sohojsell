@@ -4,14 +4,13 @@
 {% block extra_css %}
 .mail-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 @media (max-width: 1100px) { .mail-grid { grid-template-columns: minmax(0, 1fr); } }
-.aud { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.aud { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.aud label { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 8px; row-gap: 1px; align-items: center; padding: 8px 11px; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 600; }
 .aud label.wide { grid-column: 1 / -1; }
-@media (max-width: 640px) { .aud { grid-template-columns: minmax(0, 1fr); } }
-.aud label { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 11px; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 500; }
 .aud label:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
-.aud .n { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.aud .n { grid-column: 2; font-size: 12.5px; font-weight: 400; color: var(--muted); }
 .aud .n b { color: var(--ink); }
-.aud .sub { grid-column: 2 / -1; display: none; margin-top: 4px; }
+.aud .sub { grid-column: 2; display: none; margin-top: 6px; }
 .aud label:has(input:checked) .sub { display: block; }
 .aud .sub input, .aud .sub textarea { width: 100%; }
 .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
