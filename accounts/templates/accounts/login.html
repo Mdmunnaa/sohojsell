@@ -2,141 +2,76 @@
 {% load static %}
 {% block title %}লগইন | {{ site.name }}{% endblock %}
 {% block robots %}<meta name="robots" content="noindex, follow">{% endblock %}
-
-{% block extra_css %}
-<style>
-    .auth-wrap { padding: 48px 16px 8px; }
-    .login-card {
-        border: none;
-        border-radius: 20px;
-        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
-        overflow: hidden;
-        background: #fff;
-        max-width: 900px;
-        width: 100%;
-        margin: 0 auto;
-    }
-    .login-left {
-        background: linear-gradient(135deg, #0d6efd 0%, #0043a8 100%);
-        color: white;
-        padding: 50px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-    }
-    .login-right { padding: 50px; }
-    .form-control {
-        border-radius: 10px;
-        padding: 12px 15px;
-        border: 1px solid #dee2e6;
-        background-color: #f8f9fa;
-    }
-    .form-control:focus {
-        border-color: #0d6efd;
-        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.1);
-        background-color: #fff;
-    }
-    .btn-login {
-        border-radius: 10px;
-        padding: 12px;
-        font-weight: bold;
-        letter-spacing: 0.5px;
-    }
-    @media (max-width: 576px) { .login-right { padding: 32px 22px; } }
-</style>
-{% endblock %}
-
+{% block extra_css %}{% include 'accounts/_auth_card.html' %}{% endblock %}
 {% block messages %}{% endblock %}
 
 {% block content %}
 <div class="auth-wrap">
-    <div class="login-card row g-0">
+  <div class="auth-shell">
+    <aside class="auth-side" aria-label="{{ site.name }}">
+      <span class="logo-chip"><img src="{% static 'brand/sellpunch-logo.svg' %}" alt="{{ site.name }}"></span>
+      <h2>আপনার দোকানের সব কাজ এক জায়গায়</h2>
+      <ul class="auth-points">
+        <li><span class="ic"><i class="bi bi-bag-check-fill"></i></span><span><b>ওয়েবসাইটের নতুন অর্ডার</b><small>কে কী অর্ডার দিল, এক চাপে কুরিয়ারে বুক</small></span></li>
+        <li><span class="ic"><i class="bi bi-display"></i></span><span><b>দোকানের POS</b><small>বারকোড স্ক্যান করে বিল, দিনশেষে ক্যাশ মেলানো</small></span></li>
+        <li><span class="ic"><i class="bi bi-graph-up-arrow"></i></span><span><b>লাভ, স্টক আর বাকির হিসাব</b><small>আজ কত বিক্রি, কী শেষ হয়ে আসছে, কার কাছে কত পাওনা</small></span></li>
+      </ul>
+      {% include 'accounts/_auth_help.html' %}
+    </aside>
 
-        <div class="col-md-6 login-left d-none d-md-flex">
-            <img src="{% static 'brand/sellpunch-logo-white.svg' %}" alt="{{ site.name }}" style="height:44px;width:auto" class="mb-4">
-            <p class="lead fw-medium opacity-75 mb-4">আপনার ডিজিটাল ব্যবসার সবচেয়ে বিশ্বস্ত সঙ্গী।</p>
-            <ul class="list-unstyled opacity-75 mt-4">
-                <li class="mb-3"><i class="bi bi-check-circle-fill text-warning me-2"></i> অটোমেটিক ইনভয়েস জেনারেট</li>
-                <li class="mb-3"><i class="bi bi-check-circle-fill text-warning me-2"></i> কাস্টমারকে SMS এলার্ট</li>
-                <li class="mb-3"><i class="bi bi-check-circle-fill text-warning me-2"></i> স্মার্ট সেলস অ্যানালিটিক্স</li>
-            </ul>
+    <section class="auth-main">
+      <div class="auth-head">
+        <img class="mark" src="{% static 'brand/sellpunch-mark.svg' %}" alt="{{ site.name }}">
+        <h1>আবার স্বাগতম</h1>
+        <p>মোবাইল নম্বর আর পাসওয়ার্ড দিয়ে আপনার দোকানে ঢুকুন।</p>
+      </div>
+
+      {% for message in messages %}
+      <div class="auth-alert {{ message.tags|default:'info' }}" role="alert"><i class="bi bi-info-circle-fill"></i><span>{{ message }}</span></div>
+      {% endfor %}
+
+      <form method="POST" action="">
+        {% csrf_token %}
+        {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+        <div class="af">
+          <label for="login-phone">মোবাইল নম্বর</label>
+          <div class="af-box"><i class="bi bi-phone"></i>
+            <input type="tel" id="login-phone" name="username" value="{{ request.POST.username|default:'' }}" class="af-input" placeholder="01XXXXXXXXX" autocomplete="username" inputmode="tel" required autofocus>
+          </div>
         </div>
-
-        <div class="col-md-6 login-right">
-            <div class="text-center mb-4">
-                <img src="{% static 'brand/sellpunch-mark.svg' %}" alt="{{ site.name }}" style="height:44px;width:auto" class="mb-3">
-                <h1 class="h3 fw-bolder text-dark">আবার স্বাগতম</h1>
-                <p class="text-muted small">লগইন করে আপনার ড্যাশবোর্ডে প্রবেশ করুন</p>
-            </div>
-
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show rounded-3 small" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                {% endfor %}
-            {% endif %}
-
-            <form method="POST" action="">
-                {% csrf_token %}
-                {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
-
-                <div class="mb-3">
-                    <label class="form-label fw-bold text-secondary small" for="login-phone">মোবাইল নম্বর</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-telephone-fill"></i></span>
-                        <input type="tel" id="login-phone" name="username" class="form-control border-start-0" placeholder="01XXXXXXXXX" autocomplete="username" required>
-                    </div>
-                </div>
-
-                <div class="mb-4">
-                    <div class="d-flex justify-content-between">
-                        <label class="form-label fw-bold text-secondary small" for="login-password">পাসওয়ার্ড</label>
-                        <a href="{% url 'password_forgot' %}" class="small text-decoration-none text-primary">পাসওয়ার্ড ভুলে গেছেন?</a>
-                    </div>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-lock-fill"></i></span>
-                        <input type="password" id="login-password" name="password" class="form-control border-start-0" placeholder="আপনার পাসওয়ার্ড" autocomplete="current-password" required>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn btn-primary btn-login w-100 shadow-sm">
-                    <i class="bi bi-box-arrow-in-right me-2"></i> লগইন করুন
-                </button>
-            </form>
-
-            <!-- Facebook Login Button (Admin-এ Facebook Social App যোগ করলে তবেই দেখাবে) -->
-            {% if facebook_login_enabled %}
-            <div class="text-center my-3">
-                <div class="d-flex align-items-center gap-2 mb-3">
-                    <hr class="flex-grow-1">
-                    <span class="text-muted small">অথবা</span>
-                    <hr class="flex-grow-1">
-                </div>
-                <a href="/accounts/facebook/login/?process=login"
-                   class="btn w-100 d-flex align-items-center justify-content-center gap-2"
-                   style="background:#1877F2;color:white;border-radius:10px;padding:12px;font-weight:600;transition:all 0.3s;border:none;"
-                   onmouseover="this.style.background='#145dbf';this.style.transform='translateY(-1px)'"
-                   onmouseout="this.style.background='#1877F2';this.style.transform='translateY(0)'">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
-                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                    </svg>
-                    Facebook দিয়ে লগইন করুন
-                </a>
-            </div>
-            {% endif %}
-
-            <div class="text-center mt-3 pt-3 border-top">
-                <p class="text-muted small mb-0">একাউন্ট নেই? <a href="{% url 'signup' %}" class="fw-bold text-decoration-none text-primary">৩০ দিন ফ্রি — দোকান খুলুন</a></p>
-            </div>
+        <div class="af">
+          <div class="af-label">
+            <label for="login-password">পাসওয়ার্ড</label>
+            <a class="auth-pill" href="{% url 'password_forgot' %}"><i class="bi bi-key"></i> পাসওয়ার্ড ভুলে গেছেন?</a>
+          </div>
+          <div class="af-box has-eye"><i class="bi bi-lock"></i>
+            <input type="password" id="login-password" name="password" class="af-input" placeholder="আপনার পাসওয়ার্ড" autocomplete="current-password" required>
+            <button type="button" class="eye" aria-label="পাসওয়ার্ড দেখুন"><i class="bi bi-eye"></i></button>
+          </div>
         </div>
+        <button type="submit" class="auth-btn mt-2"><i class="bi bi-box-arrow-in-right"></i> লগইন করুন</button>
+      </form>
 
-    </div>
+      {% if facebook_login_enabled %}
+      <div class="auth-or">অথবা</div>
+      <a href="/accounts/facebook/login/?process=login" class="auth-btn-fb">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        Facebook দিয়ে লগইন করুন
+      </a>
+      {% endif %}
+
+      <div class="auth-alt">
+        <p>এখনো দোকান খোলেননি?</p>
+        <a href="{% url 'signup' %}" class="auth-btn-line"><i class="bi bi-shop"></i> ৩০ দিন ফ্রি — নতুন দোকান খুলুন</a>
+        <a rel="nofollow" href="{% url 'demo_start' %}" class="auth-btn-soft"><i class="bi bi-play-circle-fill"></i> আগে লাইভ ডেমো দেখুন</a>
+      </div>
+    </section>
+  </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
+{% include 'accounts/_auth_js.html' %}
 <script>
 /* লগইন পাতায় এলে আগের লগইনের POS পাতার কপি মুছে ফেলা (অন্য কেউ লগইন করলে নেট ছাড়া আগের দোকান যেন না খোলে)।
    অফলাইনের না-পাঠানো বিক্রি মোছে না — সেগুলো দোকান অনুযায়ী আলাদা রাখা, আবার লগইন করলে জমা হয়। */

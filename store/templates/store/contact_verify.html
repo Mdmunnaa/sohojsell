@@ -109,10 +109,13 @@
     </section>
     {% endif %}
 
-    <p class="cv-help">
-      {% if not phone_ok %}কোড আসছে না? ফোন করুন <a href="tel:{{ support_tel }}">{{ support_phone }}</a> অথবা <a href="https://wa.me/{{ support_whatsapp }}?text={{ wa_help }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a> করুন, আমরা মিলিয়ে দেব।<br>{% endif %}
-      শুধু ঘুরে দেখতে চাইলে <a href="{% url 'demo_start' %}">লাইভ ডেমো</a> · <a href="{% url 'logout' %}">লগআউট</a>
-    </p>
+    <div class="auth-alt">
+      {% if not phone_ok %}<p>কোড আসছে না? আমাদের জানান, মিলিয়ে দেব।</p>
+      <div class="d-flex gap-2"><a href="tel:{{ support_tel }}" class="auth-btn-line"><i class="bi bi-telephone-fill"></i> {{ support_phone }}</a>
+        <a href="https://wa.me/{{ support_whatsapp }}?text={{ wa_help }}" target="_blank" rel="noopener" class="auth-btn-line" style="color:#128C7E"><i class="bi bi-whatsapp"></i> WhatsApp</a></div>{% endif %}
+      <div class="d-flex gap-2"><a href="{% url 'demo_start' %}" class="auth-btn-soft"><i class="bi bi-play-circle-fill"></i> লাইভ ডেমো দেখুন</a>
+        <a href="{% url 'logout' %}" class="auth-btn-soft" style="background:#F2F2F8;color:var(--ink2)"><i class="bi bi-box-arrow-right"></i> লগআউট</a></div>
+    </div>
   </div>
 </div>
 {% endblock %}

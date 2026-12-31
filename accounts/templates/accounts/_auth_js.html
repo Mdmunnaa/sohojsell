@@ -1,0 +1,12 @@
+<script>
+/* পাসওয়ার্ড দেখা/লুকানো (চোখের বোতাম) — ফোনে ভুল টাইপ কম হয় */
+document.querySelectorAll('.af-box .eye').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var input = btn.parentElement.querySelector('input'), show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.querySelector('i').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+    btn.setAttribute('aria-label', show ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন');
+    input.focus();
+  });
+});
+</script>

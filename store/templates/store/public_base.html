@@ -48,7 +48,8 @@ body{font-family:'Plus Jakarta Sans','Hind Siliguri',sans-serif;background:var(-
 .ss-btn-ghost:hover{border-color:var(--brand);color:var(--brand)}
 .ss-btn-brand{background:var(--grad);color:#fff;border:none;box-shadow:0 4px 14px rgba(214,58,47,.3)}
 .ss-btn-brand:hover{color:#fff;transform:translateY(-1px)}
-.ss-ham{display:none;background:none;border:none;font-size:24px;color:var(--ink);margin-left:auto;padding:4px 8px}
+.ss-ham{display:none;background:none;border:none;font-size:24px;color:var(--ink);padding:4px 6px}
+.cta-short{display:none}
 .ss-mob{display:none;flex-direction:column;gap:4px;padding:12px 20px 18px;border-top:1px solid var(--border);background:#fff}
 .ss-mob a{padding:11px 12px;border-radius:10px;font-size:15px;font-weight:600;color:var(--ink2);text-decoration:none}
 .ss-mob.open{display:flex}
@@ -79,11 +80,18 @@ body{font-family:'Plus Jakarta Sans','Hind Siliguri',sans-serif;background:var(-
   .ss-nav-inner{justify-content:center;height:72px}
   .ss-main{padding-bottom:24px}
 }
+@media(max-width:860px){.ss-links{display:none}.ss-cta{margin-left:auto}.ss-ham{display:block}}
 @media(max-width:768px){
-  .ss-links,.ss-cta{display:none}
-  .ss-ham{display:block}
+  .ss-nav-inner{gap:10px;padding:0 14px}
+  .ss-cta{gap:6px}
+  .ss-btn-ghost,.ss-btn-brand{padding:7px 13px;font-size:13.5px}
   .ss-footer-top{grid-template-columns:1fr;gap:28px}
   .ss-footer-bottom{flex-direction:column;text-align:center}
+}
+@media(max-width:420px){
+  .ss-logo img{height:28px!important}
+  .cta-long{display:none}.cta-short{display:inline}
+  .ss-btn-ghost i,.ss-btn-brand i{display:none}
 }
 </style>
 {% block extra_css %}{% endblock %}
@@ -98,8 +106,9 @@ body{font-family:'Plus Jakarta Sans','Hind Siliguri',sans-serif;background:var(-
     <nav class="ss-links" aria-label="মূল মেনু">
       <a href="{% url 'landing_page' %}#features">ফিচার</a>
       <a href="{% url 'landing_page' %}#pricing">দাম</a>
-      <a href="{% url 'landing_page' %}#app">অ্যাপ</a>
       <a href="{% url 'guide_index' %}">গাইড</a>
+      <a href="{% url 'blog_index' %}">ব্লগ</a>
+      <a href="{% url 'affiliate_program' %}">আয় করুন</a>
     </nav>
     <div class="ss-cta">
       {% if user.is_authenticated %}
@@ -109,8 +118,11 @@ body{font-family:'Plus Jakarta Sans','Hind Siliguri',sans-serif;background:var(-
         <a href="{% url 'dashboard' %}" class="ss-btn-brand"><i class="bi bi-speedometer2"></i> ড্যাশবোর্ড</a>
         {% endif %}
       {% else %}
-        <a href="{% url 'login' %}" class="ss-btn-ghost">লগইন</a>
-        <a href="{% url 'signup' %}" class="ss-btn-brand"><i class="bi bi-rocket-takeoff-fill"></i> ৩০ দিন ফ্রি শুরু করুন</a>
+        {# যে পাতায় আছেন তার নিজের বোতাম লুকানো (লগইন পাতায় "লগইন" দরকার নেই) #}
+        {% with here=request.resolver_match.url_name %}
+        {% if here != 'login' %}<a href="{% url 'login' %}" class="ss-btn-ghost"><i class="bi bi-person-circle"></i> লগইন</a>{% endif %}
+        {% if here != 'signup' %}<a href="{% url 'signup' %}" class="ss-btn-brand"><i class="bi bi-rocket-takeoff-fill"></i> <span class="cta-long">৩০ দিন ফ্রি শুরু করুন</span><span class="cta-short">ফ্রি শুরু</span></a>{% endif %}
+        {% endwith %}
       {% endif %}
     </div>
     <button class="ss-ham" type="button" aria-label="মেনু" aria-expanded="false" aria-controls="ss-mob" onclick="ssToggleMenu(this)">

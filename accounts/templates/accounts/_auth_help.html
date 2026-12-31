@@ -1,0 +1,10 @@
+{# লাল প্যানেলের নিচে: আটকে গেলে মানুষের সাহায্য — ফোন আর WhatsApp বোতাম #}
+{% if site.phone or site.whatsapp_url %}
+<div class="auth-help">
+  <p>আটকে গেলে আমাদের ফোন করুন — বাংলায় সাহায্য করব।</p>
+  <div class="row-b">
+    {% if site.phone %}<a href="tel:{{ site.phone_tel }}"><i class="bi bi-telephone-fill"></i> {{ site.phone }}</a>{% endif %}
+    {% if site.whatsapp_url %}<a class="wa" href="{{ site.whatsapp_url }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp</a>{% endif %}
+  </div>
+</div>
+{% endif %}

@@ -19,19 +19,17 @@
 <!-- ================= NAV ================= -->
 <nav class="nav">
   <div class="wrap nav-in">
-    <a href="{% url 'landing_page_en' %}" aria-label="{{ site.name }}"><img src="{% static 'brand/sellpunch-logo.svg' %}" alt="{{ site.name }}" style="height:34px;width:auto"></a>
+    <a href="{% url 'landing_page_en' %}" class="nav-logo" aria-label="{{ site.name }}"><img src="{% static 'brand/sellpunch-logo.svg' %}" alt="{{ site.name }}"></a>
     <div class="nav-links">
       <a href="#features">Features</a>
       <a href="#pricing">Pricing</a>
-      <a href="#app">App</a>
       <a href="{% url 'blog_index_en' %}">Blog</a>
       <a href="#affiliate">Earn</a>
       <a href="#faq">FAQ</a>
     </div>
     <div class="nav-cta">
-      <a href="/" class="nav-lang" hreflang="bn" lang="bn"><i class="bi bi-globe2"></i> বাংলা</a>
-      <a href="{% url 'login' %}" class="btn btn-sm nav-login" style="color:var(--ink2)">Log in</a>
-      <a rel="nofollow" href="{% url 'demo_start' %}" class="btn btn-sm btn-out"><i class="bi bi-play-circle-fill" style="color:var(--brand)"></i> Live demo</a>
+      <a href="/" class="nav-lang" hreflang="bn" lang="bn" title="বাংলা"><i class="bi bi-globe2"></i> বাংলা</a>
+      <a href="{% url 'login' %}" class="btn btn-sm nav-login"><i class="bi bi-person-circle"></i> Log in</a>
       <a href="{% url 'signup' %}" class="btn btn-sm btn-brand"><span class="cta-long">Try free for 30 days</span><span class="cta-short">Try free</span></a>
       <button class="nav-burger" onclick="toggleMenu()" aria-label="Menu"><i class="bi bi-list" id="ham-icon"></i></button>
     </div>

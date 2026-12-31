@@ -82,17 +82,17 @@
 <body>
 <nav class="nav">
   <div class="wrap nav-in">
-    <a href="{{ home_url }}" aria-label="{{ site.name }}"><img src="{% static 'brand/sellpunch-logo.svg' %}" alt="{{ site.name }}" width="136" height="34" style="height:34px;width:auto"></a>
+    <a href="{{ home_url }}" class="nav-logo" aria-label="{{ site.name }}"><img src="{% static 'brand/sellpunch-logo.svg' %}" alt="{{ site.name }}" width="136" height="34"></a>
     <div class="nav-links">
       <a href="{{ index_url }}">{{ ui.features }}</a>
       <a href="{{ home_url }}#pricing">{{ ui.pricing }}</a>
-      <a href="{{ home_url }}#app">{% if lang == 'en' %}App{% else %}অ্যাপ{% endif %}</a>
       <a href="{% url 'guide_index' %}">{% if lang == 'en' %}Guides{% else %}গাইড{% endif %}</a>
       <a href="{% if lang == 'en' %}{% url 'blog_index_en' %}{% else %}{% url 'blog_index' %}{% endif %}">{% if lang == 'en' %}Blog{% else %}ব্লগ{% endif %}</a>
+      <a href="{% if lang == 'en' %}{% url 'affiliate_program_en' %}{% else %}{% url 'affiliate_program' %}{% endif %}">{% if lang == 'en' %}Earn{% else %}আয় করুন{% endif %}</a>
     </div>
     <div class="nav-cta">
-      {% if mk_seo.other_url %}<a href="{{ mk_seo.other_url }}" class="nav-lang" hreflang="{{ ui.other_lang_code }}" lang="{{ ui.other_lang_code }}"><i class="bi bi-globe2"></i> {{ ui.other_lang }}</a>{% endif %}
-      <a href="{% url 'login' %}" class="btn btn-sm nav-login" style="color:var(--ink2)">{{ ui.login }}</a>
+      {% if mk_seo.other_url %}<a href="{{ mk_seo.other_url }}" class="nav-lang" hreflang="{{ ui.other_lang_code }}" lang="{{ ui.other_lang_code }}" title="{{ ui.other_lang }}"><i class="bi bi-globe2"></i> {% if lang == 'en' %}বাংলা{% else %}EN{% endif %}</a>{% endif %}
+      <a href="{% url 'login' %}" class="btn btn-sm nav-login"><i class="bi bi-person-circle"></i> {{ ui.login }}</a>
       <a href="{% url 'signup' %}" class="btn btn-sm btn-brand"><span class="cta-long">{{ ui.free_start }}</span><span class="cta-short">{{ ui.free_start_short }}</span></a>
       <button class="nav-burger" onclick="toggleMenu()" aria-label="{{ ui.menu }}"><i class="bi bi-list" id="ham-icon"></i></button>
     </div>

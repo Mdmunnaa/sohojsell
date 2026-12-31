@@ -23,21 +23,19 @@
 <!-- ================= NAV ================= -->
 <nav class="nav">
   <div class="wrap nav-in">
-    <a href="/" aria-label="{{ site.name }}"><img src="{% static 'brand/sellpunch-logo.svg' %}" alt="{{ site.name }}" style="height:34px;width:auto"></a>
+    <a href="/" class="nav-logo" aria-label="{{ site.name }}"><img src="{% static 'brand/sellpunch-logo.svg' %}" alt="{{ site.name }}"></a>
+    {# উপরের বারে শুধু জরুরিগুলো — অ্যাপ, প্রশ্নোত্তর, লাইভ ডেমো মেনু বোতামে আর পাতার ভেতরে আছে #}
     <div class="nav-links">
       <a href="#features">ফিচার</a>
       <a href="#pricing">দাম</a>
-      <a href="#app">অ্যাপ</a>
       <a href="{% url 'guide_index' %}">গাইড</a>
       <a href="{% url 'blog_index' %}">ব্লগ</a>
       <a href="#affiliate">আয় করুন</a>
-      <a href="#faq">প্রশ্নোত্তর</a>
     </div>
     <div class="nav-cta">
-      <a href="{% url 'landing_page_en' %}" class="nav-lang" hreflang="en" lang="en"><i class="bi bi-globe2"></i> English</a>
-      <a href="{% url 'login' %}" class="btn btn-sm nav-login" style="color:var(--ink2)">লগইন</a>
-      <a rel="nofollow" href="{% url 'demo_start' %}" class="btn btn-sm btn-out"><i class="bi bi-play-circle-fill" style="color:var(--brand)"></i> লাইভ ডেমো</a>
-      <a href="{% url 'signup' %}" class="btn btn-sm btn-brand">৩০ দিন ফ্রি শুরু করুন</a>
+      <a href="{% url 'landing_page_en' %}" class="nav-lang" hreflang="en" lang="en" title="English"><i class="bi bi-globe2"></i> EN</a>
+      <a href="{% url 'login' %}" class="btn btn-sm nav-login"><i class="bi bi-person-circle"></i> লগইন</a>
+      <a href="{% url 'signup' %}" class="btn btn-sm btn-brand"><span class="cta-long">৩০ দিন ফ্রি শুরু করুন</span><span class="cta-short">ফ্রি শুরু</span></a>
       <button class="nav-burger" onclick="toggleMenu()" aria-label="মেনু"><i class="bi bi-list" id="ham-icon"></i></button>
     </div>
   </div>
