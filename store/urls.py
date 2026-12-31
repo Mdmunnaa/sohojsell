@@ -5,7 +5,7 @@ from django.views.generic import RedirectView
 from . import website_views
 from .marketing import TOPIC_SLUG_RE
 from . import views
-from . import views_cron
+from . import hq_mail_views, views_cron
 from . import views_import
 from . import payment_views
 from . import views_pos
@@ -42,6 +42,7 @@ urlpatterns = [
     path('.well-known/security.txt', views.security_txt, name='security_txt'),
     path('sitemap.xml', views.site_sitemap, name='site_sitemap'),
     path('llms.txt', views.site_llms, name='site_llms'),
+    path('email/unsubscribe/<str:token>/', hq_mail_views.email_unsubscribe, name='email_unsubscribe'),
     path('internal/cron/daily/', views_cron.cron_daily, name='cron_daily'),
     path('internal/cron/live/', views_cron.cron_live, name='cron_live'),   # Cloudflare cron, ৫ মিনিটে একবার
     path('internal/domains/ask/', views_cron.domain_ask, name='domain_ask'),   # Lightsail-এর Caddy: SSL আনার আগে
@@ -228,6 +229,10 @@ urlpatterns = [
     path('saas-master/payments/<int:payment_id>/complete/', hq_views.payment_complete, name='hq_payment_complete'),
     path('saas-master/settlements/', website_views.master_settlements, name='master_settlements'),
     path('saas-master/sms/', hq_views.sms_panel, name='hq_sms'),
+    path('saas-master/email/', hq_mail_views.email_list, name='hq_emails'),               # সেলারদের ইমেইল
+    path('saas-master/email/new/', hq_mail_views.email_compose, name='hq_email_new'),
+    path('saas-master/email/preview/', hq_mail_views.email_preview, name='hq_email_preview'),
+    path('saas-master/email/<int:campaign_id>/', hq_mail_views.email_detail, name='hq_email'),
     path('saas-master/notices/', hq_views.notices, name='hq_notices'),
     path('saas-master/notices/<int:notice_id>/', hq_views.notice_action, name='hq_notice_action'),
     path('saas-master/activity/', hq_views.activity, name='hq_activity'),

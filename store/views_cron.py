@@ -40,7 +40,12 @@ def cron_live(request):
     """৫ মিনিটে একবার: লাইভে আটকানোর সময় শেষ, অনলাইনের টাকা না আসা অর্ডার বাতিল, লাইনের পালা (store/live.py)।
     কেউ লাইভের পাতা খোলা না রাখলেও যেন পিস আটকে না থাকে।"""
     _check_secret(request)
-    from . import live
+    from . import hq_mail, live
+    try:
+        # HQ-র ইমেইল মাঝপথে আটকে থাকলে (সার্ভার রিস্টার্ট) বাকিগুলো আবার পাঠানো শুরু
+        hq_mail.resume_stalled()
+    except Exception:    # noqa: BLE001 — ইমেইলের সমস্যায় লাইভের কাজ থামবে না
+        logger.exception('cron: HQ mail resume failed')
     try:
         return JsonResponse(live.sweep_all())
     except Exception as exc:    # noqa: BLE001

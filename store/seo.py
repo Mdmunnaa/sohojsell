@@ -109,7 +109,7 @@ MAIN_PRIVATE_PATHS = ('/accounts/', '/admin/', '/saas-master/', '/demo/', '/dash
                       '/internal/', '/app/', '/order/', '/invoice/', '/courier/', '/master/', '/live-sale/',
                       '/reviews/', '/suppliers/', '/expenses/', '/online-orders/', '/barcodes/', '/settlement/',
                       '/banners/', '/categories/', '/messenger/', '/api/',
-                      '/a/', '/affiliate/join/', '/affiliate/me/')     # অ্যাফিলিয়েটের লিংক আর নিজের পাতা; /affiliate/ খোলা
+                      '/a/', '/affiliate/join/', '/affiliate/me/', '/email/')     # অ্যাফিলিয়েটের লিংক আর নিজের পাতা; /affiliate/ খোলা
 MAIN_PUBLIC_PAGES = ('about', 'security', 'contact', 'privacy_policy', 'terms', 'refund_policy')
 
 

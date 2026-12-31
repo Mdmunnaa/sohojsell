@@ -1,0 +1,18 @@
+{% extends "store/emails/base.html" %}
+{# Master HQ থেকে সেলারদের ইমেইল (store/hq_mail.py) — লেখা আগেই নিরাপদ HTML বানানো (body_html) #}
+{% block title %}{{ subject }}{% endblock %}
+{% block preheader %}{{ preview_text }}{% endblock %}
+{% block content %}
+    <tr><td style="padding:28px 28px 4px;">
+      {% if heading %}<h1 style="margin:0 0 14px;font-size:22px;line-height:1.45;color:#1f1a19;font-weight:700;">{{ heading }}</h1>{% endif %}
+      {{ body_html }}
+    </td></tr>
+    {% if button_text and button_url %}
+    <tr><td style="padding:4px 28px 10px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:#D63A2F;border-radius:10px;">
+        <a href="{{ button_url }}" style="display:inline-block;padding:13px 30px;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;">{{ button_text }}</a>
+      </td></tr></table>
+    </td></tr>
+    {% endif %}
+{% endblock %}
+{% block why %}<br>{% if update %}SellPunch-এ আপনার দোকান আছে বলে এই ইমেইল পাচ্ছেন। এমন খবর আর না চাইলে <a href="{{ unsubscribe_url }}" style="color:#7a6b68;">এখানে চাপুন</a> (বিলের রসিদ আর অ্যাকাউন্টের জরুরি খবর তবুও আসবে)।{% else %}আপনার SellPunch অ্যাকাউন্টের জরুরি বিষয় বলে এই ইমেইল পাঠানো হয়েছে।{% endif %}{% endblock %}

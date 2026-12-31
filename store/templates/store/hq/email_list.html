@@ -1,0 +1,49 @@
+{% extends 'store/hq/base.html' %}
+{% load hq_tags %}
+{% block title %}ইমেইল{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>সেলারদের ইমেইল</h1>
+    <p class="sub">একজন সেলার বা পুরো একটা দলকে ইমেইল — Amazon SES দিয়ে, প্রত্যেককে নিজের নাম আর দোকানসহ। উত্তর আসে যে ঠিকানা থেকে পাঠানো হয় সেখানে (info@ বা support@)।</p>
+  </div>
+  <div class="actions"><a class="btn btn-primary" href="{% url 'hq_email_new' %}"><i class="bi bi-pencil-square"></i>নতুন ইমেইল</a></div>
+</div>
+
+{% if not ses_ready %}
+<div class="callout bad"><b>Amazon SES-এর চাবি বসানো নেই</b> — ইমেইল সত্যি যাবে না। <a href="{% url 'master_settings' %}">সিস্টেম সেটিংসে</a> অবস্থা দেখুন।</div>
+{% endif %}
+
+<div class="kpis" style="--n: 4">
+  <div class="kpi"><div class="label">এই মাসে গেছে</div><div class="value">{{ month_sent|hq_num }}</div><div class="foot">SES-এর সীমা দিনে ৫০,০০০</div></div>
+  <div class="kpi"><div class="label">ইমেইল আছে</div><div class="value">{{ with_email|hq_num }}</div><div class="foot">{{ shops|hq_num }}টা দোকানের মধ্যে</div></div>
+  <div class="kpi"><div class="label">এখন যাচ্ছে</div><div class="value">{{ sending|hq_num }}</div><div class="foot">পেছনে পাঠানো চলছে</div></div>
+  <div class="kpi"><div class="label">"আর পাঠাবেন না"</div><div class="value">{{ optouts|hq_num }}</div><div class="foot">খবর/অফার এদের যায় না</div></div>
+</div>
+
+{% if with_email < shops %}
+<div class="callout"><b>{{ shops|hq_num }}টার মধ্যে {{ with_email|hq_num }}টা দোকানের ইমেইল আছে।</b> আজকের আগে যারা সাইনআপ করেছে তাদের ইমেইল নেওয়া হয়নি — তাদের ড্যাশবোর্ডে "ইমেইল দিন" লেখা দেখায়, দিলে এই তালিকায় চলে আসে।</div>
+{% endif %}
+
+<section class="panel flush">
+  <div class="panel-head"><h2>পাঠানো ইমেইল</h2><span class="hint">নতুনটা উপরে</span></div>
+  <div class="tbl-wrap"><table class="tbl stack">
+    <thead><tr><th>বিষয়</th><th>কাদের</th><th>অবস্থা</th><th class="num">গেছে</th><th class="num">যায়নি</th><th class="num">কবে</th></tr></thead>
+    <tbody>
+    {% for c in campaigns %}
+      <tr>
+        <td><a class="strong" href="{% url 'hq_email' c.pk %}">{{ c.subject }}</a><div class="meta">{{ c.get_kind_display }} · {{ c.from_email }}</div></td>
+        <td data-label="কাদের:">{{ c.audience_label }}</td>
+        <td><span class="st st-{% if c.status == 'done' %}ok{% elif c.status == 'sending' %}sending{% elif c.status == 'stopped' %}off{% else %}muted{% endif %}">{{ c.get_status_display }}</span></td>
+        <td class="num">{{ c.sent|hq_num }}<span class="meta"> / {{ c.total|hq_num }}</span></td>
+        <td class="num">{% if c.failed %}<span class="err">{{ c.failed|hq_num }}</span>{% else %}0{% endif %}</td>
+        <td class="num meta">{{ c.created_at|ago }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6"><div class="empty"><b>এখনো কোনো ইমেইল পাঠানো হয়নি</b>উপরের "নতুন ইমেইল" থেকে প্রথমটা লিখুন। আগে নিজেকে টেস্ট পাঠিয়ে দেখে নিতে পারবেন।</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% include 'store/hq/_pager.html' with page_obj=page %}
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% autoescape off %}{% if heading %}{{ heading }}
+
+{% endif %}{{ body_text }}
+{% if button_text and button_url %}
+{{ button_text }}: {{ button_url }}
+{% endif %}
+--
+সাহায্য দরকার? ফোন: {{ support_phone }} · ইমেইল: {{ support_email }}
+SellPunch — এডুমি (Edumi)-র একটা পণ্য · {{ address_bn }}
+{{ main_url }}
+{% if update %}
+এমন খবর আর না চাইলে: {{ unsubscribe_url }}{% else %}আপনার SellPunch অ্যাকাউন্টের জরুরি বিষয় বলে এই ইমেইল পাঠানো হয়েছে।{% endif %}
+{% endautoescape %}

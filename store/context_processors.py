@@ -115,6 +115,7 @@ HQ_ACTIVE = {
     'master_billing': 'payments', 'master_settlements': 'settlements', 'hq_sms': 'sms', 'hq_notices': 'notices',
     'hq_activity': 'activity', 'master_settings': 'settings',
     'hq_affiliates': 'affiliates', 'hq_affiliate': 'affiliates', 'hq_onboarding': 'onboarding',
+    'hq_emails': 'email', 'hq_email_new': 'email', 'hq_email': 'email',
 }
 
 
@@ -140,4 +141,7 @@ def hq(request):
     shop = getattr(user, 'shop', None)
     if shop is not None:
         data['platform_notices'] = lambda: rules.notices_for(shop)
+        # আগের সাইনআপে ইমেইল নেওয়া হতো না — মালিককে একবার মনে করানো (বন্ধ করা যায়)
+        data['ask_email'] = (not shop.owner_email and not shop.is_demo and shop.user_id == user.pk
+                             and not request.path.startswith('/verify/'))
     return data

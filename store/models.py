@@ -1391,6 +1391,72 @@ class PlatformNotice(models.Model):
 
 
 # ============================================================
+# Master HQ থেকে সেলারদের ইমেইল (store/hq_mail.py) — একজনকে বা একটা দলকে, Amazon SES দিয়ে
+# ============================================================
+class EmailCampaign(models.Model):
+    UPDATE, SERVICE = 'update', 'service'
+    KIND_CHOICES = [(UPDATE, 'খবর/অফার'), (SERVICE, 'জরুরি সার্ভিস নোটিশ')]
+    DRAFT, SENDING, DONE, STOPPED = 'draft', 'sending', 'done', 'stopped'
+    STATUS_CHOICES = [(DRAFT, 'খসড়া'), (SENDING, 'যাচ্ছে'), (DONE, 'পাঠানো শেষ'), (STOPPED, 'থামানো')]
+
+    subject = models.CharField(max_length=150)
+    preview_text = models.CharField(max_length=150, blank=True, default='', help_text='ইনবক্সে বিষয়ের পাশে ছোট লেখা')
+    heading = models.CharField(max_length=150, blank=True, default='')
+    body = models.TextField()
+    button_text = models.CharField(max_length=40, blank=True, default='')
+    button_url = models.CharField(max_length=300, blank=True, default='')
+    from_email = models.CharField(max_length=120)
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES, default=UPDATE)
+    audience = models.CharField(max_length=20, default='all')
+    audience_label = models.CharField(max_length=200, blank=True, default='')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=DRAFT, db_index=True)
+    total = models.PositiveIntegerField(default=0)
+    sent = models.PositiveIntegerField(default=0)
+    failed = models.PositiveIntegerField(default=0)
+    skipped = models.PositiveIntegerField(default=0, help_text='"আর পাঠাবেন না" চাপা ঠিকানা')
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+    touched_at = models.DateTimeField(null=True, blank=True, help_text='শেষ কখন একটা পাঠানো হলো (আটকে গেলে cron আবার চালায়)')
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+
+    def __str__(self):
+        return self.subject
+
+
+class EmailCampaignRecipient(models.Model):
+    PENDING, SENDING, SENT, FAILED, SKIPPED = 'pending', 'sending', 'sent', 'failed', 'skipped'
+    STATUS_CHOICES = [(PENDING, 'অপেক্ষায়'), (SENDING, 'যাচ্ছে'), (SENT, 'গেছে'), (FAILED, 'যায়নি'),
+                      (SKIPPED, 'বাদ (আর চান না)')]
+    campaign = models.ForeignKey(EmailCampaign, on_delete=models.CASCADE, related_name='recipients')
+    shop = models.ForeignKey(Shop, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    email = models.EmailField(max_length=254)
+    name = models.CharField(max_length=150, blank=True, default='')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PENDING, db_index=True)
+    error = models.CharField(max_length=300, blank=True, default='')
+    claimed_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['id']
+        constraints = [models.UniqueConstraint(fields=['campaign', 'email'], name='hq_mail_one_per_address')]
+
+
+class EmailOptOut(models.Model):
+    """"আর এমন ইমেইল পাঠাবেন না" চাপা ঠিকানা — খবর/অফার আর যায় না (জরুরি সার্ভিস নোটিশ যায়)।"""
+    email = models.EmailField(max_length=254, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    campaign = models.ForeignKey(EmailCampaign, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+
+    def __str__(self):
+        return self.email
+
+
+# ============================================================
 # সাপ্তাহিক "ব্যাকআপ থেকে ফেরত আনা" পরীক্ষার ফল (scripts/backup_restore_check.py, GitHub Actions থেকে লেখে)
 # ============================================================
 class BackupCheck(models.Model):

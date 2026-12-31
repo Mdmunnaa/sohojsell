@@ -1,0 +1,36 @@
+{% extends 'store/public_base.html' %}
+{% load static %}
+{% block title %}{% if state == 'done' %}আর পাঠানো হবে না{% elif state == 'back' %}আবার চালু হলো{% else %}SellPunch-এর খবর বন্ধ করুন{% endif %} | {{ site.name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block extra_css %}{% include 'accounts/_auth_card.html' %}
+<style>
+  .auth-card .btn-primary { background: #D63A2F; border-color: #D63A2F; } .auth-card .btn-primary:hover { background: #B32A20; border-color: #B32A20; }
+  .us-mail { display: inline-block; background: #f6f1f0; border-radius: 8px; padding: 3px 10px; font-weight: 700; color: #1f1a19; word-break: break-all; }
+  .us-link { background: none; border: 0; padding: 0; color: #B32A20; font-weight: 600; text-decoration: underline; }
+</style>
+{% endblock %}
+{% block messages %}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card text-center">
+    <img src="{% static 'brand/sellpunch-mark.svg' %}" alt="{{ site.name }}" style="height:44px;width:auto" class="mb-3">
+    {% if state == 'done' %}
+      <h1 class="h4 fw-bolder text-dark"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>আর পাঠানো হবে না</h1>
+      <p class="text-muted mb-3"><span class="us-mail">{{ email }}</span>-এ SellPunch-এর খবর আর অফারের ইমেইল আর যাবে না। বিলের রসিদ আর অ্যাকাউন্টের জরুরি খবর আগের মতোই আসবে।</p>
+      <form method="post" action="">{% csrf_token %}<input type="hidden" name="action" value="resubscribe">
+        <p class="small text-muted mb-0">ভুল করে চেপেছেন? <button type="submit" class="us-link">আবার চালু করুন</button></p>
+      </form>
+    {% elif state == 'back' %}
+      <h1 class="h4 fw-bolder text-dark"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>আবার চালু হলো</h1>
+      <p class="text-muted mb-4"><span class="us-mail">{{ email }}</span>-এ SellPunch-এর খবর আবার আসবে।</p>
+      <a href="{% url 'landing_page' %}" class="btn btn-primary w-100">SellPunch-এ যান</a>
+    {% else %}
+      <h1 class="h4 fw-bolder text-dark">SellPunch-এর খবর বন্ধ করবেন?</h1>
+      <p class="text-muted mb-4"><span class="us-mail">{{ email }}</span>-এ নতুন সুবিধা আর অফারের ইমেইল আর যাবে না। বিলের রসিদ আর অ্যাকাউন্টের জরুরি খবর তবুও আসবে।</p>
+      <form method="post" action="">{% csrf_token %}<input type="hidden" name="action" value="unsubscribe">
+        <button type="submit" class="btn btn-primary w-100">হ্যাঁ, আর পাঠাবেন না</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

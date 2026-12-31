@@ -1,0 +1,141 @@
+{% extends 'store/hq/base.html' %}
+{% load hq_tags %}
+{% block title %}নতুন ইমেইল{% endblock %}
+{% block extra_css %}
+.mail-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 1100px) { .mail-grid { grid-template-columns: minmax(0, 1fr); } }
+.aud { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.aud label.wide { grid-column: 1 / -1; }
+@media (max-width: 640px) { .aud { grid-template-columns: minmax(0, 1fr); } }
+.aud label { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 11px; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 500; }
+.aud label:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+.aud .n { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.aud .n b { color: var(--ink); }
+.aud .sub { grid-column: 2 / -1; display: none; margin-top: 4px; }
+.aud label:has(input:checked) .sub { display: block; }
+.aud .sub input, .aud .sub textarea { width: 100%; }
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kinds label { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; display: flex; gap: 8px; align-items: flex-start; }
+.kinds label:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+.kinds small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.5; margin-top: 2px; }
+.ph { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.ph button { border: 1px dashed var(--line-strong); background: var(--panel); border-radius: 14px; padding: 2px 10px; font-size: 12.5px; cursor: pointer; }
+.ph button:hover { border-style: solid; }
+.ph button code { font-size: 11.5px; color: var(--muted); }
+.pv { position: sticky; top: 16px; }
+.pv-meta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; margin-bottom: 8px; }
+.pv-count { font-size: 22px; font-weight: 800; }
+.pv-subject { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; font-size: 14px; background: var(--panel); }
+.pv-subject b { display: block; }
+.pv-subject span { color: var(--muted); font-size: 13px; }
+.pv iframe { width: 100%; height: 680px; border: 1px solid var(--line); border-radius: 12px; background: #f4f1f0; }
+.send-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="crumb"><a href="{% url 'hq_emails' %}">ইমেইল</a></div>
+    <h1>নতুন ইমেইল</h1>
+    <p class="sub">লিখুন, ডান পাশে দেখুন প্রথমজনের কাছে কেমন যাবে। পাঠানোর আগে "নিজেকে টেস্ট পাঠান" চেপে Gmail-এ দেখে নিন।</p>
+  </div>
+</div>
+
+<div class="mail-grid">
+  <form method="post" id="mailForm" class="panel" autocomplete="off">{% csrf_token %}
+    <div class="panel-body">
+      <div class="field"><span class="lbl">কাদের পাঠাবেন</span>
+        <div class="aud" role="radiogroup">
+          {% for key, label, n, with_email in audiences %}
+          <label><input type="radio" name="audience" value="{{ key }}"{% if v.audience == key %} checked{% endif %}><span>{{ label }}</span><span class="n"><b>{{ with_email|hq_num }}</b> জনের ইমেইল{% if n != with_email %} · {{ n|hq_num }} দোকান{% endif %}</span></label>
+          {% endfor %}
+          <label class="wide"><input type="radio" name="audience" value="shop"{% if v.audience == 'shop' %} checked{% endif %}><span>একটা দোকান</span><span class="n" id="shopFound"></span>
+            <span class="sub"><input type="text" name="shop" value="{{ v.shop }}" placeholder="সাবডোমেইন, ফোন বা দোকান নং" aria-label="দোকান"></span></label>
+          <label class="wide"><input type="radio" name="audience" value="custom"{% if v.audience == 'custom' %} checked{% endif %}><span>নিজে ঠিকানা লিখে</span><span class="n">সর্বোচ্চ {{ max_custom|hq_num }}টা</span>
+            <span class="sub"><textarea name="custom" rows="3" placeholder="a@gmail.com, b@yahoo.com — কমা বা নতুন লাইনে" aria-label="ইমেইল ঠিকানা">{{ v.custom }}</textarea></span></label>
+        </div>
+      </div>
+
+      <div class="field"><span class="lbl">ধরন</span>
+        <div class="kinds">
+          {% for key, label in kinds %}
+          <label><input type="radio" name="kind" value="{{ key }}"{% if v.kind == key %} checked{% endif %}><span><b>{{ label }}</b>
+            <small>{% if key == 'update' %}নতুন সুবিধা, অফার, টিপস। নিচে "আর পাঠাবেন না" লিংক থাকে; যারা চেপেছেন তাদের যায় না।{% else %}বিল, মেয়াদ, নিরাপত্তা, সার্ভার বন্ধের মতো জরুরি কথা — সবার কাছে যায়। অফারের জন্য নয়।{% endif %}</small></span></label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field"><label for="mFrom">কোন ঠিকানা থেকে</label><select id="mFrom" name="from_email">{% for value, label in from_choices %}<option value="{{ value }}"{% if v.from_email == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select><div class="help">উত্তর এই ঠিকানাতেই আসবে।</div></div>
+        <div class="field"><label for="mPre">ইনবক্সে বিষয়ের পাশে ছোট লেখা (ঐচ্ছিক)</label><input id="mPre" type="text" name="preview_text" maxlength="150" value="{{ v.preview_text }}" placeholder="যেমন: ৩ মিনিটে চালু করুন"></div>
+      </div>
+      <div class="field"><label for="mSubject">বিষয়</label><input id="mSubject" type="text" name="subject" maxlength="150" value="{{ v.subject }}" placeholder="যেমন: {shop}-এ এখন POS-এ এক ধাপে বদল" required></div>
+      <div class="field"><label for="mHeading">বড় শিরোনাম (ঐচ্ছিক)</label><input id="mHeading" type="text" name="heading" maxlength="150" value="{{ v.heading }}" placeholder="যেমন: নতুন: ক্যাশিয়ারের শিফট"></div>
+      <div class="field"><label for="mBody">লেখা</label>
+        <div class="ph" aria-label="প্রত্যেকের নিজেরটা বসবে">{% for code, label in placeholders %}<button type="button" data-insert="{{ code }}">{{ label }} <code>{{ code }}</code></button>{% endfor %}</div>
+        <textarea id="mBody" name="body" rows="13" required placeholder="আসসালামু আলাইকুম {name},&#10;&#10;লেখা...&#10;&#10;- তালিকার একটা লাইন&#10;- আরেকটা&#10;&#10;**মোটা লেখা** এভাবে। লিংক সরাসরি লিখুন: https://sellpunch.com/guide/">{{ v.body }}</textarea>
+        <div class="help">ফাঁকা লাইন দিলে নতুন অনুচ্ছেদ। "- " দিয়ে শুরু লাইনগুলো তালিকা হয়। **দুই পাশে দুটো তারা** দিলে মোটা। লিংক নিজে থেকে চাপা যায়।</div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="mBtn">বোতামের লেখা (ঐচ্ছিক)</label><input id="mBtn" type="text" name="button_text" maxlength="40" value="{{ v.button_text }}" placeholder="যেমন: ড্যাশবোর্ডে যান"></div>
+        <div class="field"><label for="mBtnUrl">বোতামের লিংক</label><input id="mBtnUrl" type="text" name="button_url" maxlength="300" value="{{ v.button_url }}" placeholder="/dashboard/ বা https://…"></div>
+      </div>
+      <div class="send-row">
+        <button class="btn" type="submit" name="action" value="test" formnovalidate><i class="bi bi-envelope-check"></i>নিজেকে টেস্ট পাঠান</button>
+        <button class="btn btn-primary" type="submit" name="action" value="send" id="sendBtn"><i class="bi bi-send"></i><span id="sendLabel">পাঠান</span></button>
+      </div>
+      <div class="help">টেস্ট যায় {{ test_to }}-এ (বিষয়ের আগে [টেস্ট] লেখা থাকে)।</div>
+    </div>
+  </form>
+
+  <section class="panel pv" aria-live="polite">
+    <div class="panel-body">
+      <div class="pv-meta"><span><span class="pv-count" id="pvCount">—</span> <span class="meta">জন পাবেন</span></span><span class="meta" id="pvSample"></span></div>
+      <div class="callout bad" id="pvError" hidden></div>
+      <div class="pv-subject"><b id="pvSubject">বিষয়</b><span id="pvPre"></span></div>
+      <iframe id="pvFrame" title="ইমেইলের প্রিভিউ" sandbox></iframe>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function () {
+  var form = document.getElementById('mailForm'), body = document.getElementById('mBody');
+  var url = '{% url "hq_email_preview" %}', timer = null, count = 0, seq = 0;
+  function bn(n) { return String(n).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); }
+  function refresh() {
+    var mine = ++seq, data = new FormData(form);
+    fetch(url, { method: 'POST', body: data, credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (mine !== seq) return;
+        count = d.count || 0;
+        document.getElementById('pvCount').textContent = bn(count);
+        document.getElementById('pvSample').textContent = (d.sample || []).join(', ') + (count > 3 ? ' …' : '');
+        var err = document.getElementById('pvError'); err.hidden = !d.error; err.textContent = d.error || '';
+        document.getElementById('pvSubject').textContent = d.subject || 'বিষয়';
+        document.getElementById('pvPre').textContent = form.preview_text.value;
+        document.getElementById('pvFrame').srcdoc = d.html || '';
+        document.getElementById('sendLabel').textContent = count ? bn(count) + ' জনকে পাঠান' : 'পাঠান';
+        document.getElementById('sendBtn').disabled = !count;
+        var found = document.getElementById('shopFound'); found.textContent = d.shop || '';
+      }).catch(function () {});
+  }
+  function later() { clearTimeout(timer); timer = setTimeout(refresh, 350); }
+  form.addEventListener('input', later);
+  form.addEventListener('change', later);
+  document.querySelectorAll('[data-insert]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var code = b.getAttribute('data-insert'), s = body.selectionStart || body.value.length, e = body.selectionEnd || s;
+      body.value = body.value.slice(0, s) + code + body.value.slice(e);
+      body.focus(); body.selectionStart = body.selectionEnd = s + code.length; later();
+    });
+  });
+  form.addEventListener('submit', function (e) {
+    var b = e.submitter;
+    if (b && b.value === 'send' && !window.confirm('এই ইমেইল ' + bn(count) + ' জনের কাছে যাবে। পাঠাবেন?')) e.preventDefault();
+  });
+  refresh();
+})();
+</script>
+{% endblock %}

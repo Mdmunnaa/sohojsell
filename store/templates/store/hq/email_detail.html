@@ -1,0 +1,86 @@
+{% extends 'store/hq/base.html' %}
+{% load hq_tags %}
+{% block title %}{{ c.subject }}{% endblock %}
+{% block extra_css %}
+.prog { height: 10px; border-radius: 5px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; display: flex; margin: 4px 0 16px; }
+.prog span { display: block; height: 100%; }
+.prog .s { background: var(--ok); } .prog .f { background: var(--bad); } .prog .k { background: var(--faint); }
+.pv-frame { width: 100%; height: 620px; border: 1px solid var(--line); border-radius: 12px; background: #f4f1f0; }
+{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="crumb"><a href="{% url 'hq_emails' %}">ইমেইল</a></div>
+    <h1>{{ c.subject }}</h1>
+    <p class="sub">{{ c.audience_label }} · {{ c.get_kind_display }} · {{ c.from_email }} · {{ c.created_at|date:"d M Y, h:i A" }}{% if c.created_by %} · {{ c.created_by.name|default:c.created_by.phone_number }}{% endif %}</p>
+  </div>
+  <div class="actions">
+    {% if c.status == 'sending' %}
+    <form method="post" class="inline" data-confirm="বাকিদের আর পাঠানো হবে না। থামাবেন?">{% csrf_token %}<input type="hidden" name="action" value="stop"><button class="btn btn-ghost-danger" type="submit"><i class="bi bi-stop-circle"></i>থামান</button></form>
+    {% endif %}
+    {% if c.failed and c.status != 'sending' %}
+    <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="retry"><button class="btn" type="submit"><i class="bi bi-arrow-repeat"></i>যাদের যায়নি আবার পাঠান</button></form>
+    {% endif %}
+    <a class="btn" href="{% url 'hq_email_new' %}?copy={{ c.pk }}"><i class="bi bi-files"></i>কপি করে নতুন</a>
+  </div>
+</div>
+
+<div class="kpis" style="--n: 4" id="kpis" data-status="{{ c.status }}" data-url="{% url 'hq_email' c.pk %}?json=1">
+  <div class="kpi"><div class="label">অবস্থা</div><div class="value" style="font-size:22px;"><span class="st st-{% if c.status == 'done' %}ok{% elif c.status == 'sending' %}sending{% else %}off{% endif %}" id="kStatus">{{ c.get_status_display }}</span></div><div class="foot">{% if c.finished_at %}শেষ {{ c.finished_at|ago }}{% elif c.started_at %}শুরু {{ c.started_at|ago }}{% endif %}</div></div>
+  <div class="kpi"><div class="label">গেছে</div><div class="value" id="kSent">{{ c.sent|hq_num }}</div><div class="foot">{{ c.total|hq_num }} জনের মধ্যে</div></div>
+  <div class="kpi"><div class="label">যায়নি</div><div class="value" id="kFailed">{{ c.failed|hq_num }}</div><div class="foot">ভুল ঠিকানা বা আগে বাউন্স হওয়া</div></div>
+  <div class="kpi"><div class="label">বাদ</div><div class="value" id="kSkipped">{{ c.skipped|hq_num }}</div><div class="foot">"আর পাঠাবেন না" চেপেছেন{% if left %} · বাকি {{ left|hq_num }}{% endif %}</div></div>
+</div>
+{% if c.total %}
+<div class="prog" aria-hidden="true"><span class="s" style="width: {% widthratio c.sent c.total 100 %}%"></span><span class="f" style="width: {% widthratio c.failed c.total 100 %}%"></span><span class="k" style="width: {% widthratio c.skipped c.total 100 %}%"></span></div>
+{% endif %}
+
+<div class="cols">
+  <section class="panel flush">
+    <div class="panel-head"><h2>প্রাপক</h2>
+      <div class="filters" style="margin:0;">
+        <a class="chip{% if not status %} on{% endif %}" href="?">সব</a>
+        {% for key, label in status_choices %}{% if key != 'sending' %}<a class="chip{% if status == key %} on{% endif %}" href="?status={{ key }}">{{ label }}</a>{% endif %}{% endfor %}
+      </div>
+    </div>
+    <div class="tbl-wrap"><table class="tbl stack">
+      <thead><tr><th>ঠিকানা</th><th>দোকান</th><th>অবস্থা</th><th class="num">কখন</th></tr></thead>
+      <tbody>
+      {% for r in recipients %}
+        <tr>
+          <td><span class="strong">{{ r.email }}</span>{% if r.name %}<div class="meta">{{ r.name }}</div>{% endif %}{% if r.error %}<div class="err">{{ r.error }}</div>{% endif %}</td>
+          <td data-label="দোকান:">{% if r.shop %}<a href="{% url 'hq_shop' r.shop_id %}">{{ r.shop.name }}</a>{% else %}—{% endif %}</td>
+          <td><span class="st st-{% if r.status == 'sent' %}ok{% elif r.status == 'failed' %}failed{% elif r.status == 'skipped' %}off{% else %}pending{% endif %}">{{ r.get_status_display }}</span></td>
+          <td class="num meta">{% if r.sent_at %}{{ r.sent_at|ago }}{% else %}—{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4"><div class="empty">এই ভাগে কেউ নেই।</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% include 'store/hq/_pager.html' with page_obj=page query=status|yesno:"status=,"|add:status %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>যে ইমেইল গেছে</h2><span class="hint">নাম আর দোকান প্রত্যেকের নিজেরটা বসেছে</span></div>
+    <div class="panel-body"><iframe class="pv-frame" title="ইমেইলের নমুনা" sandbox srcdoc="{{ preview|force_escape }}"></iframe></div>
+  </section>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function () {
+  var box = document.getElementById('kpis');
+  if (!box || box.getAttribute('data-status') !== 'sending') return;
+  function bn(n) { return Number(n).toLocaleString('en-IN'); }
+  var timer = setInterval(function () {
+    fetch(box.getAttribute('data-url'), { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+      document.getElementById('kSent').textContent = bn(d.sent);
+      document.getElementById('kFailed').textContent = bn(d.failed);
+      document.getElementById('kSkipped').textContent = bn(d.skipped);
+      if (d.status !== 'sending') { clearInterval(timer); location.reload(); }
+    }).catch(function () {});
+  }, 3000);
+})();
+</script>
+{% endblock %}
