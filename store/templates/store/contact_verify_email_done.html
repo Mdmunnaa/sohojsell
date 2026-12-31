@@ -1,0 +1,24 @@
+{% extends 'store/public_base.html' %}
+{% load static %}
+{% block title %}{% if ok %}ইমেইল নিশ্চিত হয়েছে{% else %}লিংকটা আর চলে না{% endif %} | {{ site.name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block extra_css %}{% include 'accounts/_auth_card.html' %}
+<style>.auth-card .btn-primary { background: #D63A2F; border-color: #D63A2F; } .auth-card .btn-primary:hover { background: #B32A20; border-color: #B32A20; }</style>
+{% endblock %}
+{% block messages %}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card text-center">
+    <img src="{% static 'brand/sellpunch-mark.svg' %}" alt="{{ site.name }}" style="height:44px;width:auto" class="mb-3">
+    {% if ok %}
+      <h1 class="h4 fw-bolder text-dark"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>ইমেইল নিশ্চিত হয়েছে</h1>
+      <p class="text-muted mb-4">{% if shop %}<b class="text-dark">{{ shop.name }}</b>-এর {% endif %}বিলের রসিদ আর জরুরি খবর এখন থেকে এই ঠিকানায় আসবে। এই পাতা বন্ধ করে দিতে পারেন।</p>
+      <a href="{% if logged_in %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}" class="btn btn-primary w-100">{% if logged_in %}ড্যাশবোর্ডে যান{% else %}লগইন করুন{% endif %}</a>
+    {% else %}
+      <h1 class="h4 fw-bolder text-dark">লিংকটা আর চলে না</h1>
+      <p class="text-muted mb-4">হয়তো ৭ দিন পার হয়ে গেছে, অথবা এরপর ইমেইল বদলানো হয়েছে। লগইন করে যাচাইয়ের পাতা থেকে "আবার পাঠান" চাপুন, নতুন লিংক যাবে।</p>
+      <a href="{% if logged_in %}{% url 'contact_verify' %}{% else %}{% url 'login' %}{% endif %}" class="btn btn-primary w-100">{% if logged_in %}যাচাইয়ের পাতায় যান{% else %}লগইন করুন{% endif %}</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

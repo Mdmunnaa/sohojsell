@@ -39,9 +39,10 @@ def signup(request):
 
     from store import affiliates, referrals
     referrals.remember(request)              # দোকানের ওয়েবসাইটের "SellPunch দিয়ে বানানো" ব্যানার থেকে এলে
-    form = ShopSignupForm(request.POST or None)
-    # অ্যাফিলিয়েটের লিংকে এসেছেন (store/affiliates.py): ট্রায়াল ৩০-এর বদলে ৪৫ দিন — পাতাতেই দেখানো
+    # অ্যাফিলিয়েটের লিংকে এসেছেন (store/affiliates.py): ট্রায়াল ৩০-এর বদলে ৪৫ দিন — পাতাতেই দেখানো,
+    # আর রেফারেল কোডের ঘরে তার কোড আগে থেকে বসানো। (?ref= দোকানের ব্যানারের — store/referrals.py, কোড না।)
     via = affiliates.from_request(request)
+    form = ShopSignupForm(request.POST or None, initial={'referral_code': via.code if via else ''})
     context = {'form': form, 'via_affiliate': via, 'trial_days': affiliates.trial_days() if via else _trial_days()}
     if request.method == 'POST':
         if _rate_limited('signup', request, limit=20, window_seconds=3600):
@@ -61,11 +62,17 @@ def signup(request):
                 with transaction.atomic():
                     user = User.objects.create_user(phone_number=data['phone'], password=data['password'])
                     shop = Shop.objects.create(user=user, name=data['shop_name'], slug=data['subdomain'],
-                                               phone=data['phone'])
+                                               phone=data['phone'], owner_email=data['email'])
                 referrals.apply(request, shop)
-                came_via = affiliates.apply(request, shop)       # লিংকে এলে দোকান তার নামে, ট্রায়াল ৪৫ দিন
-                from store import first_touch
+                # লিংকে এলে বা রেফারেল কোড লিখলে দোকান অ্যাফিলিয়েটের নামে, ট্রায়াল ৪৫ দিন
+                came_via = affiliates.apply(request, shop, code=data.get('referral_code') or '')
+                from store import contact_verify, first_touch
                 first_touch.save_from_request(shop.pk, request)  # প্রথমবার কোথা থেকে এসেছিল (Master HQ → নতুন সেলার)
+                shop.refresh_from_db()
+                # মোবাইলে যাচাইয়ের কোড, স্বাগত ইমেইল, আর মুন্নার কাছে খবরের ইমেইল (store/contact_verify.py)
+                link_aff = affiliates.from_request(request)
+                by_code = came_via is not None and (link_aff is None or link_aff.pk != came_via.pk)
+                contact_verify.start_after_signup(request, user, shop, by_code=by_code)
             except IntegrityError:
                 # একই মুহূর্তে অন্য কেউ একই সাবডোমেইন বা নম্বর নিয়ে ফেললে
                 form.add_error(None, 'এই সাবডোমেইন বা নম্বর এইমাত্র অন্য কেউ নিয়েছে, আবার চেষ্টা করুন।')
@@ -74,8 +81,8 @@ def signup(request):
                 login(request, user, backend='django.contrib.auth.backends.ModelBackend')
                 days = affiliates.trial_days() if came_via else _trial_days()
                 messages.success(request, f"স্বাগতম! {data['shop_name']}-এর অ্যাকাউন্ট তৈরি হয়েছে, "
-                                          f"{_bn(days)} দিন Premium-এর সব সুবিধা ফ্রি।")
-                return redirect('dashboard')
+                                          f"{_bn(days)} দিন Premium-এর সব সুবিধা ফ্রি। শেষ ধাপ: মোবাইল নম্বর যাচাই।")
+                return redirect('contact_verify')
 
     return render(request, 'accounts/signup.html', context)
 
@@ -129,6 +136,23 @@ def check_subdomain(request):
         message = exc.messages[0] if hasattr(exc, 'messages') else str(exc)
         return JsonResponse({'ok': False, 'message': message, 'suggestion': suggest_available(value, exclude)})
     return JsonResponse({'ok': True, 'value': cleaned, 'message': 'খালি আছে'})
+
+
+@require_GET
+def check_referral(request):
+    """সাইনআপে রেফারেল কোড টাইপ করার সাথে সাথে: কোড ঠিক কি না, ঠিক হলে কত দিন ফ্রি।"""
+    from store import affiliates
+    if _rate_limited('referral_check', request, limit=60, window_seconds=600):
+        return JsonResponse({'ok': False, 'message': 'একটু পরে আবার চেষ্টা করুন।'}, status=429)
+    code = affiliates.normalize_code(request.GET.get('c', ''))[:40]
+    if not code:
+        return JsonResponse({'ok': False, 'empty': True, 'message': ''})
+    affiliate = affiliates.from_code(code, request)
+    if affiliate is None:
+        return JsonResponse({'ok': False, 'message': 'এই কোডটা মেলেনি — আবার দেখে লিখুন, অথবা খালি রাখুন।'})
+    days = _bn(affiliates.trial_days())
+    return JsonResponse({'ok': True, 'code': affiliate.code, 'trial_days_bn': days,
+                         'message': f'কোড ঠিক আছে — {days} দিন ফ্রি পাবেন।'})
 
 
 def _safe_next(request):

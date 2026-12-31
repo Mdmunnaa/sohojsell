@@ -83,8 +83,8 @@ class FirstTouchSignupTests(TestCase):
 
     def _signup(self, subdomain='newshop', phone='01712345678'):
         return self.client.post(reverse('signup'), {
-            'shop_name': 'New Shop', 'subdomain': subdomain, 'phone': phone, 'password': 'secret12',
-            'password2': 'secret12', 'website': ''})
+            'shop_name': 'New Shop', 'subdomain': subdomain, 'phone': phone, 'email': f'{subdomain}@example.com',
+            'password': 'secret12', 'password2': 'secret12', 'website': ''})
 
     def test_cookie_script_is_on_main_site_pages(self):
         for url in (reverse('landing_page'), reverse('signup'), reverse('affiliate_program'), reverse('privacy_policy')):
@@ -99,7 +99,7 @@ class FirstTouchSignupTests(TestCase):
     def test_signup_keeps_where_the_seller_came_from(self):
         self.client.cookies[first_touch.COOKIE] = quote('google.com|chatgpt.com|/blog/x/|2026-12-20', safe='|')
         response = self._signup()
-        self.assertRedirects(response, reverse('dashboard'), fetch_redirect_response=False)
+        self.assertRedirects(response, reverse('contact_verify'), fetch_redirect_response=False)
         shop = Shop.objects.get(slug='newshop')
         self.assertEqual((shop.signup_ref, shop.signup_utm, shop.signup_landing), ('google.com', 'chatgpt.com', '/blog/x/'))
         self.assertEqual(shop.signup_first_seen, datetime.date(2026, 12, 20))

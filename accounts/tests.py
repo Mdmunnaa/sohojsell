@@ -13,7 +13,7 @@ User = get_user_model()
 
 def signup_data(**overrides):
     data = {'shop_name': 'Munna Fashion', 'subdomain': 'munnafashion', 'phone': '01712345678',
-            'password': 'secret12', 'password2': 'secret12', 'website': ''}
+            'email': 'munna@example.com', 'password': 'secret12', 'password2': 'secret12', 'website': ''}
     data.update(overrides)
     return data
 
@@ -24,13 +24,17 @@ class OnePageSignupTests(TestCase):
 
     def test_signup_creates_user_shop_and_trial_in_one_step(self):
         response = self.client.post(reverse('signup'), signup_data())
-        self.assertRedirects(response, reverse('dashboard'), fetch_redirect_response=False)
+        self.assertRedirects(response, reverse('contact_verify'), fetch_redirect_response=False)   # আগে নম্বর যাচাই
         user = User.objects.get(phone_number='01712345678')
         shop = Shop.objects.get(user=user)
         self.assertEqual(shop.slug, 'munnafashion')
         self.assertEqual(shop.name, 'Munna Fashion')
         self.assertEqual(shop.subscription_plan, 'Trial')        # ৩০ দিন Premium-এর সব সুবিধা
         self.assertGreater(shop.trial_ends_at, timezone.now() + timedelta(days=29))
+        self.assertEqual(shop.owner_email, 'munna@example.com')
+        self.assertTrue(shop.contact_verify_required)
+        self.assertRedirects(self.client.get(reverse('dashboard')), reverse('contact_verify'), fetch_redirect_response=False)
+        Shop.objects.filter(pk=shop.pk).update(contact_verify_required=False)      # কোড মিললে
         self.assertEqual(self.client.get(reverse('dashboard')).status_code, 200)
 
     def test_bengali_shop_name_with_own_subdomain(self):
@@ -90,9 +94,9 @@ class SignupLandsOnDashboardTests(TestCase):
 
     def test_signup_logs_in_and_opens_the_dashboard(self):
         response = self.client.post(reverse('signup'), signup_data(), follow=True)
-        self.assertEqual(response.redirect_chain[0], (reverse('dashboard'), 302))
+        self.assertEqual(response.redirect_chain[0], (reverse('contact_verify'), 302))   # আগে নম্বর যাচাই
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'store/dashboard.html')
+        self.assertTemplateUsed(response, 'store/contact_verify.html')
         self.assertIn('স্বাগতম! Munna Fashion-এর অ্যাকাউন্ট তৈরি হয়েছে', [str(m) for m in response.context['messages']][0])
         # লগইন থাকা অবস্থায় হোমপেজ, সাইনআপ বা লগইন পাতা খুললেও ড্যাশবোর্ডে
         for url in ('/', reverse('signup'), reverse('login')):

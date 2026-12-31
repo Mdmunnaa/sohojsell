@@ -34,14 +34,17 @@ class SellerSignUpForm(UserCreationForm):
 
 class ShopSignupForm(forms.Form):
     """
-    এক পেইজের সাইনআপ (Edumi-র মতো): দোকানের নাম, নিজের সাবডোমেইন, মোবাইল আর পাসওয়ার্ড।
-    সফল হলে একসাথে অ্যাকাউন্ট আর দোকান তৈরি হয়, ৩০ দিনের ফ্রি ট্রায়াল শুরু হয়।
+    এক পেইজের সাইনআপ (Edumi-র মতো): দোকানের নাম, নিজের সাবডোমেইন, মোবাইল, ইমেইল, পাসওয়ার্ড আর রেফারেল কোড (থাকলে)।
+    সফল হলে একসাথে অ্যাকাউন্ট আর দোকান তৈরি হয়, ৩০ দিনের ফ্রি ট্রায়াল শুরু হয় (অ্যাফিলিয়েটের লিংক বা কোডে ৪৫ দিন)।
+    তারপর মোবাইল নম্বর যাচাই (store/contact_verify.py)।
     """
     shop_name = forms.CharField(max_length=200)
     subdomain = forms.CharField(max_length=40)
     phone = forms.CharField(max_length=20)
+    email = forms.EmailField(max_length=254)             # ৩১ ডিসেম্বর ২০২৬ থেকে বাধ্যতামূলক (Edumi-র মতো)
     password = forms.CharField(min_length=6, strip=False)
     password2 = forms.CharField(strip=False)
+    referral_code = forms.CharField(max_length=40, required=False)   # অ্যাফিলিয়েটের কোড — লিংকে এলে আগে থেকে বসানো
     website = forms.CharField(required=False)  # বটের ফাঁদ — মানুষ দেখে না, তাই খালি থাকে
 
     def __init__(self, *args, **kwargs):
@@ -49,6 +52,17 @@ class ShopSignupForm(forms.Form):
         for field in self.fields.values():
             field.error_messages['required'] = 'এই ঘরটা পূরণ করুন।'
         self.fields['password'].error_messages['min_length'] = 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।'
+        self.fields['email'].error_messages['invalid'] = 'সঠিক ইমেইল ঠিকানা দিন (যেমন yourname@gmail.com)।'
+
+    def clean_email(self):
+        return self.cleaned_data['email'].strip().lower()
+
+    def clean_referral_code(self):
+        from store import affiliates
+        code = affiliates.normalize_code(self.cleaned_data.get('referral_code') or '')
+        if code and affiliates.get_active(code) is None:
+            raise ValidationError('এই রেফারেল কোডটা মেলেনি। আবার দেখে লিখুন, অথবা ঘরটা খালি রাখুন।')
+        return code
 
     def clean_shop_name(self):
         name = ' '.join(self.cleaned_data['shop_name'].split())

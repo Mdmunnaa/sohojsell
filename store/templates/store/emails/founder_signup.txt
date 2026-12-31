@@ -1,0 +1,11 @@
+নতুন দোকান খুলেছে: {{ shop.name }}
+
+মোবাইল: {{ phone }} (যাচাই বাকি)
+ইমেইল: {{ email|default:"-" }}
+ওয়েবসাইট: {{ site_url }}
+কোথা থেকে এসেছে: {{ source }}{% if landing %} · প্রথম পাতা {{ landing }}{% endif %}
+{% if affiliate %}অ্যাফিলিয়েট: {{ affiliate.name }} ({{ affiliate.code }}){% if by_code %} — কোড লিখে{% else %} — লিংকে{% endif %}
+{% endif %}ট্রায়াল: {{ trial_days_bn }} দিন
+
+WhatsApp: {{ whatsapp_url }}
+Master HQ: {{ hq_url }}

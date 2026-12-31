@@ -193,9 +193,21 @@ def _end_of_day(day):
     return timezone.make_aware(datetime.datetime.combine(day, datetime.time(23, 59)))
 
 
-def apply(request, shop):
-    """নতুন দোকান তৈরির পর: অ্যাফিলিয়েটের লিংকে এসে থাকলে দোকানটা তার নামে, আর ট্রায়াল ৪৫ দিন। রিটার্ন: অ্যাফিলিয়েট বা None।"""
-    affiliate = from_request(request)
+def from_code(code, request=None):
+    """সাইনআপে টাইপ করা রেফারেল কোড -> চালু অ্যাফিলিয়েট বা None (নিজের কোড নিজে দিলে None)।"""
+    affiliate = get_active(code)
+    user = getattr(request, 'user', None) if request is not None else None
+    if affiliate is not None and getattr(user, 'is_authenticated', False) and affiliate.user_id == user.pk:
+        return None
+    return affiliate
+
+
+def apply(request, shop, code=''):
+    """
+    নতুন দোকান তৈরির পর: অ্যাফিলিয়েটের লিংকে এসে থাকলে, বা সাইনআপে তার রেফারেল কোড লিখলে, দোকানটা তার নামে আর
+    ট্রায়াল ৪৫ দিন। দুটোই থাকলে লেখা কোডটা — সেলার নিজে যেটা লিখেছেন। রিটার্ন: অ্যাফিলিয়েট বা None।
+    """
+    affiliate = from_code(code, request) if code else from_request(request)
     if affiliate is None or is_self_referral(affiliate, shop):
         return None
     Shop = _models()[4]

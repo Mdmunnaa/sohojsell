@@ -373,7 +373,7 @@ class SubdomainAndStorefrontTests(ShopTestMixin, TestCase):
         user = User.objects.create_user(phone_number='01600000002', password='x123456')
         self.client.force_login(user)
         response = self.client.post(reverse('setup_shop'), {'shop_name': 'FB Shop', 'subdomain': 'fbshop'})
-        self.assertRedirects(response, reverse('dashboard'), fetch_redirect_response=False)
+        self.assertRedirects(response, reverse('contact_verify'), fetch_redirect_response=False)
         self.assertEqual(Shop.objects.get(user=user).slug, 'fbshop')
 
     def test_settings_can_change_subdomain_with_validation(self):
@@ -4344,7 +4344,7 @@ class MasterHQTests(TestCase):
         self.assertFalse(MasterSetting.objects.get().signups_open)
         self.client.logout()
         self.assertIn('নতুন অ্যাকাউন্ট খোলা এই মুহূর্তে বন্ধ', self.client.get(reverse('signup')).content.decode())
-        self.client.post(reverse('signup'), {'shop_name': 'Nayadokan', 'subdomain': 'nayadokan', 'phone': '01766666666',
+        self.client.post(reverse('signup'), {'shop_name': 'Nayadokan', 'subdomain': 'nayadokan', 'phone': '01766666666', 'email': 'n01766666666@example.com',
                                              'password': 'Strong-pass-1', 'password2': 'Strong-pass-1'})
         self.assertFalse(User.objects.filter(phone_number='01766666666').exists())
         self.client.force_login(self.admin)
@@ -4982,15 +4982,16 @@ class TrialOnlyPlanTests(TestCase):
             self.assertNotIn('data-made-with', html, plan)                # বড় ব্যানার আর নেই
             self.assertEqual('class="made-by"' in html, link, plan)
 
-    def test_signup_from_banner_is_counted(self):
+    @mock.patch('store.sms.gateway_send', return_value=(True, 'ok'))     # সাইনআপের যাচাই-কোড (নেটে যায় না)
+    def test_signup_from_banner_is_counted(self, _gateway):
         self.client.get(reverse('signup') + '?ref=oldshop')
-        self.client.post(reverse('signup'), {'shop_name': 'Notun', 'subdomain': 'notun', 'phone': '01766666666',
+        self.client.post(reverse('signup'), {'shop_name': 'Notun', 'subdomain': 'notun', 'phone': '01766666666', 'email': 'n01766666666@example.com',
                                              'password': 'Strong-pass-1', 'password2': 'Strong-pass-1'})
         new = Shop.objects.get(slug='notun')
         self.assertEqual((new.referred_by_id, new.subscription_plan), (self.shop.pk, 'Trial'))
         self.client.logout()
         self.client.get('/?ref=no-such-shop')
-        self.client.post(reverse('signup'), {'shop_name': 'Arek', 'subdomain': 'arek', 'phone': '01766666667',
+        self.client.post(reverse('signup'), {'shop_name': 'Arek', 'subdomain': 'arek', 'phone': '01766666667', 'email': 'n01766666667@example.com',
                                              'password': 'Strong-pass-1', 'password2': 'Strong-pass-1'})
         self.assertIsNone(Shop.objects.get(slug='arek').referred_by_id)
 

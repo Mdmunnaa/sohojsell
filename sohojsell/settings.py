@@ -112,6 +112,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'store.middleware.ShopSubdomainMiddleware',          # দোকানের সাবডোমেইন → সেই দোকানের ওয়েবসাইট
+    'store.contact_verify.ContactVerifyMiddleware',      # নতুন সাইনআপে নম্বর যাচাই না হলে ড্যাশবোর্ড বন্ধ
     'store.subscription_middleware.SubscriptionMiddleware',   # মেয়াদ শেষে ড্যাশবোর্ড লক (store/plans.py)
     'store.middleware.StaffAccessMiddleware',
     'store.demo.DemoGuardMiddleware',                     # ডেমো দোকানে সেটিংস/বিল/মুছে ফেলা বন্ধ
@@ -294,6 +295,20 @@ SMS_BACKGROUND = env_bool('SMS_BACKGROUND', default=sys.argv[1:2] != ['test'])
 IMPORT_BACKGROUND = env_bool('IMPORT_BACKGROUND', default=sys.argv[1:2] != ['test'])
 # সেলার টাকা তোলার অনুরোধ দিলে এই নম্বরে SMS যায় (non-masking)
 ADMIN_ALERT_PHONE = os.environ.get('ADMIN_ALERT_PHONE', '01923513404')
+# নতুন দোকান খুললে এই ঠিকানায় ইমেইল (দোকান, নম্বর, ইমেইল, কোথা থেকে এসেছে) — store/contact_verify.py
+ADMIN_ALERT_EMAIL = os.environ.get('ADMIN_ALERT_EMAIL', 'admin@sellpunch.com').strip()
+
+# ইমেইল — Amazon SES (store/ses_backend.py)। চাবি Cloudflare-এর Secrets-এ; না থাকলে ইমেইল শুধু লগে (টেস্টে মেমরিতে)।
+# sellpunch.com SES-এ (Singapore) যাচাই করা: DKIM, MAIL FROM mail.sellpunch.com, DMARC।
+AWS_SES_REGION = os.environ.get('AWS_SES_REGION', 'ap-southeast-1').strip()
+AWS_SES_ACCESS_KEY_ID = os.environ.get('AWS_SES_ACCESS_KEY_ID', '').strip()
+AWS_SES_SECRET_ACCESS_KEY = os.environ.get('AWS_SES_SECRET_ACCESS_KEY', '').strip()
+EMAIL_BACKEND = ('store.ses_backend.SESEmailBackend' if AWS_SES_ACCESS_KEY_ID and AWS_SES_SECRET_ACCESS_KEY
+                 else 'django.core.mail.backends.console.EmailBackend')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'SellPunch <info@sellpunch.com>')
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+# স্বাগত/যাচাইয়ের ইমেইল পেছনে (thread) যায়, যাতে সাইনআপের পাতা আটকে না থাকে। টেস্টে সরাসরি।
+EMAIL_BACKGROUND = env_bool('EMAIL_BACKGROUND', default=sys.argv[1:2] != ['test'])
 # কাস্টমার দোকানের ওয়েবসাইটে অনলাইনে টাকা দিলে প্ল্যাটফর্ম কত % রাখবে (বাকিটা সেলারের পাওনা)।
 # PayStation-এর নিজের চার্জ এর মধ্যেই ধরা।
 # PayStation কাটে: bKash ২%, Nagad/Rocket ও অন্যান্য ১.৮%, Visa/Master ২.২৫%, Amex ৩.২% (নভেম্বর ২০২৬)। ২.৫% রাখলে

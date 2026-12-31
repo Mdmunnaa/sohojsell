@@ -1,0 +1,19 @@
+{% extends "store/emails/base.html" %}
+{% block title %}নতুন দোকান: {{ shop.name }}{% endblock %}
+{% block preheader %}{{ shop.name }} · {{ phone }} · {{ source }}{% endblock %}
+{% block content %}
+    <tr><td style="padding:26px 28px 6px;">
+      <h1 style="margin:0 0 12px;font-size:21px;line-height:1.45;color:#1f1a19;font-weight:700;">নতুন দোকান খুলেছে: {{ shop.name }}</h1>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14.5px;line-height:1.8;color:#4a3f3d;">
+        <tr><td width="140" style="color:#7a6b68;">মোবাইল</td><td><a href="tel:{{ phone }}" style="color:#B32A20;font-weight:600;text-decoration:none;">{{ phone }}</a> (যাচাই বাকি)</td></tr>
+        <tr><td style="color:#7a6b68;">ইমেইল</td><td>{{ email|default:"—" }}</td></tr>
+        <tr><td style="color:#7a6b68;">ওয়েবসাইট</td><td><a href="{{ site_url }}" style="color:#B32A20;">{{ site_host }}</a></td></tr>
+        <tr><td style="color:#7a6b68;">কোথা থেকে এসেছে</td><td>{{ source }}{% if landing %} · প্রথম পাতা {{ landing }}{% endif %}</td></tr>
+        {% if affiliate %}<tr><td style="color:#7a6b68;">অ্যাফিলিয়েট</td><td>{{ affiliate.name }} ({{ affiliate.code }}){% if by_code %} — কোড লিখে{% else %} — লিংকে{% endif %}</td></tr>{% endif %}
+        <tr><td style="color:#7a6b68;">ট্রায়াল</td><td>{{ trial_days_bn }} দিন</td></tr>
+      </table>
+      <p style="margin:18px 0 0;font-size:14.5px;"><a href="{{ whatsapp_url }}" style="color:#B32A20;font-weight:700;text-decoration:none;">WhatsApp-এ নক দিন</a> &nbsp;·&nbsp; <a href="{{ hq_url }}" style="color:#B32A20;text-decoration:none;">Master HQ-তে দেখুন</a></p>
+    </td></tr>
+{% endblock %}
+{% block help %}{% endblock %}
+{% block why %}<br>SellPunch-এ নতুন দোকান খুললে Master HQ থেকে এই ইমেইল আসে (settings.ADMIN_ALERT_EMAIL)।{% endblock %}

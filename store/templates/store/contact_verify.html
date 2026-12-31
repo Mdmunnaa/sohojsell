@@ -1,0 +1,140 @@
+{% extends 'store/public_base.html' %}
+{% load static bangla %}
+{% block title %}মোবাইল নম্বর যাচাই | {{ site.name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block extra_css %}{% include 'accounts/_auth_card.html' %}
+<style>
+  .cv-step { border: 1px solid #eee3e1; border-radius: 14px; padding: 18px 18px 16px; margin-bottom: 14px; }
+  .cv-step h2 { font-size: 16px; font-weight: 700; margin: 0 0 6px; display: flex; gap: 8px; align-items: center; }
+  .cv-step h2 .tag { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: #f5efee; color: #7a6b68; }
+  .cv-step h2 .tag.req { background: #FDEDEB; color: #B32A20; }
+  .cv-step h2 .tag.ok { background: #ECFDF5; color: #15803D; }
+  .cv-step p { font-size: 14px; color: #5f5250; margin: 0 0 12px; line-height: 1.65; }
+  .cv-num { font-weight: 700; color: #1f1a19; white-space: nowrap; }
+  .cv-done { display: flex; gap: 10px; align-items: center; color: #15803D; font-weight: 600; font-size: 15px; }
+  .cv-links { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13.5px; margin-top: 10px; }
+  .cv-links button { padding: 0; border: 0; background: none; color: #B32A20; font-weight: 600; }
+  .cv-links button:disabled { color: #a89c9a; font-weight: 500; cursor: default; }
+  .cv-links a, details summary { color: #B32A20; font-weight: 600; text-decoration: none; }
+  details summary { cursor: pointer; font-size: 13.5px; list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  details[open] summary { margin-bottom: 10px; }
+  .cv-inline { display: flex; gap: 8px; }
+  .cv-inline .form-control { flex: 1; min-width: 0; }
+  .cv-inline .btn { white-space: nowrap; border-radius: 10px; font-weight: 600; }
+  .cv-help { font-size: 13px; color: #7a6b68; text-align: center; margin-top: 18px; line-height: 1.7; }
+  .cv-help a { color: #B32A20; font-weight: 600; text-decoration: none; }
+  .auth-card .btn-primary { background: #D63A2F; border-color: #D63A2F; }
+  .auth-card .btn-primary:hover, .auth-card .btn-primary:focus { background: #B32A20; border-color: #B32A20; }
+  .auth-card .form-control:focus { border-color: #D63A2F; box-shadow: 0 0 0 .25rem rgba(214,58,47,.12); }
+  @media (max-width: 576px) { .cv-inline { flex-direction: column; } }
+</style>
+{% endblock %}
+{% block messages %}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="text-center mb-4">
+      <img src="{% static 'brand/sellpunch-mark.svg' %}" alt="{{ site.name }}" style="height:44px;width:auto" class="mb-3">
+      <h1 class="h4 fw-bolder text-dark mb-1">{% if phone_ok %}প্রায় শেষ!{% else %}শেষ ধাপ: মোবাইল নম্বর যাচাই{% endif %}</h1>
+      <p class="text-muted small mb-0"><b class="text-dark">{{ shop.name }}</b>-এর ওয়েবসাইট তৈরি। নম্বরটা আপনার কি না দেখে নিচ্ছি, যাতে লগইন আর পাসওয়ার্ড ভুলে গেলে কোড ঠিক মানুষের কাছে যায়।</p>
+    </div>
+    {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} rounded-3 small" role="alert">{{ message }}</div>
+    {% endfor %}
+
+    <section class="cv-step" aria-labelledby="cv-phone-h">
+      <h2 id="cv-phone-h"><i class="bi bi-phone-vibrate" aria-hidden="true"></i>মোবাইল নম্বর {% if phone_ok %}<span class="tag ok">যাচাই হয়েছে</span>{% else %}<span class="tag req">লাগবেই</span>{% endif %}</h2>
+      {% if phone_ok %}
+        <div class="cv-done"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>{{ phone }} — এটাই আপনার লগইনের নম্বর।</span></div>
+        <a href="{% url 'dashboard' %}" class="btn btn-primary w-100 mt-3">ড্যাশবোর্ডে যান</a>
+      {% elif needs_phone %}
+        <p>Facebook দিয়ে এসেছেন, তাই এখনো কোনো মোবাইল নম্বর নেই। নম্বর দিন — SMS-এ ৬ অঙ্কের একটা কোড যাবে। এই নম্বর দিয়েও লগইন করতে পারবেন।</p>
+        <form method="post" class="cv-inline">{% csrf_token %}
+          <input type="hidden" name="action" value="change_phone">
+          <input type="tel" name="phone" class="form-control" placeholder="01712345678" autocomplete="tel" inputmode="tel" aria-label="মোবাইল নম্বর" required autofocus>
+          <button type="submit" class="btn btn-primary">কোড পাঠান</button>
+        </form>
+      {% else %}
+        <p>{% if code_sent %}<span class="cv-num">{{ phone }}</span> নম্বরে SMS-এ ৬ অঙ্কের কোড পাঠানো হয়েছে, সাধারণত এক মিনিটের মধ্যে আসে। কোডটা নিচে লিখুন।{% else %}<span class="cv-num">{{ phone }}</span> নম্বরে কোডের মেয়াদ শেষ। "আবার পাঠান" চেপে নতুন কোড নিন।{% endif %}</p>
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="action" value="code">
+          <label class="visually-hidden" for="cv-code">SMS-এর কোড</label>
+          <input type="text" id="cv-code" name="code" class="form-control auth-code mb-3" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="------" required {% if code_sent %}autofocus{% endif %}>
+          <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check2-circle me-2" aria-hidden="true"></i>যাচাই করুন</button>
+        </form>
+        <div class="cv-links">
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="resend_phone">
+            <button type="submit" id="cv-resend" data-wait="{{ phone_wait }}"{% if phone_wait %} disabled{% endif %}><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i><span>আবার পাঠান</span></button>
+          </form>
+        </div>
+        <details class="mt-3"{% if open == 'phone' %} open{% endif %}>
+          <summary><i class="bi bi-pencil me-1" aria-hidden="true"></i>নম্বর ভুল? ঠিক করুন</summary>
+          <form method="post" class="cv-inline">{% csrf_token %}
+            <input type="hidden" name="action" value="change_phone">
+            <input type="tel" name="phone" class="form-control" value="{{ phone_raw }}" placeholder="01712345678" autocomplete="tel" inputmode="tel" aria-label="ঠিক মোবাইল নম্বর" required>
+            <button type="submit" class="btn btn-outline-secondary">এই নম্বরে কোড</button>
+          </form>
+          <p class="small text-muted mt-2 mb-0">কোড মিললে তবেই নম্বরটা বদলাবে, তখন থেকে নতুন নম্বর দিয়ে লগইন।</p>
+        </details>
+      {% endif %}
+    </section>
+
+    {% if not email_ok %}
+    <section class="cv-step" aria-labelledby="cv-email-h">
+      <h2 id="cv-email-h"><i class="bi bi-envelope" aria-hidden="true"></i>ইমেইল <span class="tag">পরে করলেও চলবে</span></h2>
+      {% if email %}
+        <p><span class="cv-num">{{ email }}</span>-এ একটা ইমেইল গেছে। তার ভেতরের "ইমেইল নিশ্চিত করুন" বোতামে একবার চাপুন — ফোন বা কম্পিউটার, যেকোনো জায়গা থেকে। ইনবক্সে না পেলে স্প্যাম ফোল্ডারে দেখুন।</p>
+        <div class="cv-links">
+          <form method="post">{% csrf_token %}<input type="hidden" name="action" value="resend_email">
+            <button type="submit" id="cv-resend-email" data-wait="{{ email_wait }}"{% if email_wait %} disabled{% endif %}><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i><span>আবার পাঠান</span></button>
+          </form>
+        </div>
+        <details class="mt-3"{% if open == 'email' %} open{% endif %}>
+          <summary><i class="bi bi-pencil me-1" aria-hidden="true"></i>ইমেইল ভুল? ঠিক করুন</summary>
+          <form method="post" class="cv-inline">{% csrf_token %}
+            <input type="hidden" name="action" value="change_email">
+            <input type="email" name="email" class="form-control" value="{{ email }}" autocomplete="email" autocapitalize="off" aria-label="ঠিক ইমেইল" required>
+            <button type="submit" class="btn btn-outline-secondary">পাঠান</button>
+          </form>
+        </details>
+      {% else %}
+        <p>বিলের রসিদ আর জরুরি খবর পেতে ইমেইল দিন। ওয়েবসাইটে দেখায় না।</p>
+        <form method="post" class="cv-inline">{% csrf_token %}
+          <input type="hidden" name="action" value="change_email">
+          <input type="email" name="email" class="form-control" placeholder="yourname@gmail.com" autocomplete="email" autocapitalize="off" aria-label="ইমেইল" required>
+          <button type="submit" class="btn btn-outline-secondary">পাঠান</button>
+        </form>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <p class="cv-help">
+      {% if not phone_ok %}কোড আসছে না? ফোন করুন <a href="tel:{{ support_tel }}">{{ support_phone }}</a> অথবা <a href="https://wa.me/{{ support_whatsapp }}?text={{ wa_help }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a> করুন, আমরা মিলিয়ে দেব।<br>{% endif %}
+      শুধু ঘুরে দেখতে চাইলে <a href="{% url 'demo_start' %}">লাইভ ডেমো</a> · <a href="{% url 'logout' %}">লগআউট</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function () {
+  // "আবার পাঠান" — এক মিনিট না হলে বন্ধ, সেকেন্ড গুনে দেখায়
+  var digits = '০১২৩৪৫৬৭৮৯';
+  function bn(n) { return String(n).replace(/[0-9]/g, function (d) { return digits[d]; }); }
+  ['cv-resend', 'cv-resend-email'].forEach(function (id) {
+    var btn = document.getElementById(id);
+    if (!btn) return;
+    var left = parseInt(btn.getAttribute('data-wait') || '0', 10), label = btn.querySelector('span');
+    if (!left) return;
+    var tick = function () {
+      if (left <= 0) { btn.disabled = false; label.textContent = 'আবার পাঠান'; return; }
+      label.textContent = bn(left) + ' সেকেন্ড পর আবার পাঠানো যাবে';
+      left -= 1;
+      setTimeout(tick, 1000);
+    };
+    tick();
+  });
+})();
+</script>
+{% endblock %}

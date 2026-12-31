@@ -283,13 +283,22 @@ def setup_shop(request):
         except IntegrityError:
             form.add_error('subdomain', 'এই ঠিকানা এইমাত্র অন্য কেউ নিয়েছে, অন্যটা বেছে নিন।')
         else:
-            from . import affiliates, first_touch, referrals
+            from . import affiliates, contact_verify, first_touch, referrals
             from .templatetags.bangla import bn
             referrals.apply(request, new_shop)
             first_touch.save_from_request(new_shop.pk, request)
-            days = affiliates.trial_days() if affiliates.apply(request, new_shop) else plans.TRIAL_DAYS
-            messages.success(request, f"দোকান তৈরি হয়েছে! {bn(days)} দিন Premium-এর সব সুবিধা ফ্রি।")
-            return redirect('dashboard')
+            came_via = affiliates.apply(request, new_shop)
+            days = affiliates.trial_days() if came_via else plans.TRIAL_DAYS
+            # Facebook দিলে তার ইমেইলটা মালিকের ইমেইল হিসেবে (নিশ্চিত করার লিংক যায়); নম্বর যাচাইয়ের পাতায় দেন
+            social = request.user.socialaccount_set.first() if hasattr(request.user, 'socialaccount_set') else None
+            email = ((social.extra_data or {}).get('email') or '').strip().lower() if social else ''
+            if email:
+                Shop.objects.filter(pk=new_shop.pk).update(owner_email=email[:254])
+            new_shop.refresh_from_db()
+            contact_verify.start_after_signup(request, request.user, new_shop)
+            messages.success(request, f"দোকান তৈরি হয়েছে! {bn(days)} দিন Premium-এর সব সুবিধা ফ্রি। "
+                                      "শেষ ধাপ: মোবাইল নম্বর যাচাই।")
+            return redirect('contact_verify')
 
     return render(request, 'store/setup_shop.html', {'form': form})
 

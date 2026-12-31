@@ -1,0 +1,16 @@
+{% extends "store/emails/base.html" %}
+{% block title %}ইমেইল নিশ্চিত করুন — SellPunch{% endblock %}
+{% block preheader %}একবার চাপুন — {{ shop.name }}-এর ইমেইল নিশ্চিত হয়ে যাবে।{% endblock %}
+{% block content %}
+    <tr><td style="padding:28px 28px 6px;">
+      <h1 style="margin:0 0 10px;font-size:22px;line-height:1.45;color:#1f1a19;font-weight:700;">ইমেইলটা নিশ্চিত করুন</h1>
+      <p style="margin:0;font-size:15px;line-height:1.8;color:#4a3f3d;"><b style="color:#1f1a19;">{{ shop.name }}</b>-এর SellPunch অ্যাকাউন্টে এই ঠিকানা ({{ email }}) দেওয়া হয়েছে। এটা আপনার হলে নিচের বোতামে একবার চাপুন — বিলের রসিদ আর জরুরি খবর তখন এখানেই আসবে।</p>
+    </td></tr>
+    <tr><td style="padding:22px 28px 6px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:#D63A2F;border-radius:10px;">
+        <a href="{{ verify_url }}" style="display:inline-block;padding:13px 30px;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;">ইমেইল নিশ্চিত করুন</a>
+      </td></tr></table>
+      <p style="margin:10px 0 0;font-size:12.5px;line-height:1.7;color:#7a6b68;">লিংকটা ৭ দিন চলবে। বোতাম কাজ না করলে এটা ব্রাউজারে খুলুন:<br><a href="{{ verify_url }}" style="color:#B32A20;word-break:break-all;">{{ verify_url }}</a></p>
+    </td></tr>
+{% endblock %}
+{% block why %}<br>SellPunch-এ কেউ এই ঠিকানা দিয়েছেন বলে এই ইমেইল পাচ্ছেন। আপনি না হলে কিছু করতে হবে না — বোতামে না চাপলে কিছুই হবে না।{% endblock %}

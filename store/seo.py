@@ -103,7 +103,7 @@ def robots_txt(shop, request):
 
 
 # ---------------------------------------------------------------- মূল সাইট (sellpunch.com) — দোকানের না
-MAIN_PRIVATE_PATHS = ('/accounts/', '/admin/', '/saas-master/', '/demo/', '/dashboard/', '/setup-shop/', '/pos/',
+MAIN_PRIVATE_PATHS = ('/accounts/', '/admin/', '/saas-master/', '/demo/', '/dashboard/', '/setup-shop/', '/pos/', '/verify/',
                       '/orders/', '/products/', '/customers/', '/reports/', '/dues/', '/website/', '/sms/', '/offers/',
                       '/landing/', '/purchases/', '/settings/', '/billing/', '/payment/', '/staff/', '/facebook/',
                       '/internal/', '/app/', '/order/', '/invoice/', '/courier/', '/master/', '/live-sale/',

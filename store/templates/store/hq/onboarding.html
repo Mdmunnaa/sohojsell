@@ -71,11 +71,12 @@ a.tag.pick { color: var(--panel); background: var(--ink); border-color: var(--in
           <a class="strong" href="{% url 'hq_shop' shop.id %}">{{ shop.name }}</a>
           <div class="meta">{% if row.days == 0 %}আজ{% else %}{{ row.days }} দিন আগে{% endif %} খুলেছে · <span class="st st-{{ p.status }}">{{ p.status|hq_status }}</span>{% if p.status == 'trial' and p.days_left is not None and p.days_left >= 0 %} {{ p.days_left }} দিন বাকি{% endif %}</div>
           <div class="meta"><a href="{{ shop.storefront_url }}" target="_blank" rel="noopener">{{ shop.slug }}</a>{% if shop.custom_domain %} · {{ shop.custom_domain }}{% endif %}</div>
+          {% if shop.owner_email %}<div class="meta">{{ shop.owner_email }}{% if shop.email_verified_at %} · ইমেইল নিশ্চিত{% endif %}</div>{% endif %}
           <div class="meta">এসেছে:
             {% if shop.affiliate_id %}অ্যাফিলিয়েট <a href="{% url 'hq_affiliate' shop.affiliate_id %}">{{ shop.affiliate.name }}</a>-এর লিংকে{% if row.source %} · {% endif %}{% elif shop.referred_by_id %}<a href="{% url 'hq_shop' shop.referred_by_id %}">{{ shop.referred_by.name }}</a>-এর ব্যানার থেকে{% if row.source %} · {% endif %}{% endif %}{% if row.source %}{{ row.source }}{% if row.landing %} · প্রথম পাতা {{ row.landing|truncatechars:48 }}{% endif %}{% elif not shop.affiliate_id and not shop.referred_by_id %}<span class="faint">{{ unknown }}</span>{% endif %}
           </div>
         </td>
-        <td data-label="ধাপ:"><span class="st st-{{ p.stage_class }}">{{ p.stage_label }}</span>{% if p.paid %}<div class="meta" style="margin-top: 4px"><span class="st st-ok">টাকা দিয়েছে</span></div>{% endif %}</td>
+        <td data-label="ধাপ:">{% if shop.contact_verify_required %}<span class="st st-bad">নম্বর যাচাই বাকি</span><div style="margin-top: 4px"></div>{% endif %}<span class="st st-{{ p.stage_class }}">{{ p.stage_label }}</span>{% if p.paid %}<div class="meta" style="margin-top: 4px"><span class="st st-ok">টাকা দিয়েছে</span></div>{% endif %}</td>
         <td style="min-width: 260px"><div class="tags">
           <span class="tag{% if p.products %} on{% endif %}">প্রোডাক্ট {{ p.products|hq_num }}</span>
           <span class="tag{% if p.orders %} on{% endif %}">অর্ডার {{ p.orders|hq_num }}{% if p.web_orders %} (ওয়েবসাইটে {{ p.web_orders|hq_num }}){% endif %}</span>

@@ -21,7 +21,7 @@ from . import views_dues
 from . import views_stock
 from . import views_demo
 from . import hq_views
-from . import hq_affiliates, hq_onboarding, views_affiliate
+from . import contact_verify, hq_affiliates, hq_onboarding, views_affiliate
 
 def favicon(request):
     from django.shortcuts import redirect
@@ -198,6 +198,9 @@ urlpatterns = [
     path('saas-master/shops/', hq_views.shops, name='manage_shops'),
     path('saas-master/shops/<int:shop_id>/', hq_views.shop_detail, name='hq_shop'),
     path('saas-master/shops/<int:shop_id>/action/', hq_views.shop_action, name='hq_shop_action'),
+    path('verify/', contact_verify.verify_page, name='contact_verify'),                 # সাইনআপের পর নম্বর যাচাই
+    path('verify/email/<str:token>/', contact_verify.email_confirm, name='contact_verify_email'),
+    path('saas-master/shops/<int:shop_id>/verify-phone/', contact_verify.hq_mark_verified, name='hq_mark_verified'),
     path('saas-master/onboarding/', hq_onboarding.onboarding, name='hq_onboarding'),     # নতুন সেলার: কে কোথায়
     path('saas-master/onboarding/<int:shop_id>/contacted/', hq_onboarding.mark_contacted, name='hq_onboarding_contacted'),
     path('saas-master/unpaid/', hq_views.unpaid, name='hq_unpaid'),          # ৯০ দিনের নিয়ম

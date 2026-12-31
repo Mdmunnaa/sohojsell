@@ -98,8 +98,8 @@ class AffiliateSignupTests(TestCase):
 
     def _signup(self, phone='01712345678', subdomain='newshop'):
         return self.client.post(reverse('signup'), {
-            'shop_name': 'New Shop', 'subdomain': subdomain, 'phone': phone, 'password': 'secret12',
-            'password2': 'secret12', 'website': ''})
+            'shop_name': 'New Shop', 'subdomain': subdomain, 'phone': phone, 'email': f'{subdomain}@example.com',
+            'password': 'secret12', 'password2': 'secret12', 'website': ''})
 
     def test_signup_through_link_gives_45_day_trial_and_belongs_to_affiliate(self):
         self.client.get('/a/rahim/', HTTP_USER_AGENT=BROWSER)
@@ -107,7 +107,7 @@ class AffiliateSignupTests(TestCase):
         self.assertIn('৪৫ দিন ফ্রি', page)
         self.assertIn('Rahim Ahmed', page)
         response = self._signup()
-        self.assertRedirects(response, reverse('dashboard'), fetch_redirect_response=False)
+        self.assertRedirects(response, reverse('contact_verify'), fetch_redirect_response=False)
         shop = Shop.objects.get(slug='newshop')
         self.assertEqual(shop.affiliate, self.aff)
         self.assertEqual((timezone.localtime(shop.trial_ends_at).date() - timezone.localdate()).days, 45)

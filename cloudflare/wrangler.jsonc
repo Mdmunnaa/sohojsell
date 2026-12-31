@@ -56,6 +56,9 @@
 		"CLOUDFLARE_ZONE_ID": "651c55cfc341d530311eb98da84acd30",
 		// Lightsail-এর স্থায়ী IP (../deploy/edge/README.md) — শুধু "proxy" mode-এ খালি ডোমেইনের A রেকর্ডে দেখায়।
 		"CUSTOM_DOMAIN_IP": "13.250.194.142",
+		// ইমেইল Amazon SES দিয়ে (store/ses_backend.py) — sellpunch.com এই Region-এ যাচাই করা। চাবি দুটো Secret:
+		// AWS_SES_ACCESS_KEY_ID, AWS_SES_SECRET_ACCESS_KEY (ড্যাশবোর্ডে, এখানে না)।
+		"AWS_SES_REGION": "ap-southeast-1",
 		// "true" থাকলে প্রতি ৫ মিনিটে সার্ভারকে জাগিয়ে রাখে, কাস্টমারকে অপেক্ষা করতে হয় না
 		"KEEP_WARM": "true"
 	},

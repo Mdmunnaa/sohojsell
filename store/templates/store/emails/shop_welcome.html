@@ -1,0 +1,28 @@
+{% extends "store/emails/base.html" %}
+{% block title %}{{ shop.name }} — SellPunch-এ স্বাগতম{% endblock %}
+{% block preheader %}আপনার দোকানের ওয়েবসাইট তৈরি। ইমেইলটা একবার নিশ্চিত করে নিন।{% endblock %}
+{% block content %}
+    <tr><td style="padding:28px 28px 6px;">
+      <h1 style="margin:0 0 10px;font-size:22px;line-height:1.45;color:#1f1a19;font-weight:700;">স্বাগতম, {{ shop.name }}!</h1>
+      <p style="margin:0;font-size:15px;line-height:1.8;color:#4a3f3d;">আপনার দোকানের ওয়েবসাইট তৈরি হয়ে গেছে: <a href="{{ site_url }}" style="color:#B32A20;font-weight:600;">{{ site_host }}</a>। {{ trial_days_bn }} দিন Premium-এর সব সুবিধা ফ্রি, কোনো কার্ড লাগে না।</p>
+    </td></tr>
+    {% if verify_url %}
+    <tr><td style="padding:20px 28px 4px;">
+      <p style="margin:0 0 14px;font-size:15px;line-height:1.8;color:#4a3f3d;">এই ইমেইল ঠিকানাটা আপনার হলে নিচের বোতামে একবার চাপুন। বিলের রসিদ আর জরুরি খবর তখন এখানেই আসবে।</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:#D63A2F;border-radius:10px;">
+        <a href="{{ verify_url }}" style="display:inline-block;padding:13px 30px;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;">ইমেইল নিশ্চিত করুন</a>
+      </td></tr></table>
+      <p style="margin:10px 0 0;font-size:12.5px;line-height:1.7;color:#7a6b68;">লিংকটা ৭ দিন চলবে। বোতাম কাজ না করলে এটা ব্রাউজারে খুলুন:<br><a href="{{ verify_url }}" style="color:#B32A20;word-break:break-all;">{{ verify_url }}</a></p>
+    </td></tr>
+    {% endif %}
+    <tr><td style="padding:22px 28px 10px;">
+      <div style="font-size:15px;font-weight:700;color:#1f1a19;margin-bottom:8px;">শুরু করতে তিনটা কাজ</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14.5px;line-height:1.75;color:#4a3f3d;">
+        <tr><td valign="top" width="26" style="color:#B32A20;font-weight:700;">১.</td><td style="padding-bottom:6px;">প্রোডাক্ট তুলুন — ছবি, দাম আর স্টক। অন্য কোথাও তালিকা থাকলে একসাথে আনা যায়।</td></tr>
+        <tr><td valign="top" style="color:#B32A20;font-weight:700;">২.</td><td style="padding-bottom:6px;">লোগো, ফোন নম্বর আর ঠিকানা দিন, কুরিয়ার যোগ করুন।</td></tr>
+        <tr><td valign="top" style="color:#B32A20;font-weight:700;">৩.</td><td>ওয়েবসাইটের লিংক Facebook পেইজ আর গ্রুপে শেয়ার করুন — অর্ডার সরাসরি ড্যাশবোর্ডে আসবে।</td></tr>
+      </table>
+      <p style="margin:16px 0 0;"><a href="{{ dashboard_url }}" style="color:#B32A20;font-weight:700;text-decoration:none;">ড্যাশবোর্ডে যান</a> &nbsp;·&nbsp; <a href="{{ guide_url }}" style="color:#B32A20;text-decoration:none;">সব নিয়ম ধাপে ধাপে (গাইড)</a></p>
+    </td></tr>
+{% endblock %}
+{% block why %}<br>{{ shop.name }}-এর SellPunch অ্যাকাউন্টে এই ঠিকানা দেওয়া হয়েছে বলে এই ইমেইল পাচ্ছেন। আপনি না হলে কিছু করতে হবে না।{% endblock %}

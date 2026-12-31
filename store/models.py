@@ -137,6 +137,13 @@ class Shop(models.Model):
     signup_first_seen = models.DateField(null=True, blank=True, editable=False)
     # Master HQ → নতুন সেলার: শেষ কবে "যোগাযোগ করেছি" চাপা হয়েছে (store/hq_onboarding.py)
     hq_contacted_at = models.DateTimeField(null=True, blank=True, editable=False)
+    # মালিকের ইমেইল আর সাইনআপের পর যাচাই (store/contact_verify.py) — ইমেইল ওয়েবসাইটে দেখায় না
+    owner_email = models.EmailField(max_length=254, blank=True, default='', editable=False)
+    contact_verify_required = models.BooleanField(default=False, editable=False)   # নতুন নিজে-সাইনআপে True
+    verified_phone = models.CharField(max_length=15, blank=True, default='', editable=False)
+    phone_verified_at = models.DateTimeField(null=True, blank=True, editable=False)
+    verified_email = models.EmailField(max_length=254, blank=True, default='', editable=False)
+    email_verified_at = models.DateTimeField(null=True, blank=True, editable=False)
     # মেয়াদ শেষের পরের SMS (store/retention.py): কোন মেয়াদের জন্য, কোন ধাপ (১/৭/৩০/৬০/৮০ দিন), কবে গেছে
     expiry_warn_end = models.DateField(null=True, blank=True, editable=False)
     expiry_warn_stage = models.PositiveSmallIntegerField(default=0, editable=False)
@@ -1265,6 +1272,7 @@ class HQAuditLog(models.Model):
         'aff_code': 'অ্যাফিলিয়েটের লিংক বদল',
         'aff_shop': 'অ্যাফিলিয়েটের দোকান যোগ/সরানো',
         'onboard_contact': 'নতুন সেলারের সাথে যোগাযোগ',
+        'contact_verify': 'সাইনআপের নম্বর/ইমেইল যাচাই',
     }
 
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
@@ -1670,3 +1678,30 @@ class AffiliateCommission(models.Model):
 
     def __str__(self):
         return f'{self.affiliate.code} · {self.shop_name} · ৳{self.amount}'
+
+
+class ContactVerifyCode(models.Model):
+    """
+    সাইনআপের পর মোবাইলের SMS কোড বা ইমেইলের "নিশ্চিত করুন" লিংক (store/contact_verify.py)।
+    কোড নিজে রাখা হয় না, শুধু তার hash; সারিগুলো থেকেই পাঠানোর সীমা (মিনিটে ১, ঘণ্টায় ৩, দিনে ৬) গোনা হয়।
+    """
+    PHONE, EMAIL = 'phone', 'email'
+    CHANNELS = [(PHONE, 'মোবাইল'), (EMAIL, 'ইমেইল')]
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='contact_verify_codes')
+    channel = models.CharField(max_length=10, choices=CHANNELS)
+    target = models.CharField(max_length=254)          # কোন নম্বর বা ইমেইলে পাঠানো
+    code_hash = models.CharField(max_length=64, blank=True, default='')
+    attempts = models.PositiveSmallIntegerField(default=0)
+    sent = models.BooleanField(null=True, blank=True)   # গেটওয়ে/SES নিয়েছে কি না (None = এখনো জানা নেই)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+    request_ip = models.GenericIPAddressField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+        indexes = [models.Index(fields=['user', 'channel', 'created_at'])]
+
+    def __str__(self):
+        return f'{self.get_channel_display()} {self.target}'
