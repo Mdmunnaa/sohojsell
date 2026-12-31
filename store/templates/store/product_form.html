@@ -5,7 +5,8 @@
 {% block content %}
 {% comment %}
   প্রোডাক্ট যোগ আর এডিট — একই পাতা (views.add_product / views.edit_product, forms.ProductForm)।
-  ভাগ: কী প্রোডাক্ট → কীভাবে বিক্রি হয় (পিস/কেজি…) আর দাম → স্টক → বারকোড → ছবি (৩টা) আর YouTube ভিডিও → সাইজ/রং।
+  ক্রম: ছবি → নাম, দাম, কয়টা আছে → সাইজ/রং → "আরও অপশন" (বিবরণ, ক্যাটাগরি, পিস/কেজি, কেনা দাম, আগের দাম,
+  স্টক সতর্কতা, বারকোড, ভিডিও, চালু/বন্ধ)। নতুন প্রোডাক্টে "আরও অপশন" ভাঁজ করা — ফোনে এক স্ক্রিনেই কাজ শেষ।
 {% endcomment %}
 {% include 'store/partials/cam_scanner.html' %}
 <style>
@@ -79,6 +80,21 @@
   .pf-live small { color: #64748B; font-size: 12.5px; }
   .pf-live .form-check-input { width: 3rem; height: 1.6rem; cursor: pointer; margin: 0; }
   .pf-live .form-check-input:checked { background-color: #059669; border-color: #059669; }
+  /* ছবি সবার আগে — বড় ঘর */
+  .pf-card h2 i { color: #64748B; font-size: 16px; }
+  .pf-photos .pf-tiles { grid-template-columns: 1.6fr 1fr 1fr; max-width: 420px; align-items: start; }
+  .pf-photos .pf-tile:first-child .pv { font-size: 30px; border-color: #94A3B8; background-color: #F1F5F9; }
+  .pf-photos .pf-tile:first-child .pv small { font-size: 13px; color: #334155; }
+  /* আরও অপশন */
+  .pf-more { margin-bottom: 14px; }
+  .pf-more > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border: 1px dashed #CBD5E1; border-radius: 18px; padding: 14px 18px; margin-bottom: 14px; }
+  .pf-more > summary::-webkit-details-marker { display: none; }
+  .pf-more > summary b { display: block; font-size: 15px; color: #0F172A; }
+  .pf-more > summary small { display: block; color: #64748B; font-size: 12.5px; margin-top: 2px; }
+  .pf-more > summary i { color: #64748B; transition: transform .15s; }
+  .pf-more[open] > summary { border-style: solid; }
+  .pf-more[open] > summary i { transform: rotate(180deg); }
+  .pf-import { margin: 18px 0 0; }
   /* সেভ */
   .pf-save { position: sticky; bottom: 0; z-index: 5; background: linear-gradient(to top, #F8FAFC 75%, transparent); padding: 14px 0 4px; display: flex; gap: 10px; }
   .pf-save button { border-radius: 14px; font-weight: 800; padding: 14px 18px; font-size: 15.5px; border: 0; }
@@ -98,7 +114,7 @@
   <div class="pf-head">
     <div>
       <h1>{% if product %}{{ product.name }}{% else %}নতুন প্রোডাক্ট{% endif %}</h1>
-      <div class="meta">{% if product %}যা বদলাতে চান বদলে নিচে সেভ চাপুন।{% else %}শুধু নাম, দাম আর স্টক দিলেই চলবে — বাকিগুলো ঐচ্ছিক।{% endif %}</div>
+      <div class="meta">{% if product %}যা বদলাতে চান বদলে নিচে সেভ চাপুন।{% else %}ছবি, নাম, দাম আর কয়টা আছে — এটুকু দিলেই ওয়েবসাইটে উঠে যাবে। বাকি সব "আরও অপশন"-এ, পরেও দেওয়া যায়।{% endif %}</div>
     </div>
     <div class="d-flex gap-2 align-items-center">
       {% if product %}<a class="pf-hist" href="{% url 'stock_history' %}?product={{ product.pk }}"><i class="bi bi-clock-history me-1"></i>স্টকের হিসাব</a>{% endif %}
@@ -106,43 +122,86 @@
     </div>
   </div>
 
-  {% if not product %}
-  <a href="{% url 'product_import' %}" class="pf-import">
-    <i class="bi bi-box-arrow-in-down" style="font-size:18px"></i>
-    <span>অনেক প্রোডাক্ট? Shopify, WooCommerce বা Excel থেকে ছবিসহ একসাথে সব আনুন</span>
-    <i class="bi bi-arrow-right ms-auto"></i>
-  </a>
-  {% endif %}
-
   {% if form.non_field_errors %}<div class="alert alert-danger rounded-4">{{ form.non_field_errors.0 }}</div>{% endif %}
 
   <form method="post" enctype="multipart/form-data" id="pfForm" novalidate>
     {% csrf_token %}
 
+    {# ১. ছবি — অনলাইনে বেচতে সবচেয়ে জরুরি, আর সেলারের ফোনের গ্যালারিতে আগেই থাকে, তাই সবার আগে #}
+    <div class="pf-card pf-photos">
+      <h2><i class="bi bi-camera"></i> ছবি</h2>
+      <p class="sub">ঘরে চাপ দিয়ে গ্যালারি থেকে বাছুন বা ক্যামেরায় তুলুন। প্রথমটা মূল ছবি। মোবাইলের ছবিই যথেষ্ট — ওয়েবসাইটে কাস্টমার সরিয়ে সব ছবি দেখবেন, চাপ দিলে জুম।</p>
+      <div class="pf-tiles">
+        {% for slot in image_slots %}
+        <div class="pf-tile{% if slot.url %} has{% endif %}">
+          <label class="pv" for="id_{{ slot.field }}"{% if slot.url %} style="background-image:url('{{ slot.url }}')"{% endif %}>
+            <i class="bi bi-{% if forloop.first %}image{% else %}plus-lg{% endif %}"></i><small>{% if forloop.first %}মূল ছবি{% else %}আরও ছবি{% endif %}</small>
+          </label>
+          {% if forloop.first %}<span class="main-tag">মূল</span>{% endif %}
+          <input type="file" name="{{ slot.field }}" accept="image/*" id="id_{{ slot.field }}" class="visually-hidden" data-slot-input>
+          {% if slot.url %}<label class="clear"><input type="checkbox" name="{{ slot.field }}-clear" data-slot-clear> সরান</label>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% for field in form %}{% if field.name == 'image' or field.name == 'image_2' or field.name == 'image_3' %}{% if field.errors %}<div class="err">{{ field.errors.0 }}</div>{% endif %}{% endif %}{% endfor %}
+
+    </div>
+
+    {# ২. নাম, দাম, কয়টা আছে — এটুকু দিলেই প্রোডাক্ট দোকানে ওঠে #}
     <div class="pf-card">
-      <h2><span class="n">১</span> কী প্রোডাক্ট</h2>
-      <p class="sub">কাস্টমার আর রসিদে এই নামই দেখাবে।</p>
-      <div class="mb-3">
-        <label class="lb" for="{{ form.name.id_for_label }}">নাম</label>
+      <h2><i class="bi bi-tag"></i> নাম আর দাম</h2>
+      <div class="mb-3 mt-2">
+        <label class="lb" for="{{ form.name.id_for_label }}">প্রোডাক্টের নাম</label>
         {{ form.name }}
         {% if form.name.errors %}<div class="err">{{ form.name.errors.0 }}</div>{% endif %}
       </div>
       <div class="pf-grid two">
         <div>
-          <label class="lb" for="{{ form.category.id_for_label }}">ক্যাটাগরি <span class="opt">(ঐচ্ছিক)</span></label>
-          {{ form.category }}
-          <div class="help"><a href="{% url 'category_list' %}" target="_blank" rel="noopener">নতুন ক্যাটাগরি বানান</a></div>
+          <label class="lb" for="{{ form.price.id_for_label }}">বিক্রির দাম <span class="per opt"></span></label>
+          <div class="pf-money"><span>৳</span>{{ form.price }}</div>
+          {% if form.price.errors %}<div class="err">{{ form.price.errors.0 }}</div>{% endif %}
         </div>
         <div>
-          <label class="lb" for="{{ form.description.id_for_label }}">বিবরণ <span class="opt">(ঐচ্ছিক)</span></label>
-          {{ form.description }}
+          <label class="lb" for="{{ form.stock_quantity.id_for_label }}">কয়টা আছে এখন</label>
+          <div class="pf-qty">{{ form.stock_quantity }}<span class="unit-name">টা</span></div>
+          {% if form.stock_quantity.errors %}<div class="err">{{ form.stock_quantity.errors.0 }}</div>{% endif %}
+          <div class="help" id="pfStockHelp" style="display:none">সাইজ/রং দেওয়া আছে — স্টক নিচে প্রতিটা আলাদা করে লিখুন, এখানে যোগফল আসবে।</div>
+          <div class="help" id="pfStockZero" style="display:none">০ থাকলে ওয়েবসাইটে "স্টক শেষ" দেখাবে।</div>
         </div>
       </div>
     </div>
 
-    <div class="pf-card">
-      <h2><span class="n">২</span> কীভাবে বিক্রি হয়, কত দামে</h2>
-      <p class="sub">চাল-ডাল, তেল, কাপড়ের মতো জিনিস ওজন বা মাপে বিক্রি হলে কেজি/লিটার/মিটার বেছে নিন — দাম হবে প্রতি একক, POS-এ ১.৫ কেজিও বিক্রি করা যাবে।</p>
+    {# সাইজ/রং: জামা-জুতায় দরকার, বাকিদের না — নতুন প্রোডাক্টে এক লাইনে ভাঁজ করা #}
+    <details class="pf-more pf-sizes" id="pfSizes"{% if product or variant_rows %} open{% endif %}>
+      <summary>
+        <span><b><i class="bi bi-grid-3x3-gap-fill me-1"></i>সাইজ বা রং আছে?</b><small>যেমন S, M, L, XL বা লাল, নীল — প্রতিটার স্টক আলাদা</small></span>
+        <i class="bi bi-chevron-down"></i>
+      </summary>
+    {% include 'store/partials/variant_editor.html' %}
+    </details>
+
+    {# বাকি সব ঐচ্ছিক — নতুন প্রোডাক্টে ভাঁজ করা, এডিটে বা কোনো ঘরে ভুল থাকলে খোলা #}
+    <details class="pf-more" id="pfMore"{% if product or form.category.errors or form.description.errors or form.cost_price.errors or form.compare_price.errors or form.unit.errors or form.low_stock_at.errors or form.barcode.errors or form.extra_barcodes.errors or form.video_url.errors %} open{% endif %}>
+      <summary>
+        <span><b>আরও অপশন</b><small>বিবরণ, ক্যাটাগরি, কেনা দাম, ছাড়ের দাম, কেজি/লিটারে বিক্রি, বারকোড, ভিডিও</small></span>
+        <i class="bi bi-chevron-down"></i>
+      </summary>
+
+      <div class="pf-card">
+        <h2>বিবরণ আর ক্যাটাগরি</h2>
+        <p class="sub">ওয়েবসাইটে প্রোডাক্টের পাতায় কাস্টমার এগুলো দেখবেন।</p>
+        <div class="mb-3">
+          <label class="lb" for="{{ form.description.id_for_label }}">বিবরণ</label>
+          {{ form.description }}
+        </div>
+        <label class="lb" for="{{ form.category.id_for_label }}">ক্যাটাগরি</label>
+        {{ form.category }}
+        <div class="help"><a href="{% url 'category_list' %}" target="_blank" rel="noopener">নতুন ক্যাটাগরি বানান</a></div>
+      </div>
+
+      <div class="pf-card">
+        <h2>দাম আর স্টকের খুঁটিনাটি</h2>
+        <p class="sub">চাল-ডাল, তেল, কাপড়ের মতো জিনিস ওজন বা মাপে বিক্রি হলে কেজি/লিটার/মিটার বেছে নিন — দাম হবে প্রতি একক, POS-এ ১.৫ কেজিও বিক্রি করা যাবে।</p>
       <div class="pf-units" role="radiogroup" aria-label="কীভাবে বিক্রি হয়">
         {% for radio in form.unit %}
         <label>{{ radio.tag }}<span class="u"><b>{{ radio.choice_label }}</b><small>{% if radio.data.value == 'pcs' %}গুনে{% else %}মেপে{% endif %}</small></span></label>
@@ -151,11 +210,6 @@
       {% if form.unit.errors %}<div class="err">{{ form.unit.errors.0 }}</div>{% endif %}
 
       <div class="pf-grid mt-3">
-        <div>
-          <label class="lb" for="{{ form.price.id_for_label }}">বিক্রির দাম <span class="per opt"></span></label>
-          <div class="pf-money"><span>৳</span>{{ form.price }}</div>
-          {% if form.price.errors %}<div class="err">{{ form.price.errors.0 }}</div>{% endif %}
-        </div>
         <div>
           <label class="lb" for="{{ form.cost_price.id_for_label }}">কেনা দাম <span class="per opt"></span></label>
           <div class="pf-money"><span>৳</span>{{ form.cost_price }}</div>
@@ -166,33 +220,19 @@
           <div class="pf-money"><span>৳</span>{{ form.compare_price }}</div>
           {% if form.compare_price.errors %}<div class="err">{{ form.compare_price.errors.0 }}</div>{% endif %}
         </div>
-      </div>
-      <div class="pf-profit" id="pfProfit" aria-live="polite"></div>
-      <div class="help">কেনা দাম শুধু আপনি দেখবেন — লাভের হিসাবের জন্য। আগের দাম দিলে ওয়েবসাইটে কেটে দেওয়া দাম আর % ছাড় দেখায়।</div>
-    </div>
-
-    <div class="pf-card">
-      <h2><span class="n">৩</span> স্টক</h2>
-      <p class="sub">বিক্রি হলে নিজে থেকে কমে, ফেরত বা বাতিল হলে বাড়ে। কম পড়লে ড্যাশবোর্ডে জানাবে।</p>
-      <div class="pf-grid two">
-        <div>
-          <label class="lb" for="{{ form.stock_quantity.id_for_label }}">এখন কত আছে</label>
-          <div class="pf-qty">{{ form.stock_quantity }}<span class="unit-name">টা</span></div>
-          {% if form.stock_quantity.errors %}<div class="err">{{ form.stock_quantity.errors.0 }}</div>{% endif %}
-          <div class="help" id="pfStockHelp" style="display:none">সাইজ/রং দেওয়া আছে — স্টক নিচে প্রতিটা আলাদা করে লিখুন, এখানে যোগফল আসবে।</div>
-        </div>
         <div>
           <label class="lb" for="{{ form.low_stock_at.id_for_label }}">কত থাকলে সতর্ক করবে</label>
           <div class="pf-qty">{{ form.low_stock_at }}<span class="unit-name">টা</span></div>
           {% if form.low_stock_at.errors %}<div class="err">{{ form.low_stock_at.errors.0 }}</div>{% endif %}
-          <div class="help">এর সমান বা কম হলে "স্টক শেষের পথে" দেখাবে। ০ দিলে সতর্ক করবে না।</div>
         </div>
       </div>
-    </div>
+      <div class="pf-profit" id="pfProfit" aria-live="polite"></div>
+      <div class="help">কেনা দাম শুধু আপনি দেখবেন — লাভের হিসাবের জন্য। আগের দাম দিলে ওয়েবসাইটে কেটে দেওয়া দাম আর % ছাড় দেখায়। স্টক সতর্কতার সমান বা কম হলে "স্টক শেষের পথে" দেখাবে (০ দিলে সতর্ক করবে না)।</div>
+      </div>
 
-    <div class="pf-card">
-      <h2><span class="n">৪</span> বারকোড <span class="opt" style="font-weight:500;color:#94A3B8;font-size:13px">(ঐচ্ছিক)</span></h2>
-      <p class="sub">প্যাকেটের বারকোড স্ক্যান করে দিন — POS-এ স্ক্যান করলেই প্রোডাক্ট বিলে উঠবে। ফাঁকা রাখলে আমরা একটা বানিয়ে দেব (লেবেল প্রিন্ট করা যাবে)।</p>
+      <div class="pf-card">
+        <h2>বারকোড</h2>
+        <p class="sub">প্যাকেটের বারকোড স্ক্যান করে দিন — POS-এ স্ক্যান করলেই প্রোডাক্ট বিলে উঠবে। ফাঁকা রাখলে আমরা একটা বানিয়ে দেব (লেবেল প্রিন্ট করা যাবে)।</p>
       <label class="lb" for="{{ form.barcode.id_for_label }}">মূল বারকোড</label>
       <div class="pf-code">
         {{ form.barcode }}
@@ -220,48 +260,38 @@
           </span>
         </div>
       </div>
-    </div>
-
-    <div class="pf-card">
-      <h2><span class="n">৫</span> ছবি আর ভিডিও <span class="opt" style="font-weight:500;color:#94A3B8;font-size:13px">(ঐচ্ছিক)</span></h2>
-      <p class="sub">৩টা পর্যন্ত ছবি — প্রথমটা মূল ছবি, ওয়েবসাইট আর POS-এ সবখানে দেখায়। মোবাইলে তোলা ছবি দিলেই হবে — আমরা ছোট করে নিই।</p>
-      <div class="pf-tiles">
-        {% for slot in image_slots %}
-        <div class="pf-tile{% if slot.url %} has{% endif %}">
-          <label class="pv" for="id_{{ slot.field }}"{% if slot.url %} style="background-image:url('{{ slot.url }}')"{% endif %}>
-            <i class="bi bi-{% if forloop.first %}image{% else %}plus-lg{% endif %}"></i><small>{% if forloop.first %}মূল ছবি{% else %}আরও ছবি{% endif %}</small>
-          </label>
-          {% if forloop.first %}<span class="main-tag">মূল</span>{% endif %}
-          <input type="file" name="{{ slot.field }}" accept="image/*" id="id_{{ slot.field }}" class="visually-hidden" data-slot-input>
-          {% if slot.url %}<label class="clear"><input type="checkbox" name="{{ slot.field }}-clear" data-slot-clear> সরান</label>{% endif %}
-        </div>
-        {% endfor %}
       </div>
-      {% for field in form %}{% if field.name == 'image' or field.name == 'image_2' or field.name == 'image_3' %}{% if field.errors %}<div class="err">{{ field.errors.0 }}</div>{% endif %}{% endif %}{% endfor %}
-      <div class="pf-img-help">ঘরে চাপ দিয়ে ছবি বাছুন। ওয়েবসাইটে কাস্টমার আঙুল দিয়ে সরিয়ে সব ছবি দেখবে, চাপ দিলে বড় করে জুম করতে পারবে।</div>
 
-      <div class="pf-video">
+      <div class="pf-card">
+        <div class="pf-video" style="margin-top:0">
         <label for="id_video_url"><i class="bi bi-youtube"></i> YouTube ভিডিও</label>
         <input type="url" name="video_url" id="id_video_url" value="{{ form.video_url.value|default_if_none:'' }}" placeholder="যেমন: https://youtu.be/…" autocomplete="off" spellcheck="false" inputmode="url" maxlength="300">
         {% if form.video_url.errors %}<div class="err">{{ form.video_url.errors.0 }}</div>{% endif %}
         <div class="pf-img-help">প্রোডাক্টের ভিডিও YouTube-এ আপলোড করে লিংকটা দিন (Shorts-ও চলে) — ওয়েবসাইটে ছবিগুলোর পরে ভিডিও দেখাবে।</div>
       </div>
-    </div>
-
-    {% include 'store/partials/variant_editor.html' %}
-
-    <div class="pf-card">
-      <div class="pf-live">
-        <div><b>বিক্রির জন্য চালু</b><small>বন্ধ করলে ওয়েবসাইট আর POS-এ দেখাবে না, কিন্তু মুছে যাবে না।</small></div>
-        <div class="form-check form-switch m-0">{{ form.is_active }}</div>
       </div>
-    </div>
+
+      <div class="pf-card">
+        <div class="pf-live">
+          <div><b>বিক্রির জন্য চালু</b><small>বন্ধ করলে ওয়েবসাইট আর POS-এ দেখাবে না, কিন্তু মুছে যাবে না।</small></div>
+          <div class="form-check form-switch m-0">{{ form.is_active }}</div>
+        </div>
+      </div>
+    </details>
 
     <div class="pf-save">
       {% if not product %}<button type="submit" class="more" name="next" value="another"><i class="bi bi-plus-lg me-1"></i> সেভ করে আরেকটা</button>{% endif %}
-      <button type="submit" class="go"><i class="bi bi-check2-circle me-1"></i> {% if product %}সেভ করুন{% else %}প্রোডাক্ট যোগ করুন{% endif %}</button>
+      <button type="submit" class="go"><i class="bi bi-check2-circle me-1"></i> {% if product %}সেভ করুন{% else %}দোকানে তুলুন{% endif %}</button>
     </div>
   </form>
+
+  {% if not product %}
+  <a href="{% url 'product_import' %}" class="pf-import">
+    <i class="bi bi-box-arrow-in-down" style="font-size:18px"></i>
+    <span>অনেক প্রোডাক্ট? Shopify, WooCommerce বা Excel থেকে ছবিসহ একসাথে সব আনুন</span>
+    <i class="bi bi-arrow-right ms-auto"></i>
+  </a>
+  {% endif %}
 </div>
 
 <script>
@@ -301,6 +331,10 @@
   new MutationObserver(() => { $('pfStockHelp').style.display = stock.readOnly ? '' : 'none'; })
     .observe(stock, { attributes: true, attributeFilter: ['readonly'] });
   $('pfStockHelp').style.display = stock.readOnly ? '' : 'none';
+  function zero() { $('pfStockZero').style.display = !stock.readOnly && stock.value.trim() !== '' && parseFloat(toEn(stock.value)) <= 0 ? '' : 'none'; }
+  stock.addEventListener('input', zero); zero();
+  // কেজি/লিটার বা অন্য অপশন বাছা থাকলে (এডিট) "আরও অপশন" খোলা — নাহলে এককের নাম লুকিয়ে থাকে
+  if (unitNow() !== 'pcs') $('pfMore').open = true;
 
   // ছবির প্রিভিউ (৩টা ঘর) — নতুন ছবি বাছলে "সরান" টিক উঠে যায়
   document.querySelectorAll('[data-slot-input]').forEach(input => input.addEventListener('change', e => {
@@ -316,6 +350,22 @@
   document.querySelectorAll('[data-slot-clear]').forEach(box => box.addEventListener('change', () => {
     box.closest('.pf-tile').classList.toggle('removing', box.checked);
   }));
+
+  // জরুরি ঘর ফাঁকা থাকলে সার্ভারে পাঠানোর আগেই বলা — নাহলে ফেরত আসা পাতায় বাছা ছবি হারিয়ে যায়
+  const NEED = [['id_name', 'প্রোডাক্টের নাম লিখুন'], ['id_price', 'বিক্রির দাম লিখুন']];
+  {% if not product %}NEED.push(['id_stock_quantity', 'কয়টা আছে লিখুন — ০ থাকলে ওয়েবসাইটে "স্টক শেষ" দেখাবে']);{% endif %}
+  $('pfForm').addEventListener('submit', e => {
+    let first = null;
+    NEED.forEach(([id, msg]) => {
+      const el = $(id), wrap = el.closest('.pf-money, .pf-qty') || el;
+      let tip = wrap.parentElement.querySelector('.err.js');
+      if (el.readOnly || el.value.trim() !== '') { if (tip) tip.remove(); return; }
+      if (!tip) { tip = document.createElement('div'); tip.className = 'err js'; wrap.after(tip); }
+      tip.textContent = msg;
+      first = first || el;
+    });
+    if (first) { e.preventDefault(); first.focus(); first.scrollIntoView({ block: 'center' }); }
+  });
 
   // হাতের বারকোড স্ক্যানার কোডের শেষে Enter চাপে — তাতে ফর্ম আধা-ভরা অবস্থায় জমা হয়ে যেত
   $('id_barcode').addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });

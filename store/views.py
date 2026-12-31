@@ -342,7 +342,16 @@ def product_list(request):
     keep = request.GET.copy()
     keep.pop('page', None)
     low_count = Product.objects.filter(stock_log.low_stock_q(), shop=shop, is_active=True).count()
+    just_added = None
+    added_id = request.session.pop('just_added', None)
+    if added_id:
+        just_added = Product.objects.filter(pk=added_id, shop=shop).first()
+    if just_added is not None:
+        from .links import absolute_storefront_link
+        just_added.site_link = absolute_storefront_link(shop, 'storefront_product_detail', just_added.pk)
+        just_added.first_one = not Product.objects.filter(shop=shop).exclude(pk=just_added.pk).exists()
     return render(request, 'store/products.html', {'page_obj': page_obj, 'categories': categories, 'shop': shop,
+                                                   'just_added': just_added,
                                                    'query': keep.urlencode(), 'low_count': low_count,
                                                    'filtered': bool(q or cat_id or status),
                                                    # প্যাকেজের সীমার বাইরে — ওয়েবসাইটে লুকানো (store/plans.py)
@@ -388,9 +397,11 @@ def add_product(request):
                 variants.save_rows(product, rows, stock_user=request.user, stock_reason='new')
                 if not product.has_variants:
                     stock_log.record(product.pk, None, product.stock_quantity, reason='new', user=request.user)
-            messages.success(request, f'"{product.name}" যোগ হয়েছে।')
             if request.POST.get('next') == 'another':
+                messages.success(request, f'"{product.name}" যোগ হয়েছে।')
                 return redirect('add_product')
+            # প্রোডাক্টের তালিকার মাথায় "দোকানে উঠে গেছে" কার্ড: ওয়েবসাইটে দেখা, Facebook-এ শেয়ার, আরেকটা
+            request.session['just_added'] = product.pk
             return redirect('product_list')
     else:
         form = ProductForm(shop=shop)

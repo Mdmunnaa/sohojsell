@@ -71,6 +71,50 @@
   </div>
 </div>
 
+{% if just_added %}
+{# নতুন প্রোডাক্ট সেভ হলেই — দোকানে উঠে গেছে, এখনই দেখা আর শেয়ার করা (views.add_product) #}
+<style>
+  .ja { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: center; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 18px; padding: 14px 16px; margin-bottom: 16px; }
+  .ja-img { width: 72px; height: 72px; border-radius: 14px; object-fit: cover; border: 1px solid #D1FAE5; background: #fff; }
+  .ja-img.none { display: flex; align-items: center; justify-content: center; color: #94A3B8; font-size: 26px; }
+  .ja h2 { font-size: 16.5px; font-weight: 800; color: #065F46; margin: 0 0 2px; }
+  .ja p { margin: 0; color: #047857; font-size: 13.5px; }
+  .ja-acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+  .ja-acts a, .ja-acts button { border-radius: 11px; font-weight: 700; font-size: 13.5px; padding: 9px 14px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; border: 1px solid #A7F3D0; background: #fff; color: #065F46; }
+  .ja-acts .main { background: #059669; border-color: #059669; color: #fff; }
+  .ja-acts .fb { background: #1877F2; border-color: #1877F2; color: #fff; }
+  @media (max-width: 520px) { .ja-acts a, .ja-acts button { flex: 1 1 calc(50% - 8px); justify-content: center; } }
+</style>
+<div class="ja" role="status">
+  {% if just_added.image %}<img class="ja-img" src="{{ just_added.thumb_url }}" alt="">{% else %}<div class="ja-img none"><i class="bi bi-image"></i></div>{% endif %}
+  <div>
+    {% if just_added.is_active %}
+    <h2><i class="bi bi-check-circle-fill me-1"></i>{% if just_added.first_one %}আপনার প্রথম প্রোডাক্ট দোকানে উঠে গেছে!{% else %}দোকানে উঠে গেছে{% endif %}</h2>
+    <p>"{{ just_added.name }}" — ৳{{ just_added.price|floatformat:"-2"|bn }}। এখন ওয়েবসাইটে দেখা যাচ্ছে, লিংক শেয়ার করলেই কাস্টমার অর্ডার করতে পারবেন।</p>
+    {% else %}
+    <h2>"{{ just_added.name }}" সেভ হয়েছে</h2>
+    <p>বিক্রির জন্য বন্ধ রাখা আছে, তাই ওয়েবসাইটে দেখাচ্ছে না। চালু করতে প্রোডাক্টটা এডিট করুন।</p>
+    {% endif %}
+  </div>
+  <div class="ja-acts">
+    {% if just_added.is_active %}
+    <a class="main" href="{{ just_added.site_link }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> ওয়েবসাইটে দেখুন</a>
+    <a class="fb" href="https://www.facebook.com/sharer/sharer.php?u={{ just_added.site_link|urlencode:'' }}" target="_blank" rel="noopener"><i class="bi bi-facebook"></i> Facebook-এ শেয়ার</a>
+    <button type="button" data-copy="{{ just_added.site_link }}"><i class="bi bi-link-45deg"></i> <span>লিংক কপি</span></button>
+    {% endif %}
+    <a href="{% url 'add_product' %}"><i class="bi bi-plus-lg"></i> আরেকটা যোগ করুন</a>
+  </div>
+</div>
+<script>
+  document.querySelectorAll('.ja [data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var done = function () { b.querySelector('span').textContent = 'কপি হয়েছে'; };
+      if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copy')).then(done, function () {});
+    });
+  });
+</script>
+{% endif %}
+
 {% if hidden_on_site %}
 <a class="pl-low" href="{% url 'billing' %}" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a">
   <i class="bi bi-eye-slash" style="color:#2563eb"></i>

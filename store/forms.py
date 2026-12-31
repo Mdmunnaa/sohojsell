@@ -67,6 +67,7 @@ class ProductForm(forms.ModelForm):
         if not self.instance.pk and not self.is_bound:
             self.initial.setdefault('cost_price', '')
             self.initial.setdefault('stock_quantity', '')
+            self.fields['stock_quantity'].widget.attrs['placeholder'] = 'যেমন ১০'
         if self.instance.pk and not self.is_bound:
             self.initial['extra_barcodes'] = '\n'.join(
                 self.instance.extra_barcodes.filter(variant__isnull=True).values_list('code', flat=True))
@@ -88,6 +89,18 @@ class ProductForm(forms.ModelForm):
         if extra:
             return f'"{extra.product.name}"'
         return None
+
+    def clean_stock_quantity(self):
+        """
+        নতুন প্রোডাক্টে "কয়টা আছে" লিখতেই হয় — আগে ফাঁকা রাখলে ০ ধরা হতো, আর ওয়েবসাইটে প্রথম দিনেই "স্টক শেষ"
+        দেখাত, কেউ অর্ডার করতে পারত না। সাইজ/রং থাকলে স্টক সেখান থেকে আসে, তখন লাগে না।
+        """
+        value = self.cleaned_data.get('stock_quantity')
+        posted = str(self.data.get(self.add_prefix('stock_quantity'), '')).strip()
+        has_variants = any(str(v).strip() for v in self.data.getlist('variant_name[]')) if hasattr(self.data, 'getlist') else False
+        if not self.instance.pk and not posted and not has_variants and self.is_bound and 'stock_quantity' in self.data:
+            raise forms.ValidationError('কয়টা আছে লিখুন — ০ থাকলে ওয়েবসাইটে "স্টক শেষ" দেখাবে।')
+        return value
 
     def clean_barcode(self):
         code = (self.cleaned_data.get('barcode') or '').strip().translate(BN_DIGITS)
