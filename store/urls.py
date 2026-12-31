@@ -21,7 +21,7 @@ from . import views_dues
 from . import views_stock
 from . import views_demo
 from . import hq_views
-from . import contact_verify, hq_affiliates, hq_onboarding, views_affiliate
+from . import contact_verify, hq_affiliates, hq_onboarding, tail_redirects, views_affiliate
 
 def favicon(request):
     from django.shortcuts import redirect
@@ -83,6 +83,14 @@ urlpatterns = [
     path('en/blog/<slug:slug>/', views_blog.blog_post_en, name='blog_post_en'),
     path('guide/', views_guides.guide_index, name='guide_index'),
     path('guide/<slug:slug>/', views_guides.guide_detail, name='guide_detail'),
+    # আসল পাতার ঠিকানার পরে বাড়তি কিছু (অন্য সাইটের ভুল লিংক, যেমন .../-1) → সেই পাতায় 301 (store/tail_redirects.py)
+    path('blog/<slug:slug>/<path:rest>', tail_redirects.tail_redirect, {'kind': 'blog'}),
+    path('en/blog/<slug:slug>/<path:rest>', tail_redirects.tail_redirect, {'kind': 'blog_en'}),
+    path('guide/<slug:slug>/<path:rest>', tail_redirects.tail_redirect, {'kind': 'guide'}),
+    path('features/<slug:slug>/<path:rest>', tail_redirects.tail_redirect, {'kind': 'feature'}),
+    path('en/features/<slug:slug>/<path:rest>', tail_redirects.tail_redirect, {'kind': 'feature_en'}),
+    path('for/<slug:slug>/<path:rest>', tail_redirects.tail_redirect, {'kind': 'industry'}),
+    path('en/for/<slug:slug>/<path:rest>', tail_redirects.tail_redirect, {'kind': 'industry_en'}),
     # অ্যাফিলিয়েট প্রোগ্রাম (store/affiliates.py): লিংক, পাবলিক পাতা, যোগ দেওয়া, নিজের পাতা
     path('a/<str:code>/', views_affiliate.go, name='affiliate_go'),
     path('affiliate/', views_affiliate.program, name='affiliate_program'),

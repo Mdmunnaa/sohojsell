@@ -233,3 +233,25 @@ class OnboardingPageTests(TestCase):
         with CaptureQueriesContext(connection) as many:
             self.client.get(self.url)
         self.assertEqual(len(few), len(many))
+
+
+class TailRedirectTests(TestCase):
+    """অন্য সাইটের ভুল লিংক (.../-1) আসল পাতায় 301 — Search Console-এর 404 (৩১ ডিসেম্বর ২০২৬)।"""
+
+    def test_extra_tail_goes_to_the_real_page(self):
+        cases = {
+            '/en/blog/ecommerce-website-price-bangladesh/-1': '/en/blog/ecommerce-website-price-bangladesh/',
+            '/blog/ecommerce-website-price-bangladesh/abc/def/': '/blog/ecommerce-website-price-bangladesh/',
+            '/guide/getting-started/-1': '/guide/getting-started/',
+            '/features/online-shop/x': '/features/online-shop/',
+            '/en/features/online-shop/-1': '/en/features/online-shop/',
+        }
+        for old, new in cases.items():
+            response = self.client.get(old)
+            self.assertEqual(response.status_code, 301, old)
+            self.assertEqual(response['Location'], new, old)
+            self.assertEqual(self.client.get(new).status_code, 200, new)
+
+    def test_unknown_page_stays_404(self):
+        for url in ('/en/blog/no-such-post/-1', '/guide/no-such-guide/x', '/features/nope/-1', '/for/nope/1'):
+            self.assertEqual(self.client.get(url).status_code, 404, url)
