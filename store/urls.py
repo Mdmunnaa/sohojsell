@@ -21,7 +21,7 @@ from . import views_dues
 from . import views_stock
 from . import views_demo
 from . import hq_views
-from . import hq_affiliates, views_affiliate
+from . import hq_affiliates, hq_onboarding, views_affiliate
 
 def favicon(request):
     from django.shortcuts import redirect
@@ -198,6 +198,8 @@ urlpatterns = [
     path('saas-master/shops/', hq_views.shops, name='manage_shops'),
     path('saas-master/shops/<int:shop_id>/', hq_views.shop_detail, name='hq_shop'),
     path('saas-master/shops/<int:shop_id>/action/', hq_views.shop_action, name='hq_shop_action'),
+    path('saas-master/onboarding/', hq_onboarding.onboarding, name='hq_onboarding'),     # নতুন সেলার: কে কোথায়
+    path('saas-master/onboarding/<int:shop_id>/contacted/', hq_onboarding.mark_contacted, name='hq_onboarding_contacted'),
     path('saas-master/unpaid/', hq_views.unpaid, name='hq_unpaid'),          # ৯০ দিনের নিয়ম
     path('saas-master/users/', hq_views.users, name='all_users'),
     path('saas-master/users/<int:user_id>/action/', hq_views.user_action, name='hq_user_action'),

@@ -215,7 +215,16 @@ def nav_counts():
         'domains': domains.pending_for_master().count(),
         'legacy': PaymentRequest.objects.filter(status='Pending').count(),
         'affiliates': affiliates.pending_withdrawals().count(),      # অ্যাফিলিয়েটের টাকা তোলার অনুরোধ
+        'onboarding': new_shops_waiting(),                          # গত ৭ দিনের নতুন দোকান, যোগাযোগ বাকি
     }
+
+
+def new_shops_waiting(days=7):
+    """মেনুর সংখ্যা: গত ৭ দিনে খোলা দোকান যাদের সাথে "যোগাযোগ করেছি" এখনো চাপা হয়নি (store/hq_onboarding.py)।"""
+    import datetime
+    from .models import Shop
+    start = timezone.make_aware(datetime.datetime.combine(today() - datetime.timedelta(days=days - 1), datetime.time.min))
+    return Shop.objects.filter(created_at__gte=start, is_demo=False, hq_contacted_at__isnull=True).count()
 
 
 # ---------------------------------------------------------------------------------------------

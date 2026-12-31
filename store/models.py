@@ -130,6 +130,13 @@ class Shop(models.Model):
     # কোন অ্যাফিলিয়েটের লিংক (sellpunch.com/a/<কোড>/) থেকে এসে দোকান খুলেছে — কমিশন তার (store/affiliates.py)
     affiliate = models.ForeignKey('Affiliate', null=True, blank=True, on_delete=models.SET_NULL, editable=False,
                                   related_name='shops')
+    # প্রথমবার কোথা থেকে এসেছিল (store/first_touch.py): আগের সাইটের নাম, utm_source, প্রথম পাতা, সেদিনের তারিখ
+    signup_ref = models.CharField(max_length=100, blank=True, default='', editable=False)
+    signup_utm = models.CharField(max_length=60, blank=True, default='', editable=False)
+    signup_landing = models.CharField(max_length=150, blank=True, default='', editable=False)
+    signup_first_seen = models.DateField(null=True, blank=True, editable=False)
+    # Master HQ → নতুন সেলার: শেষ কবে "যোগাযোগ করেছি" চাপা হয়েছে (store/hq_onboarding.py)
+    hq_contacted_at = models.DateTimeField(null=True, blank=True, editable=False)
     # মেয়াদ শেষের পরের SMS (store/retention.py): কোন মেয়াদের জন্য, কোন ধাপ (১/৭/৩০/৬০/৮০ দিন), কবে গেছে
     expiry_warn_end = models.DateField(null=True, blank=True, editable=False)
     expiry_warn_stage = models.PositiveSmallIntegerField(default=0, editable=False)
@@ -1257,6 +1264,7 @@ class HQAuditLog(models.Model):
         'aff_block': 'অ্যাফিলিয়েট বন্ধ/চালু',
         'aff_code': 'অ্যাফিলিয়েটের লিংক বদল',
         'aff_shop': 'অ্যাফিলিয়েটের দোকান যোগ/সরানো',
+        'onboard_contact': 'নতুন সেলারের সাথে যোগাযোগ',
     }
 
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,

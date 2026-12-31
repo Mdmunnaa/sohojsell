@@ -1,0 +1,122 @@
+{% extends 'store/hq/base.html' %}
+{% load hq_tags %}
+{% block title %}নতুন সেলার: কে কোথায়{% endblock %}
+{% block extra_css %}
+.funnel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.funnel .step { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.funnel .step b { display: block; font-size: 24px; line-height: 1.2; }
+.funnel .step span { color: var(--muted); font-size: 13px; }
+.funnel .step small { color: var(--faint); font-size: 12px; margin-left: 4px; }
+.funnel .bar { height: 6px; border-radius: 6px; background: var(--line); margin-top: 8px; overflow: hidden; }
+.funnel .bar i { display: block; height: 100%; width: var(--w); background: var(--brand); }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; padding: 1px 8px; border-radius: 12px; border: 1px solid var(--line); color: var(--faint); white-space: nowrap; }
+.tag.on { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+a.tag:hover { text-decoration: none; border-color: var(--muted); }
+a.tag.pick { color: var(--panel); background: var(--ink); border-color: var(--ink); }
+.src-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
+.src-grid h3 { font-size: 13.5px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+.contact-form { display: flex; gap: 6px; margin-top: 8px; }
+.contact-form .input { height: 32px; min-height: 32px; min-width: 0; flex: 1; font-size: 13.5px; padding: 2px 8px; }
+.note { font-size: 13px; color: var(--ink); background: var(--panel-2); border-radius: 8px; padding: 4px 8px; margin-top: 6px; }
+@media (max-width: 800px) { .funnel { grid-template-columns: repeat(2, minmax(0, 1fr)); } .src-grid { grid-template-columns: 1fr; } }
+{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>নতুন সেলার: কে কোথায়</h1>
+    <p class="sub">প্রতিটা নতুন দোকান কোথা থেকে এসেছে আর কোন ধাপে আটকে আছে: প্রোডাক্ট তোলা, তারপর প্রথম অর্ডার, তারপর নিয়মিত কাজ। পাশে এক চাপে কল আর WhatsApp, বার্তা ধাপ অনুযায়ী লেখা।</p>
+  </div>
+</div>
+
+<div class="filters" role="group" aria-label="কত দিনের">
+  {% for r in range_links %}<a class="chip{% if r.on %} on{% endif %}" href="{{ r.url }}">{{ r.label }}</a>{% endfor %}
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>গত {{ range_label }} দিনের নতুন দোকান কতদূর গেছে</h2><span class="hint">ডেমো দোকান বাদে</span></div>
+  <div class="panel-body"><div class="funnel">
+    {% for f in funnel %}<div class="step"><b>{{ f.n|hq_num }}{% if not forloop.first %}<small>{{ f.pct }}%</small>{% endif %}</b><span>{{ f.label }}</span><div class="bar"><i style="--w: {{ f.pct }}%"></i></div></div>{% endfor %}
+  </div></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>কোথা থেকে আসছে</h2><span class="hint">প্রথমবার কোন সাইট থেকে এসেছিল। ৩১ ডিসেম্বর ২০২৬ থেকে ধরা হচ্ছে, আগের দোকানে "{{ unknown }}"। নামে চাপ দিলে শুধু সেগুলো দেখায়।</span></div>
+  <div class="panel-body src-grid">
+    <div>
+      <h3>প্রথম আসার সাইট</h3>
+      <div class="tags">{% for s in source_counts %}<a class="tag{% if s.name == source %} pick{% elif s.name != unknown %} on{% endif %}" href="{{ s.url }}">{{ s.name }}: {{ s.n|hq_num }}</a>{% empty %}<span class="faint">এখনো কিছু নেই</span>{% endfor %}</div>
+      <div class="meta" style="margin-top: 10px">অ্যাফিলিয়েটের লিংকে এসেছে: <b>{{ via.affiliate|hq_num }}</b> · অন্য দোকানের ওয়েবসাইটের ব্যানার থেকে: <b>{{ via.banner|hq_num }}</b></div>
+    </div>
+    <div>
+      <h3>প্রথম যে পাতায় নেমেছিল</h3>
+      <div class="tags">{% for path, n in landing_counts %}<span class="tag on" title="{{ path }}">{{ path|truncatechars:42 }}: {{ n|hq_num }}</span>{% empty %}<span class="faint">এখনো কিছু নেই</span>{% endfor %}</div>
+    </div>
+  </div>
+</section>
+
+<div class="filters" role="group" aria-label="কোন ধাপে">
+  {% for s in stage_links %}<a class="chip{% if s.on %} on{% endif %}" href="{{ s.url }}">{{ s.label }} <span class="n">{{ s.n|hq_num }}</span></a>{% endfor %}
+  <a class="chip{% if not_contacted %} on{% endif %}" href="{{ contacted_url }}">যোগাযোগ বাকি{% if waiting %} <span class="n">{{ waiting|hq_num }}</span>{% endif %}</a>
+</div>
+
+<section class="panel flush">
+  <div class="panel-head"><h2>{{ page_obj.paginator.count|hq_num }}টা দোকান{% if source %} · {{ source }}{% endif %}</h2><span class="hint">নতুন আগে</span></div>
+  <div class="tbl-wrap"><table class="tbl stack">
+    <thead><tr><th>দোকান</th><th>আটকে আছে</th><th>যা করেছে</th><th>শেষ লগইন</th><th>যোগাযোগ</th></tr></thead>
+    <tbody>
+    {% for row in rows %}{% with shop=row.shop p=row.p %}
+      <tr id="shop-{{ shop.id }}">
+        <td style="min-width: 230px">
+          <a class="strong" href="{% url 'hq_shop' shop.id %}">{{ shop.name }}</a>
+          <div class="meta">{% if row.days == 0 %}আজ{% else %}{{ row.days }} দিন আগে{% endif %} খুলেছে · <span class="st st-{{ p.status }}">{{ p.status|hq_status }}</span>{% if p.status == 'trial' and p.days_left is not None and p.days_left >= 0 %} {{ p.days_left }} দিন বাকি{% endif %}</div>
+          <div class="meta"><a href="{{ shop.storefront_url }}" target="_blank" rel="noopener">{{ shop.slug }}</a>{% if shop.custom_domain %} · {{ shop.custom_domain }}{% endif %}</div>
+          <div class="meta">এসেছে:
+            {% if shop.affiliate_id %}অ্যাফিলিয়েট <a href="{% url 'hq_affiliate' shop.affiliate_id %}">{{ shop.affiliate.name }}</a>-এর লিংকে{% if row.source %} · {% endif %}{% elif shop.referred_by_id %}<a href="{% url 'hq_shop' shop.referred_by_id %}">{{ shop.referred_by.name }}</a>-এর ব্যানার থেকে{% if row.source %} · {% endif %}{% endif %}{% if row.source %}{{ row.source }}{% if row.landing %} · প্রথম পাতা {{ row.landing|truncatechars:48 }}{% endif %}{% elif not shop.affiliate_id and not shop.referred_by_id %}<span class="faint">{{ unknown }}</span>{% endif %}
+          </div>
+        </td>
+        <td data-label="ধাপ:"><span class="st st-{{ p.stage_class }}">{{ p.stage_label }}</span>{% if p.paid %}<div class="meta" style="margin-top: 4px"><span class="st st-ok">টাকা দিয়েছে</span></div>{% endif %}</td>
+        <td style="min-width: 260px"><div class="tags">
+          <span class="tag{% if p.products %} on{% endif %}">প্রোডাক্ট {{ p.products|hq_num }}</span>
+          <span class="tag{% if p.orders %} on{% endif %}">অর্ডার {{ p.orders|hq_num }}{% if p.web_orders %} (ওয়েবসাইটে {{ p.web_orders|hq_num }}){% endif %}</span>
+          <span class="tag{% if p.visits %} on{% endif %}">ওয়েবসাইটে ভিজিট {{ p.visits|hq_num }}</span>
+          <span class="tag{% if p.logo %} on{% endif %}">লোগো</span>
+          <span class="tag{% if p.banner %} on{% endif %}">ব্যানার</span>
+          <span class="tag{% if p.contact %} on{% endif %}">ফোন ও ঠিকানা</span>
+          <span class="tag{% if p.courier %} on{% endif %}">কুরিয়ার</span>
+          {% if p.facebook %}<span class="tag on">Facebook</span>{% endif %}
+          {% if p.domain %}<span class="tag{% if p.domain_live %} on{% endif %}">নিজের ডোমেইন{% if not p.domain_live %} (চালু বাকি){% endif %}</span>{% endif %}
+          {% if p.staff %}<span class="tag on">স্টাফ {{ p.staff|hq_num }}</span>{% endif %}
+          {% if p.sms_bought %}<span class="tag on">SMS কিনেছে</span>{% endif %}
+        </div></td>
+        <td class="nowrap" data-label="শেষ লগইন:">{% if p.last_login %}{{ p.last_login|ago }}{% else %}<span class="faint">কখনো না</span>{% endif %}</td>
+        <td style="min-width: 260px">
+          {% if p.owner_phone %}
+          <div class="btn-row">
+            <a class="btn btn-sm" href="tel:{{ p.owner_phone }}"><i class="bi bi-telephone"></i>{{ p.owner_phone }}</a>
+            {% if p.wa_url %}<a class="btn btn-sm" href="{{ p.wa_url }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>WhatsApp</a>{% endif %}
+          </div>
+          {% else %}<span class="faint">নম্বর নেই</span>{% endif %}
+          {% if shop.hq_contacted_at %}<div class="meta">শেষ যোগাযোগ: {{ shop.hq_contacted_at|ago }}</div>{% endif %}
+          {% if row.note %}<div class="note">{{ row.note|truncatechars:140 }}</div>{% endif %}
+          <form method="post" action="{% url 'hq_onboarding_contacted' shop.id %}" class="contact-form">{% csrf_token %}
+            <input type="hidden" name="back" value="{{ back }}">
+            <input class="input" type="text" name="note" maxlength="300" value="" placeholder="নোট (ঐচ্ছিক)" aria-label="{{ shop.name }} — নোট">
+            <button class="btn btn-sm" type="submit"><i class="bi bi-check2"></i>যোগাযোগ করেছি</button>
+          </form>
+        </td>
+      </tr>
+    {% endwith %}{% empty %}
+      <tr><td colspan="5"><div class="empty"><b>এই বাছাইয়ে কোনো দোকান নেই</b>দিনের সংখ্যা, ধাপ বা উৎস বদলে দেখুন।</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% if page_obj.has_other_pages %}
+  <div class="pager">
+    <span>পাতা {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    <span class="btn-row">{% if page_obj.has_previous %}<a class="btn btn-sm" href="?{{ querystring }}{% if querystring %}&amp;{% endif %}page={{ page_obj.previous_page_number }}">আগের পাতা</a>{% endif %}
+    {% if page_obj.has_next %}<a class="btn btn-sm" href="?{{ querystring }}{% if querystring %}&amp;{% endif %}page={{ page_obj.next_page_number }}">পরের পাতা</a>{% endif %}</span>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

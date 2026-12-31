@@ -64,6 +64,8 @@ def signup(request):
                                                phone=data['phone'])
                 referrals.apply(request, shop)
                 came_via = affiliates.apply(request, shop)       # লিংকে এলে দোকান তার নামে, ট্রায়াল ৪৫ দিন
+                from store import first_touch
+                first_touch.save_from_request(shop.pk, request)  # প্রথমবার কোথা থেকে এসেছিল (Master HQ → নতুন সেলার)
             except IntegrityError:
                 # একই মুহূর্তে অন্য কেউ একই সাবডোমেইন বা নম্বর নিয়ে ফেললে
                 form.add_error(None, 'এই সাবডোমেইন বা নম্বর এইমাত্র অন্য কেউ নিয়েছে, আবার চেষ্টা করুন।')

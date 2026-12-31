@@ -1,0 +1,17 @@
+{% comment %}
+  কে কোথা থেকে এলো (store/first_touch.py) — প্রথমবার এলে শুধু: আগের সাইটের নাম, utm_source (না থাকলে fbclid/gclid দেখে),
+  প্রথম পাতা, তারিখ। একবার বসলে বদলায় না, ৯০ দিন। সার্ভার না, ব্রাউজার নিজে বসায় — পাতার ক্যাশে সমস্যা নেই।
+  দোকানের ওয়েবসাইটে না। প্রাইভেসি পলিসিতে লেখা আছে।
+{% endcomment %}{% if not request.storefront_shop_id %}<script>
+(function () {
+  try {
+    if (document.cookie.indexOf('sp_first=') !== -1) return;
+    var ref = '';
+    try { var u = new URL(document.referrer); if (u.hostname && u.hostname !== location.hostname) ref = u.hostname; } catch (e) {}
+    var q = new URLSearchParams(location.search);
+    var utm = (q.get('utm_source') || (q.has('fbclid') ? 'facebook' : '') || (q.has('gclid') ? 'google_ads' : '')).slice(0, 60);
+    var value = [ref, utm, location.pathname.slice(0, 150), new Date().toISOString().slice(0, 10)].map(encodeURIComponent).join('|');
+    document.cookie = 'sp_first=' + value + '; path=/; max-age=' + (90 * 86400) + '; samesite=lax' + (location.protocol === 'https:' ? '; secure' : '');
+  } catch (e) {}
+})();
+</script>{% endif %}

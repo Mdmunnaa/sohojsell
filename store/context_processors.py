@@ -114,7 +114,7 @@ HQ_ACTIVE = {
     'master_dashboard': 'dashboard', 'manage_shops': 'shops', 'hq_shop': 'shops', 'all_users': 'users',
     'master_billing': 'payments', 'master_settlements': 'settlements', 'hq_sms': 'sms', 'hq_notices': 'notices',
     'hq_activity': 'activity', 'master_settings': 'settings',
-    'hq_affiliates': 'affiliates', 'hq_affiliate': 'affiliates',
+    'hq_affiliates': 'affiliates', 'hq_affiliate': 'affiliates', 'hq_onboarding': 'onboarding',
 }
 
 

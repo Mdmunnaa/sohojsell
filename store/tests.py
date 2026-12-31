@@ -89,10 +89,10 @@ class PublicPagesTests(TestCase):
             # ইংরেজি অংশে বাংলা লেখা নেই (শুধু বোতামের নাম বোঝাতে একটা উদ্ধৃতি ছাড়া)
             leftover = re.sub(r'"সংযোগ সরান"', '', english)
             self.assertIsNone(re.search(r'[ঀ-৿]', leftover), name)
-            self.assertIn('Last updated: 13 December 2026', english, name)
+            self.assertIn('Last updated: 31 December 2026', english, name)
             self.assertIn('trade licence ID 16-0223-01249-00000048', english, name)
             self.assertIn('Pangsha, Rajbari 7721', english, name)
-        self.assertIn('সর্বশেষ হালনাগাদ: ১৩ ডিসেম্বর ২০২৬', self.client.get(reverse('privacy_policy')).content.decode())
+        self.assertIn('সর্বশেষ হালনাগাদ: ৩১ ডিসেম্বর ২০২৬', self.client.get(reverse('privacy_policy')).content.decode())
 
     def test_login_and_signup_use_public_base(self):
         for name in ['login', 'signup']:

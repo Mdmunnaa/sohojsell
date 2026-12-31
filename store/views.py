@@ -283,9 +283,10 @@ def setup_shop(request):
         except IntegrityError:
             form.add_error('subdomain', 'এই ঠিকানা এইমাত্র অন্য কেউ নিয়েছে, অন্যটা বেছে নিন।')
         else:
-            from . import affiliates, referrals
+            from . import affiliates, first_touch, referrals
             from .templatetags.bangla import bn
             referrals.apply(request, new_shop)
+            first_touch.save_from_request(new_shop.pk, request)
             days = affiliates.trial_days() if affiliates.apply(request, new_shop) else plans.TRIAL_DAYS
             messages.success(request, f"দোকান তৈরি হয়েছে! {bn(days)} দিন Premium-এর সব সুবিধা ফ্রি।")
             return redirect('dashboard')

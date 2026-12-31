@@ -22,7 +22,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from . import domains, hq
+from . import domains, first_touch, hq
 from .hq import superuser_required
 from .models import (HQAuditLog, MasterSetting, OnlinePayment, Order, PaymentRequest, PlatformNotice, Product,
                      Shop, SmsLog, StaffProfile)
@@ -184,6 +184,8 @@ def shop_detail(request, shop_id):
         'plan_now': plan_label(shop), 'is_locked': is_expired(shop, day),
         'site_closes': storefront_closes_on(shop) if end and end < day else None,
         'referred_count': Shop.objects.filter(referred_by=shop).count(),
+        'first_touch': first_touch.shop_label(shop),     # প্রথমবার কোথা থেকে এসেছিল (store/first_touch.py)
+        'first_landing': first_touch.landing_label(shop.signup_landing),
         'numbers': numbers, 'paid_total': paid_total,
         'n_products': Product.objects.filter(shop=shop).count(),
         'n_customers': shop.customers.count(),
