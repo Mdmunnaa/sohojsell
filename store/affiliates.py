@@ -72,7 +72,12 @@ def plan_examples():
 # লিংকের কোড
 # ---------------------------------------------------------------------------------------------
 def normalize_code(value):
-    return re.sub(r'\s+', '', str(value or '')).strip().lower()
+    """কোড ছোট হাতের অক্ষরে, ফাঁকা বাদ। কেউ পুরো লিংক লিখে/পেস্ট করলে (sellpunch.com/a/munna/) শুধু কোডটা নেওয়া হয়।"""
+    text = re.sub(r'\s+', '', str(value or '')).strip().lower()
+    found = re.search(r'/a/([a-z0-9-]+)', text)
+    if found:
+        return found.group(1)
+    return text.lstrip('@')
 
 
 def validate_code(value, exclude_pk=None):

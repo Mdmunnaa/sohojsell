@@ -274,12 +274,13 @@ def _member_or_redirect(request):
     return member, None
 
 
-def _posts(link, examples):
-    """অ্যাফিলিয়েটের জন্য তৈরি পোস্ট — কপি করে Facebook/WhatsApp-এ দেওয়া যায়।"""
+def _posts(link, examples, code=''):
+    """অ্যাফিলিয়েটের জন্য তৈরি পোস্ট — কপি করে Facebook/WhatsApp-এ দেওয়া যায়। শেষে কোডটাও (লিংকে না চাপলে)।"""
     from .templatetags.bangla import bn
     basic = bn(examples[0]['month'])
     days = bn(affiliates.trial_days())
-    return [
+    tail = f"\nলিংকে না চেপে নিজে খুললে সাইনআপে রেফারেল কোড দিন: {code}" if code else ''
+    posts = [
         ('ছোট পোস্ট',
          f"নিজের অনলাইন দোকানের ওয়েবসাইট বানাতে চান? SellPunch-এ ১ মিনিটে ওয়েবসাইট চালু হয়, অর্ডার, কুরিয়ার বুকিং আর "
          f"হিসাব এক জায়গায়। আমার লিংক থেকে খুললে {days} দিন ফ্রি:\n{link}"),
@@ -292,6 +293,7 @@ def _posts(link, examples):
          "কমে, এক ক্লিকে কুরিয়ারে যায়। দোকানের POS আর বাকির খাতাও আছে, পুরোটা বাংলায়। আমার লিংকে "
          f"{days} দিন ফ্রি ট্রায়াল:\n{link}"),
     ]
+    return [(title, text + tail) for title, text in posts]
 
 
 def dashboard(request):
@@ -322,7 +324,7 @@ def _dashboard_context(request, member, link, examples, commissions, settings_fo
         'pending': affiliates.pending_withdrawal(member), 'can_withdraw': affiliates.can_withdraw(member, money),
         'min_payout': affiliates.MIN_PAYOUT, 'rate': int(affiliates.RATE), 'months': affiliates.COMMISSION_MONTHS,
         'trial_link': affiliates.trial_days(), 'today': timezone.localdate(),
-        'posts': _posts(link, examples), 'settings_form': settings_form,
+        'posts': _posts(link, examples, member.code), 'settings_form': settings_form,
         'welcome': request.GET.get('welcome') == '1',
         'has_shop': hasattr(request.user, 'shop'),
     }

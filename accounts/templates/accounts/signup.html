@@ -136,11 +136,11 @@
             <label for="id_referral_code">রেফারেল কোড</label>
             <div class="af-box"><i class="bi bi-ticket-perforated"></i>
               <input type="text" id="id_referral_code" name="referral_code" value="{{ form.referral_code.value|default:'' }}"
-                     class="af-input{% if form.referral_code.errors %} is-invalid{% endif %}" placeholder="যিনি SellPunch-এর কথা বলেছেন, তার কোড" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40">
+                     class="af-input{% if form.referral_code.errors %} is-invalid{% endif %}" placeholder="যেমন: munna" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40">
             </div>
             <div id="referral-result" class="small mt-1" aria-live="polite"></div>
             {% for e in form.referral_code.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
-            <div class="af-hint">কোড থাকলে ফ্রি ট্রায়াল ৩০-এর বদলে ৪৫ দিন।</div>
+            <div class="af-hint">যিনি SellPunch-এর কথা বলেছেন, তার কোডটা শুধু লিখুন — যেমন <b>munna</b>। পুরো লিংক লাগবে না। কোড থাকলে ফ্রি ট্রায়াল ৩০-এর বদলে ৪৫ দিন।</div>
           </div>
         </details>
 
@@ -178,7 +178,10 @@
   if (!input || !out) return;
   var timer = null, last = '';
   function check() {
-    var code = input.value.trim().toLowerCase();
+    // পুরো লিংক পেস্ট করলে (sellpunch.com/a/munna/) ঘরে শুধু কোডটা রাখা
+    var link = input.value.match(/\/a\/([a-z0-9-]+)/i);
+    if (link) input.value = link[1];
+    var code = input.value.trim().toLowerCase().replace(/^@/, '');
     if (code === last) return;
     last = code;
     if (!code) {

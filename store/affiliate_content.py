@@ -118,6 +118,9 @@ def _bn(n):
             ('কেউ লিংকে ক্লিক করে কয়েক দিন পরে দোকান খুললে কি আমার হিসাবে আসবে?',
              f"হ্যাঁ, {n['cookie']} দিনের মধ্যে একই ফোন বা কম্পিউটারের ব্রাউজার থেকে খুললে। অন্য ফোন থেকে খুললে আসবে না, তাই "
              'বলবেন লিংকে চেপেই দোকান খুলতে। ট্র্যাক না হলে সাপোর্টে জানান, যাচাই করে আপনার হিসাবে যোগ করে দেওয়া হবে।'),
+            ('কেউ লিংকে না চেপে নিজে সাইনআপ করলে কী হবে?',
+             'তাকে আপনার রেফারেল কোড দিন — যোগ দেওয়ার সময় যে নাম বেছেছেন সেটাই কোড, যেমন munna। সাইনআপের পাতায় '
+             '"রেফারেল কোড আছে?" চেপে শুধু কোডটা লিখলেই হবে, পুরো লিংক নয়। তাহলেও দোকানটা আপনার হিসাবে যোগ হবে।'),
             (f"{n['months']} মাস পরে কী হয়?",
              f"সেই দোকানের নতুন পেমেন্টে কমিশন বন্ধ হয়। নতুন দোকান আনলে তাদের প্রত্যেকের জন্য আবার {n['months']} মাস।"),
             ('আমার নিজের দোকান থাকলেও কি যোগ দিতে পারব?', 'হ্যাঁ। একই অ্যাকাউন্ট দিয়ে যোগ দিন, শুধু নিজের দোকানের পেমেন্টে কমিশন নেই।'),
@@ -227,6 +230,9 @@ def _en(n):
             ('Someone clicked my link and opened a store days later. Does it count?',
              f"Yes, within {n['cookie']} days in the same phone or computer browser. Not from a different phone — so ask "
              'people to open the store from your link. If it was missed, contact support and it will be checked and added.'),
+            ('What if someone signs up without clicking my link?',
+             'Give them your referral code — it is the name you picked when you joined, for example munna. On the sign-up '
+             'page they tap "Have a referral code?" and type just the code, not the whole link. The store still counts for you.'),
             (f"What happens after {n['months']} months?",
              f"New payments from that store stop earning commission. Every new store you bring gets its own {n['months']} months."),
             ('I have my own SellPunch store. Can I join?', 'Yes, with the same account. Only your own store does not earn commission.'),

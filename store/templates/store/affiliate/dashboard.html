@@ -39,6 +39,12 @@
 .afd-share{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .afd-share .afd-btn{min-height:40px;font-size:14px;padding:0 14px}
 .afd-link .note{margin:14px 0 0;font-size:13.5px;color:rgba(255,255,255,.7);line-height:1.6}
+.afd-code{margin-top:16px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.afd-code-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.afd-code .lbl{margin-bottom:2px}
+.afd-code .code{display:inline-block;font-size:26px;font-weight:800;letter-spacing:.5px;color:#fff;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.afd-code p{margin:10px 0 0;font-size:14px;line-height:1.7;color:rgba(255,255,255,.82)}
+.afd-code .code-in{background:#fff;color:var(--ink);border-radius:6px;padding:1px 8px;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
 .afd-other{margin-top:16px;border-top:1px solid rgba(255,255,255,.14);padding-top:14px}
 .afd-other summary{cursor:pointer;font-weight:700;font-size:14.5px;color:rgba(255,255,255,.85)}
 .afd-other .row2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -143,6 +149,15 @@
       <button type="button" class="afd-btn ghost" data-share="{{ link }}" hidden><i class="bi bi-share"></i> অন্য অ্যাপে</button>
     </div>
     <p class="note">এই লিংকে এসে দোকান খুললে নতুন দোকান {{ trial_link|bn }} দিন ফ্রি পায়। ক্লিকের পর একই ফোন বা কম্পিউটারে ৬০ দিন মনে থাকে।</p>
+
+    {# লিংক ছাড়াও: মুখে বা ফোনে বললে শুধু কোডটা — অনেকে ভাবেন পুরো লিংক টাইপ করতে হবে #}
+    <div class="afd-code" aria-labelledby="mycode">
+      <div class="afd-code-top">
+        <div><div class="lbl" id="mycode">আপনার রেফারেল কোড</div><output id="aff-code" class="code" data-copy="{{ member.code }}">{{ member.code }}</output></div>
+        <button type="button" class="afd-btn ghost" data-copy-from="aff-code"><i class="bi bi-copy"></i> <span>কোড কপি</span></button>
+      </div>
+      <p>লিংকে না চেপে কেউ নিজে সাইনআপ করলে তাকে বলুন: সাইনআপের পাতায় <b>"রেফারেল কোড আছে?"</b> চেপে শুধু <b class="code-in">{{ member.code }}</b> লিখুন। পুরো লিংক লিখতে হবে না — শুধু এই কয়টা অক্ষর। তিনিও {{ trial_link|bn }} দিন ফ্রি পাবেন, আর দোকানটা আপনার হিসাবে যোগ হবে।</p>
+    </div>
     <details class="afd-other">
       <summary>অন্য কোনো পাতার লিংক চান?</summary>
       <div class="row2">

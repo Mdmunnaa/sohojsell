@@ -531,3 +531,19 @@ class AffiliateArticleTests(TestCase):
         llms = self.client.get('/llms.txt').content.decode()
         self.assertIn('earn money online in Bangladesh without investment', llms)
         self.assertIn('/en/blog/affiliate-marketing-bangladesh/', llms)
+
+
+class ReferralCodeHelpTests(TestCase):
+    """শুধু কোড লিখলেই হয় — পাতায় বলা, আর কেউ পুরো লিংক দিলেও কোডটা বের করে নেওয়া।"""
+    def test_full_link_is_read_as_the_code(self):
+        from . import affiliates
+        for raw in ('sellpunch.com/a/munna/', 'https://sellpunch.com/a/munna/?x=1', ' MUNNA ', '@munna'):
+            self.assertEqual(affiliates.normalize_code(raw), 'munna', raw)
+
+    def test_posts_and_signup_explain_the_code(self):
+        from .views_affiliate import _posts
+        from . import affiliates
+        posts = _posts('https://sellpunch.com/a/munna/', affiliates.plan_examples(), 'munna')
+        self.assertTrue(all(text.endswith('রেফারেল কোড দিন: munna') for _title, text in posts))
+        page = self.client.get(reverse('signup')).content.decode()
+        self.assertIn('পুরো লিংক লাগবে না', page)
