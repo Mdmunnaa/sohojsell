@@ -254,3 +254,37 @@ class BadInputMiddleware:
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest('Bad request')
         return self.get_response(request)
+
+
+class ServerTimingMiddleware:
+    """
+    প্রতিটা উত্তরে Server-Timing হেডার: পুরো পাতা কত মিলিসেকেন্ডে বানানো হলো, তার মধ্যে ডাটাবেসে কত সময় আর কয়টা প্রশ্ন।
+    ব্রাউজারের DevTools → Network → Timing-এ দেখা যায়। লাইভে কোন পাতা ধীর আর কেন (ডাটাবেস দূরে, নাকি প্রশ্ন বেশি) —
+    এটা না দেখে অনুমান করতে হতো। শুধু সংখ্যা যায়, কোনো প্রশ্ন বা তথ্য না।
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        import time
+
+        from django.db import connection
+
+        spent = {'ms': 0.0, 'count': 0}
+
+        def timed(execute, sql, params, many, context):
+            start = time.perf_counter()
+            try:
+                return execute(sql, params, many, context)
+            finally:
+                spent['ms'] += (time.perf_counter() - start) * 1000
+                spent['count'] += 1
+
+        start = time.perf_counter()
+        with connection.execute_wrapper(timed):
+            response = self.get_response(request)
+        total = (time.perf_counter() - start) * 1000
+        response['Server-Timing'] = (f'app;dur={total:.0f}, '
+                                     f'db;dur={spent["ms"]:.0f};desc="{spent["count"]} queries"')
+        return response

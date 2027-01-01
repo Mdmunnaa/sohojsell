@@ -44,3 +44,10 @@ class SharedCacheTests(TestCase):
         caches['shared'].set(domains.ASK_CACHE + 'rahim.com', True, 600)
         domains._forget_ask('rahim.com')
         self.assertIsNone(caches['shared'].get(domains.ASK_CACHE + 'rahim.com'))
+
+
+class ServerTimingTests(TestCase):
+    def test_every_response_says_how_long_it_took(self):
+        response = self.client.get('/')
+        timing = response['Server-Timing']
+        self.assertRegex(timing, r'^app;dur=\d+, db;dur=\d+;desc="\d+ queries"$')

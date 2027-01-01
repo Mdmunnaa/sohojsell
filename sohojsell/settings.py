@@ -97,6 +97,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'store.middleware.ServerTimingMiddleware',          # উত্তরে কত সময় লাগল (ডাটাবেস আলাদা) — ধীর পাতা খুঁজতে
     'django.middleware.security.SecurityMiddleware',
     'store.middleware.BadInputMiddleware',              # ঠিকানায় NUL অক্ষর (ডাটাবেস নেয় না) → 400
     'store.middleware.SecurityHeadersMiddleware',       # Permissions-Policy আর নিরাপদ CSP
