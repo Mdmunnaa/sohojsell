@@ -48,7 +48,7 @@
   <header class="ab-head">
     <div class="kicker">আমাদের সম্পর্কে</div>
     <h1>{{ site.name }} — {{ company.name_bn }}-এর একটি পণ্য</h1>
-    <p>{{ site.name }} বাংলাদেশের ছোট ব্যবসার জন্য বানানো — Facebook সেলার, অনলাইন শপ আর পাড়ার দোকান যেন খাতা, Excel আর ইনবক্স ছাড়াই এক জায়গায় বিক্রি, স্টক, বাকি আর লাভের হিসাব রাখতে পারে, পুরোটা বাংলায়।</p>
+    <p><strong>আধুনিক ব্যবসার জন্য পূর্ণাঙ্গ বিজনেস ম্যানেজমেন্ট প্ল্যাটফর্ম।</strong> {{ site.name }} বাংলাদেশের ছোট ব্যবসার জন্য বানানো — Facebook সেলার, অনলাইন শপ আর পাড়ার দোকান যেন খাতা, Excel আর ইনবক্স ছাড়াই এক জায়গায় বিক্রি, স্টক, বাকি আর লাভের হিসাব রাখতে পারে, পুরোটা বাংলায়।</p>
   </header>
 
   <section class="ab-card" aria-labelledby="who">
@@ -113,6 +113,7 @@
 
   <section class="ab-card ab-en" id="english" lang="en" aria-labelledby="en-title">
     <h2 id="en-title">About {{ site.name }} (in English)</h2>
+    <p><strong>{{ site.name }} — Complete Business Management Platform for Modern Businesses.</strong> One place for a small business to sell online and in the shop, keep stock, dues and profit, and book couriers. Make your business digital with SellPunch.</p>
     <p>{{ site.name }} is a product of <strong>{{ company.name_en }}</strong>, an {{ company.kind_en }} registered in Bangladesh under trade licence ID <code>{{ company.licence_id }}</code>, issued by {{ company.issuer_en }}. Owner: {{ company.owner_en }}, who runs both of Edumi's products: {% for product in company.products %}{{ product.host }} ({{ product.about_en }}){% if not forloop.last %} and {% endif %}{% endfor %}. Registered address: {{ company.address_en }}.</p>
     <p>Our commitments: support replies within {{ company.support_reply_hours }} hours at most; if the service goes down, we work to restore it within {{ company.outage_fix_hours }} hours; if {{ site.name }} ever has to close, at least {{ company.shutdown_notice_days }} days' notice so every seller can download all their data.</p>
     <p class="mb-0">Support: {% if site.phone %}{{ site.phone }} · {% endif %}{{ site.email }}{% if site.info_email %} · General enquiries: {{ site.info_email }}{% endif %}{% if site.refund_email %} · Refunds and billing: {{ site.refund_email }}{% endif %}</p>

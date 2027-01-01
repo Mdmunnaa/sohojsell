@@ -247,6 +247,8 @@ def main_llms_txt(request):
         'booking, customer SMS, a digital due book (baki khata) and profit reports. The seller dashboard is in Bangla; each '
         'store can be shown to customers in Bangla or English.',
         '',
+        'Tagline: Complete Business Management Platform for Modern Businesses. "Make your business digital with SellPunch." (Bangla: আধুনিক ব্যবসার জন্য পূর্ণাঙ্গ বিজনেস ম্যানেজমেন্ট প্ল্যাটফর্ম)',
+        '',
         f'{site} is a product of {COMPANY["name_en"]}, a registered business in Bangladesh '
         f'(trade licence ID {COMPANY["licence_id"]}) owned by {COMPANY["owner_en"]}. Edumi has two products: '
         + ' and '.join(f"{item['host']} ({item['about_en']})" for item in PRODUCTS) + '.',

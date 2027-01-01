@@ -40,7 +40,7 @@ UI = {
         'index_lead': 'অনলাইন শপ থেকে দোকানের কাউন্টার, কুরিয়ার থেকে বাকির খাতা — প্রতিটা ফিচারের বিস্তারিত, আর আপনার ব্যবসার '
                       'ধরন অনুযায়ী কোনটা কাজে লাগবে।',
         'more': 'বিস্তারিত',
-        'footer_about': 'বাংলাদেশের ছোট ব্যবসার জন্য দোকান আর অনলাইন বিক্রির সফটওয়্যার — ওয়েবসাইট, POS, অর্ডার, SMS, বাকির খাতা আর হিসাব।',
+        'footer_about': 'আধুনিক ব্যবসার জন্য পূর্ণাঙ্গ বিজনেস ম্যানেজমেন্ট প্ল্যাটফর্ম — ওয়েবসাইট, POS, অর্ডার, SMS, বাকির খাতা আর হিসাব। SellPunch দিয়ে আপনার ব্যবসা ডিজিটাল করুন।',
         'software': 'সফটওয়্যার', 'contact': 'যোগাযোগ', 'policies': 'নীতিমালা',
         'contact_page': 'যোগাযোগের পাতা', 'about': 'আমাদের সম্পর্কে', 'security': 'নিরাপত্তা ও ডাটা',
         'privacy': 'প্রাইভেসি পলিসি', 'terms': 'ব্যবহারের শর্ত', 'refund': 'রিফান্ড পলিসি',
@@ -70,7 +70,7 @@ UI = {
         'index_lead': 'From the online store to the shop counter, courier to the due book — details of every feature, and what fits '
                       'your kind of business.',
         'more': 'Details',
-        'footer_about': 'Shop and online selling software for small businesses in Bangladesh — website, POS, orders, SMS, dues and accounts.',
+        'footer_about': 'Complete Business Management Platform for Modern Businesses — website, POS, orders, SMS, dues and accounts for Bangladesh. Make your business digital with SellPunch.',
         'software': 'Software', 'contact': 'Contact', 'policies': 'Policies',
         'contact_page': 'Contact page', 'about': 'About us', 'security': 'Security & data (Bangla)',
         'privacy': 'Privacy policy', 'terms': 'Terms of use', 'refund': 'Refund policy',
