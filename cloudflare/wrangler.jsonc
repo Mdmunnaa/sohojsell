@@ -31,7 +31,8 @@
 			"image_build_context": "..",
 			// ১/২ vCPU, 4 GiB RAM, 8 GB ডিস্ক
 			"instance_type": "standard-1",
-			"max_instances": 3,   // Secret বদলালে ১৫ মিনিট পুরনো + নতুন দুটো একসাথে থাকে
+			// APP_INSTANCES-এর অন্তত দ্বিগুণ: Secret বদলালে বা deploy-এ ১৫ মিনিট পুরনো + নতুন দুই সেট একসাথে থাকে
+			"max_instances": 10,
 			// বাংলাদেশের কাছে (এশিয়া-প্যাসিফিক)। Neon ডাটাবেসও একই অঞ্চলে থাকা দরকার।
 			"constraints": { "regions": ["APAC"] }
 		}
@@ -60,7 +61,9 @@
 		// AWS_SES_ACCESS_KEY_ID, AWS_SES_SECRET_ACCESS_KEY (ড্যাশবোর্ডে, এখানে না)।
 		"AWS_SES_REGION": "ap-southeast-1",
 		// "true" থাকলে প্রতি ৫ মিনিটে সার্ভারকে জাগিয়ে রাখে, কাস্টমারকে অপেক্ষা করতে হয় না
-		"KEEP_WARM": "true"
+		"KEEP_WARM": "true",
+		// কয়টা কন্টেইনারে ট্রাফিক ভাগ হবে (১–৫)। ভিড় বাড়লে এই সংখ্যা বাড়িয়ে push — আর কিছু বদলাতে হয় না
+		"APP_INSTANCES": "1"
 	},
 	// প্রতি ৫ মিনিটে জাগিয়ে রাখা; আর দিনে একবার ০৪:০০ UTC (সকাল ১০টা) বাকির অটো-তাগাদা (src/index.ts-এর DAILY_CRON)
 	"triggers": { "crons": ["*/5 * * * *", "0 4 * * *"] }

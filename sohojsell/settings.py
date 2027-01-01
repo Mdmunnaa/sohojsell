@@ -237,9 +237,15 @@ AUTH_USER_MODEL = 'accounts.User'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# 'ratelimit': লগইন/চেকআউটের চেষ্টার সীমা — সব প্রসেস আর কন্টেইনার মিলিয়ে গোনা লাগে, তাই ডাটাবেসে (store/ratelimit.py)
+# সাইট একাধিক কন্টেইনারে চলতে পারে (cloudflare/wrangler.jsonc-এর APP_INSTANCES), তাই ক্যাশ দুই রকম:
+# 'default': প্রতিটা কন্টেইনারের নিজের মেমরিতে, খুব দ্রুত — শুধু অল্প সময়ের জন্য মনে রাখা জিনিস, যেখানে অন্য
+#   কন্টেইনারে কয়েক সেকেন্ড/মিনিট পুরনো থাকলেও ক্ষতি নেই (যেমন লাইভের অবস্থা ২ সেকেন্ড, Facebook লগইন চালু কিনা ১ মিনিট)।
+# 'shared': ডাটাবেসে, সব কন্টেইনার একই জিনিস দেখে — যা মুছলে সবখানে মুছতে হবে, বা একবারই হওয়ার কথা।
+# 'ratelimit': লগইন/চেকআউটের চেষ্টার সীমা আর পাসওয়ার্ডের কোড — সব কন্টেইনার মিলিয়ে গোনা লাগে (store/ratelimit.py)
 CACHES = {
     'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'},
+    'shared': {'BACKEND': 'django.core.cache.backends.db.DatabaseCache', 'LOCATION': 'sp_cache',
+               'OPTIONS': {'MAX_ENTRIES': 20000}},
     'ratelimit': {'BACKEND': 'django.core.cache.backends.db.DatabaseCache', 'LOCATION': 'sp_ratelimit',
                   'OPTIONS': {'MAX_ENTRIES': 20000}},
 }

@@ -20,7 +20,7 @@ import secrets
 from datetime import timedelta
 from decimal import Decimal
 
-from django.core.cache import cache
+from django.core.cache import cache, caches
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.utils import timezone
@@ -438,7 +438,8 @@ def sweep_if_due(shop, check_payments=False):
     """পাতা থেকে বারবার ডাকা যায় — কয়েক সেকেন্ডে একবারই আসল কাজ হয়।"""
     if not cache.add(f'live-sweep:{shop.pk}', 1, SWEEP_EVERY_SECONDS):
         return 0
-    if check_payments and not cache.add(f'live-paycheck:{shop.pk}', 1, PAY_CHECK_EVERY_SECONDS):
+    # টাকার খোঁজ গেটওয়েতে যায় — কন্টেইনার যতগুলোই হোক, দোকানপ্রতি ২০ সেকেন্ডে একবার (তাই 'shared')
+    if check_payments and not caches['shared'].add(f'live-paycheck:{shop.pk}', 1, PAY_CHECK_EVERY_SECONDS):
         check_payments = False
     try:
         return sweep(shop, check_payments=check_payments)

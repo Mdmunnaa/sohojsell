@@ -27,7 +27,7 @@ import socket
 import time
 
 from django.conf import settings
-from django.core.cache import cache
+from django.core.cache import cache, caches
 from django.db.models import F
 from django.utils import timezone
 
@@ -186,19 +186,20 @@ def edge_allows(key, domain):
     domain = (domain or '').strip().lower().rstrip('.')
     if not _plausible(domain):
         return False
-    allowed = cache.get(ASK_CACHE + domain)
+    shared = caches['shared']   # ডোমেইন সরালে সব কন্টেইনারে একসাথে ভুলতে হয় (_forget_ask)
+    allowed = shared.get(ASK_CACHE + domain)
     if allowed is None:
         from .plans import has_custom_domain
         shop = Shop.objects.filter(custom_domain__in=[domain, twin(domain)]).first()
         allowed = bool(shop and has_custom_domain(shop))
         # "না" কম সময় — সেলার ডোমেইন সেভ করার আগেই DNS দিয়ে ঢুকলে পরে যেন বেশিক্ষণ আটকে না থাকে
-        cache.set(ASK_CACHE + domain, allowed, 600 if allowed else 60)
+        shared.set(ASK_CACHE + domain, allowed, 600 if allowed else 60)
     return allowed
 
 
 def _forget_ask(domain):
     if domain:
-        cache.delete_many([ASK_CACHE + domain, ASK_CACHE + twin(domain)])
+        caches['shared'].delete_many([ASK_CACHE + domain, ASK_CACHE + twin(domain)])
 
 
 def _stray_ipv6(domain):

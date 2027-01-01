@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import requests
-from django.core.cache import cache
+from django.core.cache import cache, caches
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -24,6 +24,12 @@ ROOT = Path(__file__).resolve().parent.parent
 KEY = 'k' * 64
 EDGE_IP = '203.0.113.7'
 
+
+
+def _clear_caches():
+    """ডোমেইনের উত্তর 'shared' ক্যাশে (ডাটাবেসে) থাকে, বাকিগুলো মেমরিতে — দুটোই খালি।"""
+    cache.clear()
+    caches['shared'].clear()
 
 class FakeNet:
     """DNS (store.domains._ips) আর https (requests.get) — দুটোরই ছোট নকল।"""
@@ -61,7 +67,7 @@ class FakeNet:
 class CustomDomainProxyTests(ShopTestMixin, TestCase):
 
     def setUp(self):
-        cache.clear()
+        _clear_caches()
         self.net = FakeNet()
         for target, fake in (('store.domains._ips', self.net.ips), ('requests.get', self.net.get),
                              ('store.domains.time.sleep', lambda s: None)):
@@ -111,7 +117,7 @@ class CustomDomainProxyTests(ShopTestMixin, TestCase):
         with self.settings(DOMAIN_PROXY_SECRET=''):
             self.assertEqual(self._ask('www.rahimfashion.com', key='').status_code, 404)
         # প্যাকেজে নিজের ডোমেইন না থাকলে সার্টিফিকেটও না
-        cache.clear()
+        _clear_caches()
         Shop.objects.filter(pk=self.shop.pk).update(subscription_plan='Basic')
         self.assertEqual(self._ask('www.rahimfashion.com').status_code, 404)
 
@@ -186,10 +192,10 @@ class CustomDomainProxyTests(ShopTestMixin, TestCase):
         self.assertEqual(self._status(), 'live')
         # CUSTOM_DOMAIN_IP না দিলে shops.sellpunch.com থেকে খুঁজে নেয়
         with self.settings(CUSTOM_DOMAIN_IP=''):
-            cache.clear()
+            _clear_caches()
             self.assertEqual(domains.edge_ip(), EDGE_IP)
             self.net.dns['shops.sellpunch.com'] = {'2001:db8::7', '198.51.100.9'}
-            cache.clear()
+            _clear_caches()
             self.assertEqual(domains.edge_ip(), '198.51.100.9')
 
     def test_daily_check(self):

@@ -1,7 +1,9 @@
 /**
  * SellPunch — Cloudflare Worker
  *
- * সব রিকোয়েস্ট একটা Django কন্টেইনারে (SellPunchApp) পাঠায়।
+ * সব রিকোয়েস্ট Django কন্টেইনারে (SellPunchApp) পাঠায় — wrangler.jsonc-এর APP_INSTANCES যতগুলো, তাদের মধ্যে ভাগ করে।
+ *   অ্যাপ কোনো তথ্য নিজের কাছে রাখে না (ডাটাবেস, R2, আর দরকারি ক্যাশ ডাটাবেসে), তাই যেকোনো কন্টেইনারে গেলেই চলে।
+ *   ভিড় বাড়লে শুধু সংখ্যাটা বাড়িয়ে push; cron-এর কাজ সবসময় প্রথম কন্টেইনারে, বাকিগুলো শুধু জাগিয়ে রাখা।
  * - ড্যাশবোর্ডের Variables & Secrets-এ যা দেবেন (SECRET_KEY, DATABASE_URL, R2_... ইত্যাদি),
  *   সব কন্টেইনারে environment variable হিসেবে যায়।
  * - /static/ ফাইল Cloudflare-এর cache-এ রাখে, তাই সেগুলোর জন্য কন্টেইনার খাটে না।
@@ -18,15 +20,19 @@
  */
 import { Container, getContainer, type StopParams } from '@cloudflare/containers';
 import { EDGE_MARK_HEADER, readEdge } from './edge';
+import { instanceCount, instanceName } from './instances';
 import { sendWithRetry } from './retry';
 
 // Env টাইপ wrangler.jsonc থেকে বানানো (npm run types → worker-configuration.d.ts)
+
+/** শুধু Worker-এর নিজের মান — কন্টেইনারে যায় না, আর বদলালেও চালু কন্টেইনার বদলায় না (stampOf) */
+const WORKER_ONLY = new Set(['APP_INSTANCES']);
 
 /** Worker-এর লেখা (string) মানগুলো কন্টেইনারের env; বাইন্ডিং (APP ইত্যাদি) বাদ। */
 function appEnv(env: Env): Record<string, string> {
 	const vars: Record<string, string> = { DEBUG: '0' };
 	for (const [name, value] of Object.entries(env as unknown as Record<string, unknown>)) {
-		if (typeof value === 'string') vars[name] = value;
+		if (typeof value === 'string' && !WORKER_ONLY.has(name)) vars[name] = value;
 	}
 	vars.PORT = '8080';
 	return vars;
@@ -88,9 +94,15 @@ async function stampOf(env: Env): Promise<string> {
 	return envStamp;
 }
 
-/** সব ট্রাফিক একটা কন্টেইনারে। পরে বেশি লাগলে getRandom(env.APP, N) দিয়ে ভাগ করা যাবে। */
+/** রিকোয়েস্ট যেকোনো একটা কন্টেইনারে (এলোমেলো ভাগ)। আবার চেষ্টা করলে (retry) অন্যটায়ও যেতে পারে। */
 async function app(env: Env) {
-	return getContainer(env.APP, `main-${await stampOf(env)}`);
+	const count = instanceCount((env as unknown as Record<string, unknown>).APP_INSTANCES);
+	return appAt(env, count > 1 ? Math.floor(Math.random() * count) : 0);
+}
+
+/** নির্দিষ্ট কন্টেইনার — cron-এর কাজ একবারই হওয়ার কথা, তাই সেগুলো সবসময় ০ নম্বরে */
+async function appAt(env: Env, index: number) {
+	return getContainer(env.APP, instanceName(await stampOf(env), index));
 }
 
 /**
@@ -183,7 +195,7 @@ export default {
 				return;
 			}
 			ctx.waitUntil(
-				(await app(env))
+				(await appAt(env, 0))
 					.fetch(
 						new Request(`https://${host}/internal/cron/daily/`, {
 							method: 'POST',
@@ -204,10 +216,24 @@ export default {
 				})
 			: new Request(`https://${host}/healthz/`, { headers: { 'X-Forwarded-Proto': 'https' } });
 		ctx.waitUntil(
-			(await app(env)).fetch(warm).then(async (res) => {
+			(await appAt(env, 0)).fetch(warm).then(async (res) => {
 				if (secret && res.status !== 200) console.log('live cron', res.status, await res.text());
 				else await res.body?.cancel();
 			}),
 		);
+		// বাকি কন্টেইনারগুলো শুধু জাগিয়ে রাখা (ঘুমালে পরের কাস্টমারকে চালু হওয়া পর্যন্ত অপেক্ষা করতে হতো)
+		const count = instanceCount(vars.APP_INSTANCES);
+		for (let index = 1; index < count; index++) {
+			const ping = new Request(`https://${host}/healthz/`, { headers: { 'X-Forwarded-Proto': 'https' } });
+			ctx.waitUntil(
+				(await appAt(env, index))
+					.fetch(ping)
+					.then(async (res) => {
+						if (res.status !== 200) console.log('warm', index, res.status);
+						await res.body?.cancel();
+					})
+					.catch((error) => console.log('warm', index, String(error))),
+			);
+		}
 	},
 } satisfies ExportedHandler<Env>;
